@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { StockItem, Supplier } from '../types';
-import { RiAlertLine, RiArchiveLine, RiArrowRightDownLine, RiArrowUpLine, RiArrowDownLine, RiArrowLeftRightLine, RiCloseLine, RiAddLine, RiEditLine, RiPrinterLine, RiEdit2Line, RiQrScanLine, RiFileTextLine, RiFileList3Line } from '@remixicon/react';
+import { RiAlertLine, RiArchiveLine, RiArrowRightDownLine, RiArrowUpLine, RiArrowDownLine, RiArrowLeftRightLine, RiCloseLine, RiAddLine, RiEditLine, RiPrinterLine, RiEdit2Line, RiQrScanLine, RiQrCodeLine, RiSearchLine, RiFileTextLine, RiFileList3Line } from '@remixicon/react';
 import { StockInfoModal } from './StockInfoModal';
 import { BarcodeScanner } from './BarcodeScanner';
+import { MobileQRModal } from './MobileQRModal';
 import TemplateViewerModal from './TemplateViewerModal';
 import LowStockSheet from './templates/LowStockSheet';
 import DigitalClock from './DigitalClock';
@@ -20,9 +21,11 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
   const [editingItem, setEditingItem] = useState<StockItem | null>(null);
   const [printFormat, setPrintFormat] = useState<'inventory' | 'stocktake' | 'reorder'>('inventory');
   const [showPrintModal, setShowPrintModal] = useState(false);
-  const [isInlineEditMode, setIsInlineEditMode] = useState(false);
+  const [isInlineEditMode, setIsInlineEditMode] = useState(true);
   const [localEdits, setLocalEdits] = useState<Record<string, StockItem>>({});
   const [showScanner, setShowScanner] = useState(false);
+  const [showMobileQR, setShowMobileQR] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'All' | 'Food' | 'Beverage'>('All');
   const [isLowStockPrintModalOpen, setIsLowStockPrintModalOpen] = useState(false);
 
@@ -72,6 +75,15 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
   } else if (filterType) {
       displayItems = displayItems.filter(i => i.productType === filterType);
   }
+  if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      displayItems = displayItems.filter(i =>
+          (i.name || '').toLowerCase().includes(q) ||
+          (i.category || '').toLowerCase().includes(q) ||
+          (i.barcode || '').toLowerCase().includes(q) ||
+          (i.allergens || []).some(a => a.toLowerCase().includes(q))
+      );
+  }
   if (groupBy) {
       displayItems = [...displayItems].sort((a, b) => {
           const valA = (groupBy === 'supplier' ? a.supplierId : a.category) || '';
@@ -109,6 +121,14 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
 
   return (
     <div className="flex-1 flex flex-col h-full bg-background text-foreground overflow-hidden relative print:bg-white print:text-black print:overflow-visible print:h-auto">
+      {showMobileQR && (
+        <MobileQRModal
+          title="Mobile Stock Quick-Edit"
+          subtitle="Scan on any phone to view & edit stock levels, par, and allergens"
+          moduleParam="stock"
+          onClose={() => setShowMobileQR(false)}
+        />
+      )}
       {isLowStockPrintModalOpen && (
         <TemplateViewerModal title="Low Stock Report" onClose={() => setIsLowStockPrintModalOpen(false)}>
           <LowStockSheet stock={items} />
@@ -184,56 +204,73 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
 
       <div className="flex-1 overflow-auto custom-scrollbar px-6 pb-6 print:overflow-visible print:p-0 print:px-6">
         {/* Action Controls (Hidden during print) */}
-        <div className="flex justify-between items-center mb-4 print:hidden">
-          <div className="flex items-center space-x-2">
-            <span className="text-xs uppercase font-bold text-muted-foreground">Active View:</span>
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-4 print:hidden">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <RiSearchLine className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search stock, barcode, allergen..."
+                className="pl-9 pr-3 py-1.5 w-56 sm:w-64 rounded-lg bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+              />
+            </div>
             
             <div className="flex bg-muted rounded-lg p-1 border border-border">
               <button 
                 onClick={() => setActiveTab('All')}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${activeTab === 'All' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${activeTab === 'All' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 All ({items.length})
               </button>
               <button 
                 onClick={() => setActiveTab('Food')}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${activeTab === 'Food' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${activeTab === 'Food' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 Food
               </button>
               <button 
                 onClick={() => setActiveTab('Beverage')}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${activeTab === 'Beverage' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${activeTab === 'Beverage' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 Beverage
               </button>
             </div>
             {lowStockItems.length > 0 && (
-              <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-500/15 text-red-400">
-                {lowStockItems.length} Low Stock
+              <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-500/15 text-red-400 whitespace-nowrap">
+                {lowStockItems.length} Low
               </span>
             )}
           </div>
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setShowMobileQR(true)}
+              className="flex items-center space-x-1.5 px-3 py-1.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded-lg transition-colors font-semibold text-xs hover:bg-emerald-500/25 whitespace-nowrap"
+              title="Open Mobile Stock QR Code"
+            >
+              <RiQrCodeLine className="w-4 h-4" />
+              <span>Mobile QR</span>
+            </button>
             <button 
               onClick={() => setShowScanner(true)}
-              className="flex items-center space-x-2 px-3.5 py-2 bg-primary/15 text-primary rounded-lg transition-colors font-medium text-sm shadow-sm hover:bg-primary/25"
+              className="flex items-center space-x-1.5 px-3 py-1.5 bg-primary/15 text-primary rounded-lg transition-colors font-semibold text-xs hover:bg-primary/25 whitespace-nowrap"
               title="Scan Barcode to Add/Edit"
             >
               <RiQrScanLine className="w-4 h-4" />
-              <span>Scan Item</span>
+              <span>Scan</span>
             </button>
             <button 
               onClick={() => setIsInlineEditMode(!isInlineEditMode)} 
-              className={`flex items-center space-x-2 px-3.5 py-2 rounded-lg transition-colors font-medium text-sm shadow-sm border ${isInlineEditMode ? 'bg-primary/15 text-primary border-primary/40' : 'bg-muted hover:bg-muted/80 text-foreground border-border'}`}
-              title="Toggle Quick Edit"
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg transition-colors font-semibold text-xs border whitespace-nowrap ${isInlineEditMode ? 'bg-primary/15 text-primary border-primary/40' : 'bg-muted hover:bg-muted/80 text-foreground border-border'}`}
+              title="Toggle Quick Inline Edit"
             >
                <RiEdit2Line className="w-4 h-4" />
-               <span>{isInlineEditMode ? 'Exit Quick Edit' : 'Quick Edit'}</span>
+               <span>{isInlineEditMode ? 'Quick Edit: ON' : 'Quick Edit: OFF'}</span>
             </button>
             <button 
               onClick={() => setShowPrintModal(true)} 
-              className="flex items-center space-x-2 px-3.5 py-2 bg-muted hover:bg-muted/80 text-foreground border border-border rounded-lg transition-colors font-medium text-sm shadow-sm"
+              className="flex items-center space-x-1.5 px-3 py-1.5 bg-muted hover:bg-muted/80 text-foreground border border-border rounded-lg transition-colors font-semibold text-xs whitespace-nowrap"
               title="Print Stock Sheets"
             >
                <RiPrinterLine className="w-4 h-4 text-muted-foreground" />
@@ -241,15 +278,15 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
             </button>
             <button 
               onClick={() => setIsLowStockPrintModalOpen(true)}
-              className="flex items-center space-x-2 px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 rounded-lg transition-colors font-medium text-sm shadow-sm"
+              className="flex items-center space-x-1.5 px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 rounded-lg transition-colors font-semibold text-xs whitespace-nowrap"
               title="Print Low Stock Report"
             >
                <RiAlertLine className="w-4 h-4" />
-               <span className="hidden sm:inline">Low Stock Report</span>
+               <span className="hidden sm:inline">Low Stock</span>
             </button>
             <button 
               onClick={() => handleAdd()} 
-              className="flex items-center space-x-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg transition-colors shadow-lg font-medium text-sm"
+              className="flex items-center space-x-1.5 px-3.5 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg transition-colors shadow-sm font-semibold text-xs whitespace-nowrap"
             >
                <RiAddLine className="w-4 h-4" />
                <span>Add Item</span>

@@ -1,34 +1,40 @@
 import React, { useState, useEffect } from 'react';
-import { AppMode, CalendarEvent, MaintenanceTask, StockItem, Booking, TeamMember, TVScheduleItem, EntertainmentEvent, AppModule, RosterShift, IncidentReport } from '../types';
-import { formatDate, formatTime } from '../utils';
 import {
-  RiGroupLine as Users,
-  RiCalendarLine as CalendarIcon,
-  RiMoneyDollarCircleLine as DollarSign,
-  RiLineChartLine as TrendingUp,
-  RiLayoutGridLine as Layout,
-  RiAlertLine as AlertTriangle,
-  RiArchiveLine as Package,
-  RiNotification3Line as Bell,
-  RiBookOpenLine as BookOpen,
-  RiRestaurantLine as Utensils,
-  RiMusic2Line as Music,
-  RiTvLine as Tv,
-  RiArchive2Line as Boxes,
-  RiComputerLine as Monitor,
-  RiShieldCheckLine as ShieldAlert,
-  RiUmbrellaLine as Umbrella,
-  RiCalendar2Line as Calendar,
-  RiTruckLine as Truck,
-  RiMailLine as Mail,
-  RiContactsLine as Contact,
-  RiClipboardLine as ClipboardList,
-  RiFileTextLine as FileText,
-  RiTimeLine as Clock,
-  RiGlobalLine as Globe
+  AppMode,
+  CalendarEvent,
+  MaintenanceTask,
+  StockItem,
+  Booking,
+  TeamMember,
+  TVScheduleItem,
+  EntertainmentEvent,
+  AppModule,
+  RosterShift,
+  IncidentReport,
+} from '../types';
+import {
+  RiGroupLine,
+  RiCalendarLine,
+  RiAlertLine,
+  RiBookOpenLine,
+  RiRestaurantLine,
+  RiMusic2Line,
+  RiTvLine,
+  RiArchive2Line,
+  RiComputerLine,
+  RiShieldCheckLine,
+  RiUmbrellaLine,
+  RiTruckLine,
+  RiClipboardLine,
+  RiTimeLine,
+  RiArrowRightUpLine,
+  RiQrCodeLine,
+  RiWrenchLine,
+  RiMoneyDollarCircleLine,
+  RiCheckDoubleLine,
+  RiShoppingCartLine,
+  RiFileTextLine,
 } from '@remixicon/react';
-import SkeletonScreen from './SkeletonScreen';
-import WeatherWidget from './WeatherWidget';
 
 interface DashboardViewProps {
   mode: AppMode;
@@ -45,669 +51,824 @@ interface DashboardViewProps {
   onNavigate: (module: AppModule) => void;
 }
 
-const DashboardView: React.FC<DashboardViewProps> = ({ 
-  mode, user, events = [], entertainmentEvents = [], tasks = [], lowStock = [], bookings = [], tvSchedule = [], shifts = [], incidents = [], recipesCount = 0, onNavigate 
+const isSameCalendarDay = (a: Date, b: Date) =>
+  a.getDate() === b.getDate() &&
+  a.getMonth() === b.getMonth() &&
+  a.getFullYear() === b.getFullYear();
+
+const formatTimeShort = (d: Date | string) => {
+  const dt = d instanceof Date ? d : new Date(d);
+  if (isNaN(dt.getTime())) return '--:--';
+  return dt.toLocaleTimeString('en-NZ', { hour: '2-digit', minute: '2-digit', hour12: false });
+};
+
+const DashboardView: React.FC<DashboardViewProps> = ({
+  mode,
+  user,
+  events = [],
+  entertainmentEvents = [],
+  tasks = [],
+  lowStock = [],
+  bookings = [],
+  tvSchedule = [],
+  shifts = [],
+  incidents = [],
+  recipesCount = 0,
+  onNavigate,
 }) => {
   const [now, setNow] = useState(new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
+    const timer = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
 
-  const today = now;
-  
-  const todaysEvents = events.filter(e => 
-    new Date(e.start).getDate() === today.getDate() && 
-    new Date(e.start).getMonth() === today.getMonth()
+  const todaysEvents = events
+    .filter((e) => isSameCalendarDay(new Date(e.start), now))
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+
+  const todaysEntertainment = entertainmentEvents.filter((e) =>
+    isSameCalendarDay(new Date(e.date), now)
   );
 
-  const upcomingBands = entertainmentEvents.filter(e => {
-    const d = new Date(e.date);
-    return d.getDate() === today.getDate() && d.getMonth() === today.getMonth();
-  });
-  
-  const todaysBookings = bookings.filter(b => {
-    const d = new Date(b.date || b.time);
-    return d.getDate() === today.getDate() && d.getMonth() === today.getMonth();
+  const todaysBookings = bookings.filter((b) =>
+    isSameCalendarDay(new Date(b.date || (b as any).time || now), now)
+  );
+
+  const totalCoversToday = todaysBookings.reduce(
+    (sum, b) => sum + ((b as any).partySize || b.guests || 2),
+    0
+  );
+
+  const todaysTv = tvSchedule
+    .filter((item) => isSameCalendarDay(new Date(item.startTime), now))
+    .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+
+  const todaysShifts = shifts.filter((s) => isSameCalendarDay(new Date(s.start), now));
+  const openTasks = tasks.filter((t) => t.status !== 'completed');
+  const openIncidents = incidents.filter((i) => i.status !== 'resolved');
+
+  const foodLowStock = lowStock.filter(
+    (i) => (i.productType || '').toLowerCase() === 'food'
+  );
+  const barLowStock = lowStock.filter(
+    (i) => (i.productType || '').toLowerCase() !== 'food'
+  );
+
+  const dateLine = now.toLocaleDateString('en-NZ', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   });
 
-  const todaysTv = tvSchedule.filter(item => {
-    const d = new Date(item.startTime);
-    return d.getDate() === today.getDate() && d.getMonth() === today.getMonth();
-  });
-
-  const pendingTasks = tasks.filter(t => t.status !== 'completed');
-  const todaysShifts = shifts.filter(s => {
-    const d = new Date(s.start);
-    return d.getDate() === today.getDate() && d.getMonth() === today.getMonth();
-  });
-  const totalCoversToday = todaysBookings.reduce((sum, b) => sum + ((b as any).partySize || b.guests || 2), 0);
-  const openIncidents = incidents.filter(i => i.status !== 'resolved');
-
-  if (mode === 'OFFICE') {
+  // =========================================================================
+  // BOH MODE — CHEF & KITCHEN ONLY (Zero TV, Zero TAB, Zero Buses, Zero Signage)
+  // =========================================================================
+  if (mode === 'BOH') {
+    const kitchenLow = foodLowStock.length > 0 ? foodLowStock : lowStock;
     return (
-      <div className="flex-1 p-8 overflow-auto">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div className="flex items-center justify-between mb-8">
-             <div>
-                <h1 className="text-3xl font-bold text-card-foreground">Office Dashboard</h1>
-                <p className="text-muted-foreground">Welcome back, {user.name}.</p>
-             </div>
-             <div className="flex flex-col items-end gap-3">
-                <div className="text-sm font-medium text-gray-200 bg-card/85 backdrop-blur-xl px-4 py-2 rounded-lg border border-border shadow-lg">
-                    {today.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                </div>
-             </div>
+      <div className="flex-1 h-full overflow-y-auto custom-scrollbar bg-background text-foreground">
+        <div className="max-w-[1680px] mx-auto px-5 py-4 space-y-4">
+          {/* Kitchen Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-xl font-bold tracking-tight text-foreground whitespace-nowrap">
+                  Kitchen & Prep Hub
+                </h1>
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-500 border border-amber-500/25 whitespace-nowrap">
+                  BOH · Kitchen
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5 whitespace-nowrap truncate">
+                Chef on duty: {user.name} · {dateLine}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                onClick={() => onNavigate('menus')}
+                className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 text-xs font-bold flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <RiQrCodeLine className="w-3.5 h-3.5" />
+                <span>Allergens Matrix</span>
+              </button>
+              <button
+                onClick={() => onNavigate('stock')}
+                className="px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs font-semibold text-foreground flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <RiArchive2Line className="w-3.5 h-3.5 text-amber-500" />
+                <span>Kitchen Stock</span>
+              </button>
+              <button
+                onClick={() => onNavigate('recipes')}
+                className="px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs font-semibold text-foreground flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <RiRestaurantLine className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Recipes</span>
+              </button>
+            </div>
           </div>
 
-          {/* KPI Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-             <div className="bg-card/85 backdrop-blur-xl rounded-xl p-6 border border-border shadow-sm">
-                <div className="flex items-center space-x-3 mb-2">
-                   <div className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded-lg"><Utensils className="w-5 h-5"/></div>
-                   <span className="text-sm font-medium text-muted-foreground">Today's Bookings</span>
-                </div>
-                <div className="text-2xl font-bold text-card-foreground">{todaysBookings.length}</div>
-             </div>
-             <div className="bg-card/85 backdrop-blur-xl rounded-xl p-6 border border-border shadow-sm">
-                <div className="flex items-center space-x-3 mb-2">
-                   <div className="p-2 bg-red-50 dark:bg-red-900/30 text-red-600 rounded-lg"><AlertTriangle className="w-5 h-5"/></div>
-                   <span className="text-sm font-medium text-muted-foreground">Low Stock Alerts</span>
-                </div>
-                <div className="text-2xl font-bold text-card-foreground">{lowStock.length}</div>
-             </div>
-             <div className="bg-card/85 backdrop-blur-xl rounded-xl p-6 border border-border shadow-sm">
-                <div className="flex items-center space-x-3 mb-2">
-                   <div className="p-2 bg-amber-50 dark:bg-amber-900/30 text-amber-600 rounded-lg"><ClipboardList className="w-5 h-5"/></div>
-                   <span className="text-sm font-medium text-muted-foreground">Pending Tasks</span>
-                </div>
-                <div className="text-2xl font-bold text-card-foreground">{pendingTasks.length}</div>
-             </div>
-             <div className="bg-card/85 backdrop-blur-xl rounded-xl p-6 border border-border shadow-sm">
-                <div className="flex items-center space-x-3 mb-2">
-                   <div className="p-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 rounded-lg"><CalendarIcon className="w-5 h-5"/></div>
-                   <span className="text-sm font-medium text-muted-foreground">Events Today</span>
-                </div>
-                <div className="text-2xl font-bold text-card-foreground">{todaysEvents.length}</div>
-             </div>
+          {/* Kitchen KPIs */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <button
+              onClick={() => onNavigate('bookings')}
+              className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5 transition-colors"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                  Covers Today
+                </span>
+                <RiRestaurantLine className="w-4 h-4 text-amber-500" />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-bold text-foreground tabular-nums">{totalCoversToday}</span>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">
+                  {todaysBookings.length} tables
+                </span>
+              </div>
+            </button>
+
+            <button
+              onClick={() => onNavigate('stock')}
+              className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5 transition-colors"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                  Low Kitchen Stock
+                </span>
+                <RiAlertLine className={`w-4 h-4 ${kitchenLow.length > 0 ? 'text-rose-500' : 'text-emerald-500'}`} />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-bold text-foreground tabular-nums">{kitchenLow.length}</span>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">Below par</span>
+              </div>
+            </button>
+
+            <button
+              onClick={() => onNavigate('recipes')}
+              className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5 transition-colors"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                  Recipe Specs
+                </span>
+                <RiBookOpenLine className="w-4 h-4 text-emerald-500" />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-bold text-foreground tabular-nums">{recipesCount}</span>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">Active dishes</span>
+              </div>
+            </button>
+
+            <button
+              onClick={() => onNavigate('maintenance')}
+              className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5 transition-colors"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                  Equipment Issues
+                </span>
+                <RiWrenchLine className={`w-4 h-4 ${openTasks.length > 0 ? 'text-amber-500' : 'text-emerald-500'}`} />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-bold text-foreground tabular-nums">{openTasks.length}</span>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">Open tickets</span>
+              </div>
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-             {/* Main Content Area */}
-             <div className="lg:col-span-2 space-y-6">
-                 {/* Google Workspace & Tools Links */}
-                 <div className="bg-card/85 backdrop-blur-xl rounded-xl border border-border shadow-sm overflow-hidden">
-                     <div className="px-6 py-4 border-b border-border">
-                         <h3 className="font-semibold text-card-foreground">Workspace & Applications</h3>
-                     </div>
-                     <div className="p-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        <button onClick={() => onNavigate('calendar')} className="flex flex-col items-center p-4 border border-border rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
-                            <Calendar className="w-8 h-8 text-blue-500 mb-2" />
-                            <span className="text-sm font-medium text-foreground">Calendar</span>
-                        </button>
-                        <button onClick={() => onNavigate('email')} className="flex flex-col items-center p-4 border border-border rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
-                            <Mail className="w-8 h-8 text-red-500 mb-2" />
-                            <span className="text-sm font-medium text-foreground">Email</span>
-                        </button>
-                        <button onClick={() => onNavigate('contacts')} className="flex flex-col items-center p-4 border border-border rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
-                            <Contact className="w-8 h-8 text-indigo-500 mb-2" />
-                            <span className="text-sm font-medium text-foreground">Contacts</span>
-                        </button>
-                        <button onClick={() => onNavigate('finance')} className="flex flex-col items-center p-4 border border-border rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
-                            <DollarSign className="w-8 h-8 text-emerald-500 mb-2" />
-                            <span className="text-sm font-medium text-foreground">Finance</span>
-                        </button>
-                     </div>
-                 </div>
-
-                 {/* Financial Summary */}
-                 <div className="bg-card/85 backdrop-blur-xl rounded-xl border border-border shadow-sm overflow-hidden p-6">
-                     <h3 className="font-semibold text-card-foreground mb-4 flex items-center"><DollarSign className="w-5 h-5 mr-2 text-emerald-500"/> Financial Summary (Today)</h3>
-                     <div className="grid grid-cols-2 gap-4">
-                        <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
-                           <p className="text-sm text-emerald-400 font-medium">Gross Sales</p>
-                           <p className="text-2xl font-bold text-card-foreground">$4,250.00</p>
-                        </div>
-                        <div className="p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-lg">
-                           <p className="text-sm text-indigo-400 font-medium">Net Sales</p>
-                           <p className="text-2xl font-bold text-card-foreground">$3,695.65</p>
-                        </div>
-                     </div>
-                 </div>
-
-                 {/* System Alerts */}
-                 <div className="bg-card/85 backdrop-blur-xl rounded-xl border border-border shadow-sm overflow-hidden">
-                     <div className="px-6 py-4 border-b border-border">
-                         <h3 className="font-semibold text-card-foreground">Action Required</h3>
-                     </div>
-                     <div className="divide-y divide-gray-100 dark:divide-slate-700">
-                         {lowStock.length > 0 && (
-                            <div className="p-4 flex items-center justify-between">
-                               <div className="flex items-center space-x-3">
-                                  <AlertTriangle className="w-5 h-5 text-red-500" />
-                                  <div>
-                                     <p className="font-medium text-card-foreground">{lowStock.length} Items Low on Stock</p>
-                                     <p className="text-sm text-gray-500">Requires purchasing or transfer</p>
-                                  </div>
-                               </div>
-                               <button onClick={() => onNavigate('stock')} className="text-sm text-primary hover:text-primary/80 font-medium">View Items</button>
-                            </div>
-                         )}
-                         {pendingTasks.length > 0 && (
-                            <div className="p-4 flex items-center justify-between">
-                               <div className="flex items-center space-x-3">
-                                  <ClipboardList className="w-5 h-5 text-amber-500" />
-                                  <div>
-                                     <p className="font-medium text-card-foreground">{pendingTasks.length} Pending Maintenance Tasks</p>
-                                     <p className="text-sm text-gray-500">Includes {pendingTasks.filter(t => t.priority === 'high').length} high priority tasks</p>
-                                  </div>
-                               </div>
-                               <button onClick={() => onNavigate('maintenance')} className="text-sm text-primary hover:text-primary/80 font-medium">View Tasks</button>
-                            </div>
-                         )}
-                         {lowStock.length === 0 && pendingTasks.length === 0 && (
-                            <div className="p-8 text-center text-gray-500">All clear. No urgent actions required.</div>
-                         )}
-                     </div>
-                 </div>
-             </div>
-
-             {/* Right Sidebar: Schedule */}
-             <div className="space-y-6">
-                <WeatherWidget />
-                
-                <div className="bg-card/85 backdrop-blur-xl rounded-xl border border-border shadow-sm p-6">
-                    <h3 className="font-semibold text-card-foreground mb-4">Staff on Shift</h3>
-                    <div className="space-y-3">
-                        <div className="flex items-center space-x-3">
-                           <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-card-foreground font-bold text-xs">JD</div>
-                           <div><p className="text-sm text-card-foreground font-medium">John Doe</p><p className="text-xs text-slate-400">Duty Manager</p></div>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                           <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-card-foreground font-bold text-xs">SJ</div>
-                           <div><p className="text-sm text-card-foreground font-medium">Sarah Jenkins</p><p className="text-xs text-slate-400">Barista</p></div>
-                        </div>
-                    </div>
+          {/* Kitchen Quick Tools */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {[
+              { label: 'Allergens QR', sub: '1-tap matrix', module: 'menus' as AppModule, icon: <RiBookOpenLine className="w-4 h-4" />, accent: 'text-emerald-500 bg-emerald-500/10' },
+              { label: 'Stock & Par', sub: 'Inline edit + QR', module: 'stock' as AppModule, icon: <RiArchive2Line className="w-4 h-4" />, accent: 'text-amber-500 bg-amber-500/10' },
+              { label: 'Recipes', sub: 'Prep & plating', module: 'recipes' as AppModule, icon: <RiRestaurantLine className="w-4 h-4" />, accent: 'text-sky-500 bg-sky-500/10' },
+              { label: 'Stocktake', sub: 'Count sheet', module: 'stocktake' as AppModule, icon: <RiClipboardLine className="w-4 h-4" />, accent: 'text-purple-500 bg-purple-500/10' },
+              { label: 'Order Stock', sub: 'Purchase orders', module: 'ordering' as AppModule, icon: <RiShoppingCartLine className="w-4 h-4" />, accent: 'text-rose-500 bg-rose-500/10' },
+              { label: 'Timeclock', sub: 'Kitchen punch', module: 'timeclock' as AppModule, icon: <RiTimeLine className="w-4 h-4" />, accent: 'text-teal-500 bg-teal-500/10' },
+            ].map((act) => (
+              <button
+                key={act.module}
+                onClick={() => onNavigate(act.module)}
+                className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:border-primary/50 hover:bg-muted/40 transition-all text-left min-w-0"
+              >
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${act.accent}`}>
+                  {act.icon}
                 </div>
-
-                <div className="bg-card/85 backdrop-blur-xl rounded-xl border border-border shadow-sm p-6">
-                    <h3 className="font-semibold text-card-foreground mb-4">Today's Schedule</h3>
-                    <div className="space-y-4">
-                        {todaysEvents.map(event => (
-                            <div key={event.id} className="flex space-x-3">
-                                <div className="text-xs font-bold text-gray-500 pt-1 w-12">{formatTime(event.start)}</div>
-                                <div className="flex-1 bg-gray-50 dark:bg-slate-700/50 p-3 rounded-lg border-l-2 border-indigo-500">
-                                    <p className="font-medium text-sm text-card-foreground">{event.title}</p>
-                                </div>
-                            </div>
-                        ))}
-                        {upcomingBands.map(band => (
-                            <div key={band.id} className="flex space-x-3">
-                                <div className="text-xs font-bold text-gray-500 pt-1 w-12">{formatTime(band.date)}</div>
-                                <div className="flex-1 bg-gray-50 dark:bg-slate-700/50 p-3 rounded-lg border-l-2 border-purple-500">
-                                    <p className="font-medium text-sm text-card-foreground">{band.title}</p>
-                                    <p className="text-xs text-purple-600 dark:text-purple-400">Live Music</p>
-                                </div>
-                            </div>
-                        ))}
-                        {todaysEvents.length === 0 && upcomingBands.length === 0 && (
-                            <p className="text-sm text-gray-500 text-center py-4">No events scheduled.</p>
-                        )}
-                    </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold text-foreground truncate">{act.label}</div>
+                  <div className="text-[11px] text-muted-foreground truncate">{act.sub}</div>
                 </div>
-             </div>
+              </button>
+            ))}
+          </div>
+
+          {/* 3-Column Kitchen Operations Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* Col 1: Service Covers & Dietary Notes */}
+            <section className="bg-card border border-border rounded-xl flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-2 min-w-0">
+                  <RiRestaurantLine className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                  <h2 className="text-sm font-semibold text-foreground truncate">Today's Service Covers</h2>
+                </div>
+                <button onClick={() => onNavigate('bookings')} className="text-xs font-medium text-primary hover:underline flex items-center gap-0.5 whitespace-nowrap">
+                  <span>All Bookings</span>
+                  <RiArrowRightUpLine className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="p-3.5 space-y-2 flex-1 max-h-[380px] overflow-y-auto custom-scrollbar">
+                {todaysBookings.length === 0 ? (
+                  <div className="py-12 text-center text-xs text-muted-foreground">
+                    No table bookings logged for today's service.
+                  </div>
+                ) : (
+                  todaysBookings.map((b) => (
+                    <div key={b.id} className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-muted/40 border border-border/60">
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-foreground truncate">
+                          {b.customerName || (b as any).name || 'Table Booking'}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground truncate">
+                          {b.notes || b.dietaryNotes || 'Standard service'}
+                        </div>
+                      </div>
+                      <div className="text-right flex-shrink-0">
+                        <div className="text-xs font-mono font-bold text-amber-500 whitespace-nowrap">
+                          {(b as any).partySize || b.guests || 2} pax
+                        </div>
+                        <div className="text-[10px] font-mono text-muted-foreground whitespace-nowrap">
+                          {b.time || formatTimeShort(b.date)}
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
+
+            {/* Col 2: Low Stock & Prep Reorder */}
+            <section className="bg-card border border-border rounded-xl flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-2 min-w-0">
+                  <RiAlertLine className="w-4 h-4 text-rose-500 flex-shrink-0" />
+                  <h2 className="text-sm font-semibold text-foreground truncate">Low Stock & Par Alerts</h2>
+                </div>
+                <button onClick={() => onNavigate('ordering')} className="text-xs font-medium text-primary hover:underline flex items-center gap-0.5 whitespace-nowrap">
+                  <span>Order Stock</span>
+                  <RiArrowRightUpLine className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="p-3.5 space-y-2 flex-1 max-h-[380px] overflow-y-auto custom-scrollbar">
+                {kitchenLow.length === 0 ? (
+                  <div className="py-12 text-center flex flex-col items-center gap-1.5">
+                    <RiCheckDoubleLine className="w-6 h-6 text-emerald-500" />
+                    <p className="text-xs text-muted-foreground">All kitchen stock is above par level.</p>
+                  </div>
+                ) : (
+                  kitchenLow.slice(0, 10).map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => onNavigate('stock')}
+                      className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-rose-500/8 border border-rose-500/20 hover:bg-rose-500/15 cursor-pointer transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-foreground truncate">{item.name}</div>
+                        <div className="text-[11px] text-muted-foreground truncate">{item.category}</div>
+                      </div>
+                      <span className="text-xs font-mono font-bold text-rose-500 whitespace-nowrap">
+                        {item.quantity} / {item.minLevel} {item.unit}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
+
+            {/* Col 3: Kitchen Maintenance & Equipment */}
+            <section className="bg-card border border-border rounded-xl flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-2 min-w-0">
+                  <RiWrenchLine className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                  <h2 className="text-sm font-semibold text-foreground truncate">Equipment & Maintenance</h2>
+                </div>
+                <button onClick={() => onNavigate('maintenance')} className="text-xs font-medium text-primary hover:underline flex items-center gap-0.5 whitespace-nowrap">
+                  <span>Log Issue</span>
+                  <RiArrowRightUpLine className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="p-3.5 space-y-2 flex-1 max-h-[380px] overflow-y-auto custom-scrollbar">
+                {openTasks.length === 0 ? (
+                  <div className="py-12 text-center flex flex-col items-center gap-1.5">
+                    <RiCheckDoubleLine className="w-6 h-6 text-emerald-500" />
+                    <p className="text-xs text-muted-foreground">All kitchen equipment operational.</p>
+                  </div>
+                ) : (
+                  openTasks.slice(0, 8).map((t) => (
+                    <div
+                      key={t.id}
+                      onClick={() => onNavigate('maintenance')}
+                      className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-foreground truncate">{t.title}</div>
+                        <div className="text-[11px] text-muted-foreground truncate">Priority: {t.priority}</div>
+                      </div>
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-500 whitespace-nowrap">
+                        {t.status}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
           </div>
         </div>
       </div>
     );
   }
 
+  // =========================================================================
+  // FOH MODE — RESTAURANT & BAR OPERATIONS
+  // =========================================================================
   if (mode === 'FOH') {
-    const staffOnShiftCount = todaysShifts.length > 0
-      ? todaysShifts.length
-      : todaysEvents.filter(e => e.type === 'shift').length;
-
+    const fohLow = barLowStock.length > 0 ? barLowStock : lowStock;
     return (
-      <div className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto overflow-x-hidden">
-        <div className="max-w-7xl mx-auto space-y-6">
-          {/* Service Command Header */}
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-card/85 backdrop-blur-xl p-5 rounded-2xl border border-emerald-500/20 shadow-lg">
-             <div className="min-w-0">
-                <div className="flex items-center space-x-3">
-                   <h1 className="text-2xl sm:text-3xl font-bold text-card-foreground whitespace-nowrap truncate">Service Hub</h1>
-                   <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
-                     {user.role}
-                   </span>
-                </div>
-                <p className="text-sm text-slate-400 mt-0.5 whitespace-nowrap truncate">Front of House Operations • Welcome, {user.name}</p>
-             </div>
-             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                 <div className="w-56 sm:w-64 flex-shrink-0">
-                     <WeatherWidget />
-                 </div>
-                 <div className="flex items-center space-x-3 bg-slate-950/60 px-4 py-2.5 rounded-xl border border-border shadow-inner whitespace-nowrap">
-                     <Clock className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                     <span className="font-mono font-bold text-lg text-card-foreground">
-                       {today.getHours().toString().padStart(2, '0')}
-                       <span className="animate-[pulse_1s_ease-in-out_infinite]">:</span>
-                       {today.getMinutes().toString().padStart(2, '0')}
-                       <span className="animate-[pulse_1s_ease-in-out_infinite]">:</span>
-                       {today.getSeconds().toString().padStart(2, '0')}
-                     </span>
-                     <span className="h-4 w-px bg-white/10"></span>
-                     <span className="text-xs sm:text-sm font-medium text-slate-300">
-                       {today.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
-                     </span>
-                 </div>
-             </div>
+      <div className="flex-1 h-full overflow-y-auto custom-scrollbar bg-background text-foreground">
+        <div className="max-w-[1680px] mx-auto px-5 py-4 space-y-4">
+          {/* FOH Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-xl font-bold tracking-tight text-foreground whitespace-nowrap">
+                  Restaurant & Bar Service Hub
+                </h1>
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 whitespace-nowrap">
+                  FOH · Floor & Bar
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5 whitespace-nowrap truncate">
+                {user.name} ({user.role}) · {dateLine}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                onClick={() => onNavigate('bookings')}
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <RiRestaurantLine className="w-3.5 h-3.5" />
+                <span>Reservations</span>
+              </button>
+              <button
+                onClick={() => onNavigate('menus')}
+                className="px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs font-semibold text-foreground flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <RiQrCodeLine className="w-3.5 h-3.5 text-amber-500" />
+                <span>Allergens QR</span>
+              </button>
+              <button
+                onClick={() => onNavigate('tvschedule')}
+                className="px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs font-semibold text-foreground flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <RiTvLine className="w-3.5 h-3.5 text-sky-500" />
+                <span>Sky & TAB</span>
+              </button>
+              <button
+                onClick={() => onNavigate('transport')}
+                className="px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs font-semibold text-foreground flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <RiTruckLine className="w-3.5 h-3.5 text-emerald-500" />
+                <span>CT-TRIP Bus</span>
+              </button>
+            </div>
           </div>
 
-          {/* KPI Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-             <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-5 border border-border shadow-sm cursor-pointer hover:bg-slate-800/60 hover:border-emerald-500/30 transition-all" onClick={() => onNavigate('bookings')}>
-                <div className="flex items-center justify-between mb-3">
-                   <div className="p-2.5 bg-emerald-500/15 text-emerald-400 rounded-xl"><Utensils className="w-5 h-5"/></div>
-                   <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md whitespace-nowrap">{totalCoversToday} Covers</span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-card-foreground">{todaysBookings.length}</div>
-                <div className="text-xs sm:text-sm font-medium text-slate-400 mt-1 whitespace-nowrap truncate">Today's Bookings</div>
-             </div>
-             <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-5 border border-border shadow-sm cursor-pointer hover:bg-slate-800/60 hover:border-purple-500/30 transition-all" onClick={() => onNavigate('tvschedule')}>
-                <div className="flex items-center justify-between mb-3">
-                   <div className="p-2.5 bg-purple-500/15 text-purple-400 rounded-xl"><Tv className="w-5 h-5"/></div>
-                   <span className="text-xs font-semibold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md whitespace-nowrap">Live TV</span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-card-foreground">{todaysTv.length}</div>
-                <div className="text-xs sm:text-sm font-medium text-slate-400 mt-1 whitespace-nowrap truncate">Sports Fixtures</div>
-             </div>
-             <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-5 border border-border shadow-sm cursor-pointer hover:bg-slate-800/60 hover:border-pink-500/30 transition-all" onClick={() => onNavigate('entertainment')}>
-                <div className="flex items-center justify-between mb-3">
-                   <div className="p-2.5 bg-pink-500/15 text-pink-400 rounded-xl"><Music className="w-5 h-5"/></div>
-                   <span className="text-xs font-semibold text-pink-400 bg-pink-500/10 px-2 py-0.5 rounded-md whitespace-nowrap">Tonight</span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-card-foreground">{upcomingBands.length > 0 ? upcomingBands.length : todaysEvents.length}</div>
-                <div className="text-xs sm:text-sm font-medium text-slate-400 mt-1 whitespace-nowrap truncate">Entertainment</div>
-             </div>
-             <div className={`bg-card/85 backdrop-blur-xl rounded-2xl p-5 border shadow-sm cursor-pointer hover:bg-slate-800/60 transition-all ${lowStock.length > 0 ? 'border-amber-500/40' : 'border-border'}`} onClick={() => onNavigate('menus')}>
-                <div className="flex items-center justify-between mb-3">
-                   <div className={`p-2.5 rounded-xl ${lowStock.length > 0 ? 'bg-amber-500/15 text-amber-400' : 'bg-blue-500/15 text-blue-400'}`}><AlertTriangle className="w-5 h-5"/></div>
-                   <span className={`text-xs font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${lowStock.length > 0 ? 'text-amber-300 bg-amber-500/15' : 'text-emerald-300 bg-emerald-500/15'}`}>
-                     {lowStock.length > 0 ? 'Check Menus' : 'All Clear'}
-                   </span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-card-foreground">{lowStock.length}</div>
-                <div className="text-xs sm:text-sm font-medium text-slate-400 mt-1 whitespace-nowrap truncate">86'd / Low Stock</div>
-             </div>
+          {/* FOH KPIs */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <button onClick={() => onNavigate('bookings')} className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Bookings Today</span>
+                <RiRestaurantLine className="w-4 h-4 text-emerald-500" />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-bold text-foreground tabular-nums">{todaysBookings.length}</span>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">{totalCoversToday} covers</span>
+              </div>
+            </button>
+
+            <button onClick={() => onNavigate('stock')} className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Bar Low Stock</span>
+                <RiAlertLine className={`w-4 h-4 ${fohLow.length > 0 ? 'text-rose-500' : 'text-emerald-500'}`} />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-bold text-foreground tabular-nums">{fohLow.length}</span>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">Needs restock</span>
+              </div>
+            </button>
+
+            <button onClick={() => onNavigate('tvschedule')} className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Live TV & Gigs</span>
+                <RiTvLine className="w-4 h-4 text-sky-500" />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-bold text-foreground tabular-nums">{todaysTv.length + todaysEntertainment.length}</span>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">Sky / TAB / Music</span>
+              </div>
+            </button>
+
+            <button onClick={() => onNavigate('roster')} className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">On Shift Today</span>
+                <RiGroupLine className="w-4 h-4 text-indigo-400" />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between">
+                <span className="text-2xl font-bold text-foreground tabular-nums">{todaysShifts.length}</span>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">{openIncidents.length} incidents</span>
+              </div>
+            </button>
           </div>
 
-          {/* Main 1080p Service Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-             {/* Left 8 Columns: Live Floor Feed */}
-             <div className="lg:col-span-8 space-y-6">
-                {/* Upcoming Bookings */}
-                <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-6 border border-border shadow-sm">
-                   <div className="flex items-center justify-between mb-5">
-                      <div className="flex items-center space-x-2.5">
-                        <Utensils className="w-5 h-5 text-emerald-400" />
-                        <h2 className="text-lg font-bold text-card-foreground whitespace-nowrap">Upcoming Bookings</h2>
-                      </div>
-                      <button onClick={() => onNavigate('bookings')} className="text-sm font-semibold text-emerald-400 hover:text-emerald-300 whitespace-nowrap">View All →</button>
-                   </div>
-                   {todaysBookings.length > 0 ? (
-                       <div className="space-y-3">
-                           {todaysBookings.slice(0, 5).map((booking: Booking) => (
-                               <div key={booking.id} className="flex items-center justify-between p-4 bg-slate-800/50 rounded-xl border border-white/5 hover:border-emerald-500/20 transition-colors gap-4">
-                                   <div className="flex items-center space-x-4 min-w-0">
-                                       <div className="w-11 h-11 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                                           <Users className="w-5 h-5 text-emerald-400" />
-                                       </div>
-                                       <div className="min-w-0">
-                                           <p className="font-semibold text-card-foreground truncate">{booking.customerName}</p>
-                                           <p className="text-xs sm:text-sm text-slate-400 truncate">{(booking as any).partySize || booking.guests || 2} guests • {(booking as any).area || booking.table || 'Main Floor'}</p>
-                                       </div>
-                                   </div>
-                                   <div className="text-right flex-shrink-0">
-                                       <p className="font-bold text-emerald-400 whitespace-nowrap">{booking.time instanceof Date ? formatTime(booking.time) : String(booking.time)}</p>
-                                       <span className="inline-block text-[11px] uppercase font-bold tracking-wider text-slate-400 bg-slate-900/70 px-2 py-0.5 rounded mt-1 whitespace-nowrap">{booking.status}</span>
-                                   </div>
-                               </div>
-                           ))}
-                       </div>
-                   ) : (
-                       <div className="p-8 text-center text-slate-500 bg-slate-800/30 rounded-xl border border-white/5">No bookings scheduled for today.</div>
-                   )}
+          {/* FOH Quick Tools */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {[
+              { label: 'POS System', sub: 'Tevalis', module: 'pos' as AppModule, icon: <RiComputerLine className="w-4 h-4" />, accent: 'text-sky-500 bg-sky-500/10' },
+              { label: 'Allergens QR', sub: 'Guest lookup', module: 'menus' as AppModule, icon: <RiQrCodeLine className="w-4 h-4" />, accent: 'text-amber-500 bg-amber-500/10' },
+              { label: 'Sky & TAB', sub: 'Trackside 1 & 2', module: 'tvschedule' as AppModule, icon: <RiTvLine className="w-4 h-4" />, accent: 'text-indigo-400 bg-indigo-500/10' },
+              { label: 'CT-TRIP Bus', sub: 'Guest departures', module: 'transport' as AppModule, icon: <RiTruckLine className="w-4 h-4" />, accent: 'text-emerald-500 bg-emerald-500/10' },
+              { label: 'Timeclock', sub: 'Staff punch', module: 'timeclock' as AppModule, icon: <RiTimeLine className="w-4 h-4" />, accent: 'text-teal-500 bg-teal-500/10' },
+              { label: 'Lost & Found', sub: 'Guest items', module: 'lostfound' as AppModule, icon: <RiUmbrellaLine className="w-4 h-4" />, accent: 'text-rose-500 bg-rose-500/10' },
+            ].map((act) => (
+              <button
+                key={act.module}
+                onClick={() => onNavigate(act.module)}
+                className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:border-primary/50 hover:bg-muted/40 transition-all text-left min-w-0"
+              >
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${act.accent}`}>
+                  {act.icon}
                 </div>
-
-                {/* Entertainment & Live Sports Spotlight */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                   <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-6 border border-border shadow-sm">
-                      <div className="flex items-center justify-between mb-4">
-                         <div className="flex items-center space-x-2">
-                           <Music className="w-5 h-5 text-pink-400" />
-                           <h2 className="text-base font-bold text-card-foreground whitespace-nowrap">Tonight's Entertainment</h2>
-                         </div>
-                         <button onClick={() => onNavigate('entertainment')} className="text-xs font-semibold text-pink-400 hover:text-pink-300 whitespace-nowrap">Schedule</button>
-                      </div>
-                      {upcomingBands.length > 0 ? (
-                          <div className="space-y-3">
-                              {upcomingBands.slice(0, 3).map((band: EntertainmentEvent) => (
-                                  <div key={band.id} className="p-3 bg-slate-800/50 rounded-xl border border-white/5">
-                                      <p className="font-semibold text-card-foreground text-sm truncate">{band.title}</p>
-                                      <p className="text-xs text-pink-400 mt-1 whitespace-nowrap">{formatTime(band.date)} • Live Act</p>
-                                  </div>
-                              ))}
-                          </div>
-                      ) : <p className="text-slate-500 text-sm bg-slate-800/30 p-4 rounded-xl text-center border border-white/5">No live acts scheduled tonight.</p>}
-                   </div>
-
-                   <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-6 border border-border shadow-sm">
-                      <div className="flex items-center justify-between mb-4">
-                         <div className="flex items-center space-x-2">
-                           <Tv className="w-5 h-5 text-purple-400" />
-                           <h2 className="text-base font-bold text-card-foreground whitespace-nowrap">Live Sports</h2>
-                         </div>
-                         <button onClick={() => onNavigate('tvschedule')} className="text-xs font-semibold text-purple-400 hover:text-purple-300 whitespace-nowrap">View Guide</button>
-                      </div>
-                      {todaysTv.length > 0 ? (
-                          <div className="space-y-3">
-                              {todaysTv.slice(0, 3).map((tv: TVScheduleItem) => (
-                                  <div key={tv.id} className="p-3 bg-slate-800/50 rounded-xl border border-white/5">
-                                      <p className="font-semibold text-card-foreground text-sm truncate">{tv.match}</p>
-                                      <p className="text-xs text-purple-400 mt-1 whitespace-nowrap truncate">{tv.channel} • {formatTime(tv.startTime)}</p>
-                                  </div>
-                              ))}
-                          </div>
-                      ) : <p className="text-slate-500 text-sm bg-slate-800/30 p-4 rounded-xl text-center border border-white/5">No games scheduled today.</p>}
-                   </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold text-foreground truncate">{act.label}</div>
+                  <div className="text-[11px] text-muted-foreground truncate">{act.sub}</div>
                 </div>
+              </button>
+            ))}
+          </div>
 
-                {/* 86'd / Low Stock Alerts & Service Notices */}
-                <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-6 border border-border shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                       <div className="flex items-center space-x-2">
-                         <Bell className="w-5 h-5 text-amber-400" />
-                         <h2 className="text-lg font-bold text-card-foreground whitespace-nowrap">Floor Briefings & 86'd Alerts</h2>
-                       </div>
+          {/* 3-Column FOH Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* Col 1: Today's Reservations */}
+            <section className="bg-card border border-border rounded-xl flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-2 min-w-0">
+                  <RiRestaurantLine className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                  <h2 className="text-sm font-semibold text-foreground truncate">Today's Reservations</h2>
+                </div>
+                <button onClick={() => onNavigate('bookings')} className="text-xs font-medium text-primary hover:underline flex items-center gap-0.5 whitespace-nowrap">
+                  <span>Manage</span>
+                  <RiArrowRightUpLine className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="p-3.5 space-y-2 flex-1 max-h-[360px] overflow-y-auto custom-scrollbar">
+                {todaysBookings.length === 0 ? (
+                  <div className="py-12 text-center text-xs text-muted-foreground">No table reservations logged today.</div>
+                ) : (
+                  todaysBookings.map((b) => (
+                    <div key={b.id} className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-muted/40 border border-border/60">
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-foreground truncate">{b.customerName || (b as any).name}</div>
+                        <div className="text-[11px] text-muted-foreground truncate">{b.notes || 'Dining'}</div>
+                      </div>
+                      <span className="text-xs font-mono font-bold text-emerald-400 whitespace-nowrap">
+                        {(b as any).partySize || b.guests || 2} pax · {b.time || formatTimeShort(b.date)}
+                      </span>
                     </div>
-                    <div className="space-y-3">
-                          {lowStock.length > 0 && (
-                            <div className="p-4 bg-amber-900/20 rounded-xl border border-amber-500/30 flex justify-between items-center gap-4">
-                                <div className="min-w-0 flex-1">
-                                    <h4 className="text-amber-300 font-semibold text-sm">Low / 86'd Stock Warning ({lowStock.length} items)</h4>
-                                    <p className="text-xs text-slate-300 mt-1 truncate">
-                                      {lowStock.slice(0, 4).map(i => `${i.name} (${i.quantity} ${i.unit})`).join(' • ')}
-                                    </p>
-                                </div>
-                                <span className="text-[11px] px-2.5 py-1 rounded-md font-bold uppercase bg-amber-500/20 text-amber-300 whitespace-nowrap flex-shrink-0">86 Alert</span>
-                            </div>
-                          )}
-                          <div className="p-4 bg-emerald-900/15 rounded-xl border border-emerald-500/20 flex justify-between items-center gap-4">
-                              <div className="min-w-0 flex-1">
-                                  <h4 className="text-card-foreground font-medium text-sm">Specials & Allergens Updated</h4>
-                                  <p className="text-xs text-slate-400 mt-1 truncate">Check Menus & Allergens before taking table orders for today's specials.</p>
-                              </div>
-                              <button onClick={() => onNavigate('menus')} className="text-xs px-3 py-1.5 rounded-lg font-bold uppercase bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 transition-colors whitespace-nowrap flex-shrink-0">Open Menus</button>
+                  ))
+                )}
+              </div>
+            </section>
+
+            {/* Col 2: Bar TVs, TAB & Live Music */}
+            <section className="bg-card border border-border rounded-xl flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-2 min-w-0">
+                  <RiTvLine className="w-4 h-4 text-sky-500 flex-shrink-0" />
+                  <h2 className="text-sm font-semibold text-foreground truncate">Bar TVs, TAB & Entertainment</h2>
+                </div>
+                <button onClick={() => onNavigate('tvschedule')} className="text-xs font-medium text-primary hover:underline flex items-center gap-0.5 whitespace-nowrap">
+                  <span>TV Guide</span>
+                  <RiArrowRightUpLine className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="p-3.5 space-y-2 flex-1 max-h-[360px] overflow-y-auto custom-scrollbar">
+                {todaysTv.length === 0 && todaysEntertainment.length === 0 ? (
+                  <div className="py-10 text-center">
+                    <p className="text-xs text-muted-foreground">Open TV Guide for live Sky Sport NZ & TAB Trackside 1/2.</p>
+                    <button onClick={() => onNavigate('tvschedule')} className="mt-2.5 px-3 py-1.5 rounded-lg bg-primary/15 text-primary text-xs font-semibold">
+                      Open Sky & TAB Live
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    {todaysEntertainment.map((ent) => (
+                      <div key={ent.id} onClick={() => onNavigate('entertainment')} className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-purple-500/10 border border-purple-500/20 cursor-pointer">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <RiMusic2Line className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-foreground truncate">{ent.artist || ent.title}</div>
+                            <div className="text-[11px] text-muted-foreground truncate">{ent.stage || 'Main Bar'}</div>
                           </div>
+                        </div>
+                        <span className="text-xs font-mono font-semibold text-purple-400 whitespace-nowrap">{ent.startTime || 'Live'}</span>
+                      </div>
+                    ))}
+                    {todaysTv.slice(0, 6).map((tv) => (
+                      <div key={tv.id} onClick={() => onNavigate('tvschedule')} className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-muted/40 border border-border/60 cursor-pointer">
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-foreground truncate">{tv.match}</div>
+                          <div className="text-[11px] text-muted-foreground truncate">{tv.channel} · {tv.sport}</div>
+                        </div>
+                        <span className="text-xs font-mono font-bold text-sky-400 whitespace-nowrap">{formatTimeShort(tv.startTime)}</span>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+            </section>
+
+            {/* Col 3: Bar Restock & Floor Incidents */}
+            <section className="bg-card border border-border rounded-xl flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-2 min-w-0">
+                  <RiShieldCheckLine className="w-4 h-4 text-rose-500 flex-shrink-0" />
+                  <h2 className="text-sm font-semibold text-foreground truncate">Bar Restock & Floor Queue</h2>
+                </div>
+                <button onClick={() => onNavigate('stock')} className="text-xs font-medium text-primary hover:underline flex items-center gap-0.5 whitespace-nowrap">
+                  <span>Bar Stock</span>
+                  <RiArrowRightUpLine className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="p-3.5 space-y-2 flex-1 max-h-[360px] overflow-y-auto custom-scrollbar">
+                {fohLow.length === 0 && openIncidents.length === 0 ? (
+                  <div className="py-12 text-center flex flex-col items-center gap-1.5">
+                    <RiCheckDoubleLine className="w-6 h-6 text-emerald-500" />
+                    <p className="text-xs text-muted-foreground">Bar stocked and zero open floor incidents.</p>
+                  </div>
+                ) : (
+                  fohLow.slice(0, 8).map((item) => (
+                    <div key={item.id} onClick={() => onNavigate('stock')} className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-rose-500/8 border border-rose-500/20 cursor-pointer">
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-foreground truncate">{item.name}</div>
+                        <div className="text-[11px] text-muted-foreground truncate">{item.category}</div>
+                      </div>
+                      <span className="text-xs font-mono font-bold text-rose-500 whitespace-nowrap">
+                        {item.quantity} / {item.minLevel} {item.unit}
+                      </span>
                     </div>
-                </div>
-             </div>
-
-             {/* Right 4 Columns: Touch-First Service Dock */}
-             <div className="lg:col-span-4 space-y-6">
-                <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-6 border border-border shadow-sm">
-                   <h3 className="text-lg font-bold text-card-foreground mb-4 whitespace-nowrap">Service Dock</h3>
-                   <div className="grid grid-cols-2 gap-3">
-                       <button onClick={() => onNavigate('timeclock')} className="bg-emerald-500/10 hover:bg-emerald-500/20 min-h-[88px] p-4 rounded-xl border border-emerald-500/20 transition-colors flex flex-col items-center justify-center text-center">
-                           <Clock className="w-6 h-6 text-emerald-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Timeclock</span>
-                       </button>
-                       <button onClick={() => onNavigate('bookings')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <Utensils className="w-6 h-6 text-teal-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Bookings</span>
-                       </button>
-                       <button onClick={() => onNavigate('menus')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <FileText className="w-6 h-6 text-orange-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Menus</span>
-                       </button>
-                       <button onClick={() => onNavigate('pos')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <Monitor className="w-6 h-6 text-blue-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">POS</span>
-                       </button>
-                       <button onClick={() => onNavigate('incidents')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <ShieldAlert className="w-6 h-6 text-red-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Incidents</span>
-                       </button>
-                       <button onClick={() => onNavigate('lostfound')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <Umbrella className="w-6 h-6 text-indigo-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Lost Found</span>
-                       </button>
-                       <button onClick={() => onNavigate('tvschedule')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <Tv className="w-6 h-6 text-purple-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">TV Guide</span>
-                       </button>
-                       <button onClick={() => onNavigate('transport')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <Truck className="w-6 h-6 text-amber-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Transport</span>
-                       </button>
-                   </div>
-                </div>
-
-                {/* Shift & Venue Status */}
-                <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-6 border border-border shadow-sm space-y-4">
-                   <div className="flex items-center justify-between">
-                      <h3 className="font-bold text-card-foreground whitespace-nowrap">Shift & Venue Status</h3>
-                      <button onClick={() => onNavigate('venueinfo')} className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center space-x-1 whitespace-nowrap">
-                        <Globe className="w-3.5 h-3.5" />
-                        <span>Venue Info</span>
-                      </button>
-                   </div>
-                   <div className="grid grid-cols-2 gap-3">
-                      <button onClick={() => onNavigate('roster')} className="p-3.5 bg-slate-800/50 hover:bg-slate-800 rounded-xl border border-white/5 text-left transition-colors">
-                         <p className="text-xs text-slate-400 whitespace-nowrap">Staff on Shift</p>
-                         <p className="text-xl font-bold text-card-foreground mt-0.5">{staffOnShiftCount}</p>
-                      </button>
-                      <button onClick={() => onNavigate('incidents')} className="p-3.5 bg-slate-800/50 hover:bg-slate-800 rounded-xl border border-white/5 text-left transition-colors">
-                         <p className="text-xs text-slate-400 whitespace-nowrap">Open Incidents</p>
-                         <p className={`text-xl font-bold mt-0.5 ${openIncidents.length > 0 ? 'text-red-400' : 'text-emerald-400'}`}>{openIncidents.length}</p>
-                      </button>
-                   </div>
-                </div>
-             </div>
+                  ))
+                )}
+              </div>
+            </section>
           </div>
         </div>
       </div>
     );
   }
 
-  // BOH Mode
+  // =========================================================================
+  // OFFICE MODE — VENUE ADMIN & MANAGEMENT
+  // =========================================================================
   return (
-    <div className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto overflow-x-hidden">
-        <div className="max-w-7xl mx-auto space-y-6">
-          {/* Kitchen Command Header */}
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-card/85 backdrop-blur-xl p-5 rounded-2xl border border-amber-500/20 shadow-lg">
-             <div className="min-w-0">
-                <div className="flex items-center space-x-3">
-                   <h1 className="text-2xl sm:text-3xl font-bold text-card-foreground whitespace-nowrap truncate">Kitchen Hub</h1>
-                   <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 whitespace-nowrap">
-                     {user.role}
-                   </span>
-                </div>
-                <p className="text-sm text-slate-400 mt-0.5 whitespace-nowrap truncate">Back of House Operations • Welcome, {user.name}</p>
-             </div>
-             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                 <div className="w-56 sm:w-64 flex-shrink-0">
-                     <WeatherWidget />
-                 </div>
-                 <div className="flex items-center space-x-3 bg-slate-950/60 px-4 py-2.5 rounded-xl border border-border shadow-inner whitespace-nowrap">
-                     <Clock className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                     <span className="font-mono font-bold text-lg text-card-foreground">
-                       {today.getHours().toString().padStart(2, '0')}
-                       <span className="animate-[pulse_1s_ease-in-out_infinite]">:</span>
-                       {today.getMinutes().toString().padStart(2, '0')}
-                       <span className="animate-[pulse_1s_ease-in-out_infinite]">:</span>
-                       {today.getSeconds().toString().padStart(2, '0')}
-                     </span>
-                     <span className="h-4 w-px bg-white/10"></span>
-                     <span className="text-xs sm:text-sm font-medium text-slate-300">
-                       {today.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
-                     </span>
-                 </div>
-             </div>
+    <div className="flex-1 h-full overflow-y-auto custom-scrollbar bg-background text-foreground">
+      <div className="max-w-[1680px] mx-auto px-5 py-4 space-y-4">
+        {/* Office Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-xl font-bold tracking-tight text-foreground whitespace-nowrap">
+                Venue Administration
+              </h1>
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-primary/15 text-primary border border-primary/25 whitespace-nowrap">
+                OFFICE · Admin
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5 whitespace-nowrap truncate">
+              Coasters Tavern · {user.name} ({user.role}) · {dateLine}
+            </p>
           </div>
 
-          {/* KPI Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-             <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-5 border border-border shadow-sm cursor-pointer hover:bg-slate-800/60 hover:border-amber-500/30 transition-all" onClick={() => onNavigate('maintenance')}>
-                <div className="flex items-center justify-between mb-3">
-                   <div className="p-2.5 bg-amber-500/15 text-amber-400 rounded-xl"><ClipboardList className="w-5 h-5"/></div>
-                   <span className="text-xs font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md whitespace-nowrap">Prep & Maint</span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-card-foreground">{pendingTasks.length}</div>
-                <div className="text-xs sm:text-sm font-medium text-slate-400 mt-1 whitespace-nowrap truncate">Pending Tasks</div>
-             </div>
-             <div className={`bg-card/85 backdrop-blur-xl rounded-2xl p-5 border shadow-sm cursor-pointer hover:bg-slate-800/60 transition-all ${lowStock.length > 0 ? 'border-red-500/40' : 'border-border'}`} onClick={() => onNavigate('stock')}>
-                <div className="flex items-center justify-between mb-3">
-                   <div className="p-2.5 bg-red-500/15 text-red-400 rounded-xl"><AlertTriangle className="w-5 h-5"/></div>
-                   <span className={`text-xs font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${lowStock.length > 0 ? 'text-red-300 bg-red-500/15' : 'text-emerald-300 bg-emerald-500/15'}`}>
-                     {lowStock.length > 0 ? 'Order Needed' : 'Stock OK'}
-                   </span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-card-foreground">{lowStock.length}</div>
-                <div className="text-xs sm:text-sm font-medium text-slate-400 mt-1 whitespace-nowrap truncate">Low Stock Alerts</div>
-             </div>
-             <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-5 border border-border shadow-sm cursor-pointer hover:bg-slate-800/60 hover:border-emerald-500/30 transition-all" onClick={() => onNavigate('bookings')}>
-                <div className="flex items-center justify-between mb-3">
-                   <div className="p-2.5 bg-emerald-500/15 text-emerald-400 rounded-xl"><Utensils className="w-5 h-5"/></div>
-                   <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md whitespace-nowrap">{totalCoversToday} Covers</span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-card-foreground">{todaysBookings.length}</div>
-                <div className="text-xs sm:text-sm font-medium text-slate-400 mt-1 whitespace-nowrap truncate">Bookings Today</div>
-             </div>
-             <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-5 border border-border shadow-sm cursor-pointer hover:bg-slate-800/60 hover:border-blue-500/30 transition-all" onClick={() => onNavigate('recipes')}>
-                <div className="flex items-center justify-between mb-3">
-                   <div className="p-2.5 bg-blue-500/15 text-blue-400 rounded-xl"><BookOpen className="w-5 h-5"/></div>
-                   <span className="text-xs font-semibold text-blue-300 bg-blue-500/10 px-2 py-0.5 rounded-md whitespace-nowrap">Specs</span>
-                </div>
-                <div className="text-2xl sm:text-3xl font-bold text-card-foreground">{recipesCount}</div>
-                <div className="text-xs sm:text-sm font-medium text-slate-400 mt-1 whitespace-nowrap truncate">Active Recipes</div>
-             </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-             <div className="lg:col-span-8 space-y-6">
-                {/* Prep & Maintenance Tasks */}
-                <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-6 border border-border shadow-sm">
-                    <div className="flex items-center justify-between mb-5">
-                        <div className="flex items-center space-x-2.5">
-                           <ClipboardList className="w-5 h-5 text-amber-400" />
-                           <h2 className="text-lg font-bold text-card-foreground whitespace-nowrap">Prep & Maintenance Tasks</h2>
-                        </div>
-                        <button onClick={() => onNavigate('maintenance')} className="text-sm font-semibold text-amber-400 hover:text-amber-300 whitespace-nowrap">View All →</button>
-                    </div>
-                    {pendingTasks.length > 0 ? (
-                       <div className="space-y-3">
-                           {pendingTasks.slice(0, 5).map((task: MaintenanceTask) => (
-                               <div key={task.id} className="p-4 bg-slate-800/50 rounded-xl border border-white/5 flex justify-between items-center gap-4">
-                                   <div className="flex-1 min-w-0">
-                                       <h4 className="text-card-foreground font-semibold truncate">{task.title}</h4>
-                                       <p className="text-xs sm:text-sm text-slate-400 mt-1 truncate">{task.description}</p>
-                                   </div>
-                                   <span className={`text-[11px] px-2.5 py-1 rounded-md font-bold uppercase whitespace-nowrap flex-shrink-0 ${task.priority === 'high' ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400'}`}>
-                                       {task.priority}
-                                   </span>
-                               </div>
-                           ))}
-                       </div>
-                    ) : (
-                        <div className="p-8 text-center text-slate-500 bg-slate-800/30 rounded-xl border border-white/5">All caught up!</div>
-                    )}
-                </div>
-
-                {/* Kitchen Notices & Allergen Matrix Quick Link */}
-                <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-6 border border-border shadow-sm">
-                    <h2 className="text-lg font-bold text-card-foreground mb-4 whitespace-nowrap">Kitchen Notices & Allergens</h2>
-                    <div className="space-y-3">
-                        <div className="p-4 bg-amber-900/15 rounded-xl border border-amber-500/25 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
-                            <div className="min-w-0 flex-1">
-                                <h4 className="text-card-foreground font-semibold text-sm">Chef Allergen Matrix</h4>
-                                <p className="text-xs text-slate-300 mt-1">Verify Gluten, Dairy, Garlic, Onion, Nuts & 86'd status across all dishes.</p>
-                            </div>
-                            <button onClick={() => onNavigate('menus')} className="text-xs px-3.5 py-2 rounded-lg font-bold uppercase bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap self-start sm:self-center flex-shrink-0">
-                                Open Allergen Matrix
-                            </button>
-                        </div>
-                        <div className="p-4 bg-blue-900/15 rounded-xl border border-blue-500/20 flex justify-between items-center gap-4">
-                            <div className="min-w-0 flex-1">
-                                <h4 className="text-card-foreground font-medium text-sm">Recipe Specs & Costing</h4>
-                                <p className="text-xs text-slate-400 mt-1 truncate">Check Recipes for updated portion yields and GP% specs.</p>
-                            </div>
-                            <button onClick={() => onNavigate('recipes')} className="text-xs px-3 py-1.5 rounded-lg font-bold uppercase bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 transition-colors whitespace-nowrap flex-shrink-0">Recipes</button>
-                        </div>
-                    </div>
-                </div>
-             </div>
-
-             <div className="lg:col-span-4 space-y-6">
-                {/* Kitchen Dock */}
-                <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-6 border border-border shadow-sm">
-                   <h3 className="text-lg font-bold text-card-foreground mb-4 whitespace-nowrap">Kitchen Dock</h3>
-                   <div className="grid grid-cols-2 gap-3">
-                       <button onClick={() => onNavigate('timeclock')} className="bg-amber-500/10 hover:bg-amber-500/20 min-h-[88px] p-4 rounded-xl border border-amber-500/20 transition-colors flex flex-col items-center justify-center text-center">
-                           <Clock className="w-6 h-6 text-amber-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Timeclock</span>
-                       </button>
-                       <button onClick={() => onNavigate('menus')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <FileText className="w-6 h-6 text-orange-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Allergens</span>
-                       </button>
-                       <button onClick={() => onNavigate('recipes')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <BookOpen className="w-6 h-6 text-blue-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Recipes</span>
-                       </button>
-                       <button onClick={() => onNavigate('stock')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <Boxes className="w-6 h-6 text-emerald-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Stock</span>
-                       </button>
-                       <button onClick={() => onNavigate('stocktake')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <ClipboardList className="w-6 h-6 text-amber-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Stocktake</span>
-                       </button>
-                       <button onClick={() => onNavigate('ordering')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <Truck className="w-6 h-6 text-indigo-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Ordering</span>
-                       </button>
-                       <button onClick={() => onNavigate('maintenance')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <AlertTriangle className="w-6 h-6 text-red-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Maintenance</span>
-                       </button>
-                       <button onClick={() => onNavigate('documents')} className="bg-slate-800/50 hover:bg-slate-700 min-h-[88px] p-4 rounded-xl border border-white/5 transition-colors flex flex-col items-center justify-center text-center">
-                           <BookOpen className="w-6 h-6 text-slate-400 mb-2" />
-                           <span className="text-xs sm:text-sm font-semibold text-card-foreground whitespace-nowrap">Docs</span>
-                       </button>
-                   </div>
-                </div>
-
-                {/* Low Stock Widget */}
-                <div className="bg-card/85 backdrop-blur-xl rounded-2xl p-6 border border-border shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                        <h3 className="font-bold text-card-foreground whitespace-nowrap">Low Stock Alerts</h3>
-                        <button onClick={() => onNavigate('stock')} className="text-xs font-semibold text-red-400 hover:text-red-300 whitespace-nowrap">View Inventory</button>
-                    </div>
-                    {lowStock.length > 0 ? (
-                        <div className="space-y-2.5">
-                            {lowStock.slice(0, 5).map((item: StockItem) => (
-                                <div key={item.id} className="p-3 bg-slate-800/50 rounded-xl border border-red-500/20 flex items-center justify-between gap-2">
-                                    <p className="font-medium text-card-foreground text-sm truncate">{item.name}</p>
-                                    <span className="text-xs text-red-400 font-bold whitespace-nowrap flex-shrink-0">{item.quantity} {item.unit}</span>
-                                </div>
-                            ))}
-                        </div>
-                    ) : <p className="text-slate-500 text-sm bg-slate-800/30 p-4 rounded-xl text-center border border-white/5">Stock levels good.</p>}
-                </div>
-             </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <button onClick={() => onNavigate('calendar')} className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+              <RiCalendarLine className="w-3.5 h-3.5" />
+              <span>_ct-DATE Calendar</span>
+            </button>
+            <button onClick={() => onNavigate('finance')} className="px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs font-semibold text-foreground flex items-center gap-1.5 whitespace-nowrap">
+              <RiMoneyDollarCircleLine className="w-3.5 h-3.5 text-emerald-500" />
+              <span>Finance & Cash-Up</span>
+            </button>
+            <button onClick={() => onNavigate('roster')} className="px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs font-semibold text-foreground flex items-center gap-1.5 whitespace-nowrap">
+              <RiGroupLine className="w-3.5 h-3.5 text-sky-500" />
+              <span>Rostering</span>
+            </button>
+            <button onClick={() => onNavigate('ordering')} className="px-3 py-1.5 rounded-lg bg-card border border-border hover:border-primary/50 text-xs font-semibold text-foreground flex items-center gap-1.5 whitespace-nowrap">
+              <RiShoppingCartLine className="w-3.5 h-3.5 text-amber-500" />
+              <span>Purchase Orders</span>
+            </button>
           </div>
         </div>
+
+        {/* Office KPIs */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onClick={() => onNavigate('calendar')} className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Venue Events Today</span>
+              <RiCalendarLine className="w-4 h-4 text-sky-500" />
+            </div>
+            <div className="mt-2 flex items-baseline justify-between">
+              <span className="text-2xl font-bold text-foreground tabular-nums">{todaysEvents.length}</span>
+              <span className="text-xs text-muted-foreground whitespace-nowrap">{todaysBookings.length} bookings</span>
+            </div>
+          </button>
+
+          <button onClick={() => onNavigate('stock')} className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Low Stock Items</span>
+              <RiAlertLine className={`w-4 h-4 ${lowStock.length > 0 ? 'text-rose-500' : 'text-emerald-500'}`} />
+            </div>
+            <div className="mt-2 flex items-baseline justify-between">
+              <span className="text-2xl font-bold text-foreground tabular-nums">{lowStock.length}</span>
+              <span className="text-xs text-muted-foreground whitespace-nowrap">Across venue</span>
+            </div>
+          </button>
+
+          <button onClick={() => onNavigate('roster')} className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Rostered Shifts</span>
+              <RiGroupLine className="w-4 h-4 text-emerald-500" />
+            </div>
+            <div className="mt-2 flex items-baseline justify-between">
+              <span className="text-2xl font-bold text-foreground tabular-nums">{todaysShifts.length}</span>
+              <span className="text-xs text-muted-foreground whitespace-nowrap">Scheduled today</span>
+            </div>
+          </button>
+
+          <button onClick={() => onNavigate('maintenance')} className="text-left bg-card border border-border hover:border-primary/40 rounded-xl px-4 py-3.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">Compliance & Ops</span>
+              <RiWrenchLine className="w-4 h-4 text-amber-500" />
+            </div>
+            <div className="mt-2 flex items-baseline justify-between">
+              <span className="text-2xl font-bold text-foreground tabular-nums">{openTasks.length + openIncidents.length}</span>
+              <span className="text-xs text-muted-foreground whitespace-nowrap">{openTasks.length} maint · {openIncidents.length} inc</span>
+            </div>
+          </button>
+        </div>
+
+        {/* Office Quick Admin Tools */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          {[
+            { label: 'Finance', sub: 'Cash-up & EOD', module: 'finance' as AppModule, icon: <RiMoneyDollarCircleLine className="w-4 h-4" />, accent: 'text-emerald-500 bg-emerald-500/10' },
+            { label: 'Timesheets', sub: 'Payroll & hours', module: 'timesheets' as AppModule, icon: <RiClipboardLine className="w-4 h-4" />, accent: 'text-sky-500 bg-sky-500/10' },
+            { label: 'Suppliers', sub: 'Vendors & POs', module: 'suppliers' as AppModule, icon: <RiTruckLine className="w-4 h-4" />, accent: 'text-amber-500 bg-amber-500/10' },
+            { label: 'Stock & QR', sub: 'Inventory edit', module: 'stock' as AppModule, icon: <RiArchive2Line className="w-4 h-4" />, accent: 'text-purple-500 bg-purple-500/10' },
+            { label: 'CT-Matrix', sub: 'Venue signage', module: 'ctmatrix' as AppModule, icon: <RiComputerLine className="w-4 h-4" />, accent: 'text-indigo-400 bg-indigo-500/10' },
+            { label: 'Documents', sub: 'Filing cabinet', module: 'documents' as AppModule, icon: <RiFileTextLine className="w-4 h-4" />, accent: 'text-rose-500 bg-rose-500/10' },
+          ].map((act) => (
+            <button
+              key={act.module}
+              onClick={() => onNavigate(act.module)}
+              className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:border-primary/50 hover:bg-muted/40 transition-all text-left min-w-0"
+            >
+              <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${act.accent}`}>
+                {act.icon}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-semibold text-foreground truncate">{act.label}</div>
+                <div className="text-[11px] text-muted-foreground truncate">{act.sub}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* 3-Column Admin Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Col 1: Venue Calendar (_ct-DATE) */}
+          <section className="bg-card border border-border rounded-xl flex flex-col overflow-hidden">
+            <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0">
+                <RiCalendarLine className="w-4 h-4 text-sky-500 flex-shrink-0" />
+                <h2 className="text-sm font-semibold text-foreground truncate">Venue Calendar (_ct-DATE)</h2>
+              </div>
+              <button onClick={() => onNavigate('calendar')} className="text-xs font-medium text-primary hover:underline flex items-center gap-0.5 whitespace-nowrap">
+                <span>Open Calendar</span>
+                <RiArrowRightUpLine className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="p-3.5 space-y-2 flex-1 max-h-[340px] overflow-y-auto custom-scrollbar">
+              {todaysEvents.length === 0 ? (
+                <div className="py-10 text-center">
+                  <p className="text-xs text-muted-foreground">No calendar events logged for today.</p>
+                  <button onClick={() => onNavigate('calendar')} className="mt-2 text-xs font-semibold text-primary hover:underline">
+                    Sync coastersinfo@gmail.com
+                  </button>
+                </div>
+              ) : (
+                todaysEvents.map((ev) => (
+                  <div key={ev.id} onClick={() => onNavigate('calendar')} className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-muted/40 border border-border/60 cursor-pointer">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-foreground truncate">{ev.title}</div>
+                      <div className="text-[11px] text-muted-foreground truncate">{ev.location || 'Venue'}</div>
+                    </div>
+                    <span className="text-xs font-mono font-semibold text-primary whitespace-nowrap">{formatTimeShort(ev.start)}</span>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+
+          {/* Col 2: Purchasing & Inventory Alerts */}
+          <section className="bg-card border border-border rounded-xl flex flex-col overflow-hidden">
+            <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0">
+                <RiAlertLine className="w-4 h-4 text-rose-500 flex-shrink-0" />
+                <h2 className="text-sm font-semibold text-foreground truncate">Purchasing & Low Stock</h2>
+              </div>
+              <button onClick={() => onNavigate('ordering')} className="text-xs font-medium text-primary hover:underline flex items-center gap-0.5 whitespace-nowrap">
+                <span>Create PO</span>
+                <RiArrowRightUpLine className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="p-3.5 space-y-2 flex-1 max-h-[340px] overflow-y-auto custom-scrollbar">
+              {lowStock.length === 0 ? (
+                <div className="py-10 text-center flex flex-col items-center gap-1.5">
+                  <RiCheckDoubleLine className="w-6 h-6 text-emerald-500" />
+                  <p className="text-xs text-muted-foreground">No items below par level.</p>
+                </div>
+              ) : (
+                lowStock.slice(0, 7).map((item) => (
+                  <div key={item.id} onClick={() => onNavigate('stock')} className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-rose-500/8 border border-rose-500/20 cursor-pointer">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-foreground truncate">{item.name}</div>
+                      <div className="text-[11px] text-muted-foreground truncate">{item.category}</div>
+                    </div>
+                    <span className="text-xs font-mono font-bold text-rose-500 whitespace-nowrap">
+                      {item.quantity} / {item.minLevel} {item.unit}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+
+          {/* Col 3: Maintenance & Incidents */}
+          <section className="bg-card border border-border rounded-xl flex flex-col overflow-hidden">
+            <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0">
+                <RiWrenchLine className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                <h2 className="text-sm font-semibold text-foreground truncate">Maintenance & Compliance</h2>
+              </div>
+              <button onClick={() => onNavigate('maintenance')} className="text-xs font-medium text-primary hover:underline flex items-center gap-0.5 whitespace-nowrap">
+                <span>View All</span>
+                <RiArrowRightUpLine className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="p-3.5 space-y-2 flex-1 max-h-[340px] overflow-y-auto custom-scrollbar">
+              {openTasks.length === 0 && openIncidents.length === 0 ? (
+                <div className="py-10 text-center flex flex-col items-center gap-1.5">
+                  <RiCheckDoubleLine className="w-6 h-6 text-emerald-500" />
+                  <p className="text-xs text-muted-foreground">No open maintenance or incident reports.</p>
+                </div>
+              ) : (
+                <>
+                  {openTasks.slice(0, 5).map((t) => (
+                    <div key={t.id} onClick={() => onNavigate('maintenance')} className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 cursor-pointer">
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-foreground truncate">{t.title}</div>
+                        <div className="text-[11px] text-muted-foreground truncate">Maintenance · {t.priority}</div>
+                      </div>
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-500 whitespace-nowrap">{t.status}</span>
+                    </div>
+                  ))}
+                  {openIncidents.slice(0, 3).map((inc) => (
+                    <div key={inc.id} onClick={() => onNavigate('incidents')} className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 cursor-pointer">
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-foreground truncate">{inc.type || inc.title || 'Incident'}</div>
+                        <div className="text-[11px] text-muted-foreground truncate">{inc.location || 'Venue'}</div>
+                      </div>
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-rose-500/20 text-rose-500 whitespace-nowrap">{inc.status}</span>
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
   );
 };

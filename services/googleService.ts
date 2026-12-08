@@ -28,9 +28,8 @@ let tokenClient: any;
 let gapiInited = false;
 let gisInited = false;
 
-// Mock environment
-const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || 'MOCK_CLIENT_ID';
-const API_KEY = process.env.GOOGLE_API_KEY || 'MOCK_API_KEY';
+const CLIENT_ID = (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || '';
+const API_KEY = (import.meta as any).env?.VITE_GOOGLE_API_KEY || process.env.GOOGLE_API_KEY || '';
 
 export const initGoogleClient = (onInitComplete: () => void) => {
   const gapiLoaded = () => {
@@ -91,16 +90,16 @@ export const handleGoogleLogin = async (): Promise<any> => {
                 const data = await response.json();
                 
                 resolve({
-                    name: data.names?.[0]?.displayName || "Google User",
-                    email: data.emailAddresses?.[0]?.value || "unknown@gmail.com",
-                    picture: data.photos?.[0]?.url || "https://api.dicebear.com/7.x/avataaars/svg?seed=Google"
+                    name: data.names?.[0]?.displayName || "Coasters Tavern",
+                    email: data.emailAddresses?.[0]?.value || "coastersinfo@gmail.com",
+                    picture: data.photos?.[0]?.url || ""
                 });
             } catch (err) {
                 console.error("Error fetching Google profile", err);
                 resolve({
-                    name: "Connected User",
+                    name: "Coasters Tavern",
                     email: "coastersinfo@gmail.com",
-                    picture: "https://api.dicebear.com/7.x/avataaars/svg?seed=Google"
+                    picture: ""
                 });
             }
         };

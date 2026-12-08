@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>_ct-DATE | Coasters Tavern Venue Calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script async defer src="https://apis.google.com/js/api.js"></script>
+  <script async defer src="https://accounts.google.com/gsi/client"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">CT</div>
+        <div class="brand-text">
+          <div class="brand-title">_ct-DATE <span class="badge">coastersinfo@gmail.com</span></div>
+          <div class="brand-sub" id="sync-meta">Google Calendar · Pacific/Auckland</div>
+        </div>
+      </div>
+
+      <div class="slide-pills" id="slide-pills">
+        <button class="pill active" data-slide="0">Today & Upcoming</button>
+        <button class="pill" data-slide="1">7-Day Week</button>
+        <button class="pill" data-slide="2">Month Grid</button>
+        <button class="pill" data-slide="3">Google Embed</button>
+      </div>
+
+      <div class="header-right">
+        <div class="status-badges">
+          <span id="state-badge" class="state-chip playing">AUTO · 20s</span>
+          <button id="oauth-btn" class="action-btn" title="Connect Google OAuth">Connect Google</button>
+          <button id="refresh-btn" class="action-btn" title="Refresh Calendar Feed">Sync</button>
+          <a href="admin.html" target="_blank" class="action-btn">Admin (A)</a>
+          <a href="remote.html" target="_blank" class="action-btn">Remote (R)</a>
+        </div>
+        <div class="clock-box">
+          <div id="clock-time" class="clock-time">00<span class="blink-colon">:</span>00<span class="blink-colon">:</span>00</div>
+          <div id="clock-date" class="clock-date">---</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Slideshow Stage -->
+    <main class="stage">
+      <!-- Slide 0: Today & Upcoming Agenda -->
+      <section class="slide active" data-slide="0">
+        <div class="agenda-layout">
+          <div class="panel panel-today">
+            <div class="panel-header">
+              <h2>Today's Schedule</h2>
+              <span id="today-count" class="count-pill">0 events</span>
+            </div>
+            <div id="today-list" class="event-list"></div>
+          </div>
+          <div class="panel panel-upcoming">
+            <div class="panel-header">
+              <h2>Upcoming Venue Events (Next 14 Days)</h2>
+              <span id="upcoming-count" class="count-pill">0 events</span>
+            </div>
+            <div id="upcoming-list" class="event-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 1: 7-Day Week Planner -->
+      <section class="slide" data-slide="1">
+        <div class="panel full-panel">
+          <div class="panel-header">
+            <h2 id="week-title">7-Day Venue Schedule</h2>
+            <span class="count-pill">coastersinfo@gmail.com</span>
+          </div>
+          <div id="week-grid" class="week-grid"></div>
+        </div>
+      </section>
+
+      <!-- Slide 2: Month Calendar Grid -->
+      <section class="slide" data-slide="2">
+        <div class="panel full-panel">
+          <div class="panel-header">
+            <h2 id="month-title">Month Overview</h2>
+            <span class="count-pill">Pacific/Auckland</span>
+          </div>
+          <div class="month-weekdays">
+            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+          </div>
+          <div id="month-grid" class="month-grid"></div>
+        </div>
+      </section>
+
+      <!-- Slide 3: Live Google Calendar Embed -->
+      <section class="slide" data-slide="3">
+        <div class="panel full-panel embed-panel">
+          <div class="panel-header">
+            <h2>Google Calendar Live Embed — coastersinfo@gmail.com</h2>
+            <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" class="action-btn">Open Google Calendar</a>
+          </div>
+          <iframe
+            id="gcal-embed"
+            class="gcal-iframe"
+            src="https://calendar.google.com/calendar/embed?src=coastersinfo%40gmail.com&ctz=Pacific%2FAuckland&mode=WEEK&showTitle=0&showPrint=0&showCalendars=0"
+            frameborder="0"
+            scrolling="no"
+          ></iframe>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Progress & Shortcut Footer -->
+    <footer class="footer">
+      <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+      <div class="footer-inner">
+        <span id="feed-status" class="footer-status">Initializing coastersinfo@gmail.com feed...</span>
+        <span class="shortcuts-hint">
+          ←/→ Slides · ↑ First · ↓ Next Module · Space Pause · 1-9 (10-90s) · 0 Lock · A Admin · R Remote
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

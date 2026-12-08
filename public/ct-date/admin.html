@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>_ct-DATE Admin | coastersinfo@gmail.com</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #070b14; color: #f8fafc; font-family: Inter, system-ui, sans-serif; padding: 32px; }
+    .card { max-width: 720px; margin: 0 auto; background: #0f1626; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 28px; }
+    h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    p.sub { font-size: 13px; color: #94a3b8; margin-bottom: 24px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; margin-bottom: 6px; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #070b14; color: #f8fafc; font-size: 13px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .actions { display: flex; gap: 10px; margin-top: 22px; }
+    button, a.btn { padding: 10px 16px; border-radius: 8px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .primary { background: #38bdf8; color: #04101d; }
+    .secondary { background: #162036; color: #f8fafc; border: 1px solid rgba(255,255,255,0.12); }
+    #status { margin-top: 14px; font-size: 12px; color: #10b981; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>_ct-DATE Calendar Admin</h1>
+    <p class="sub">Configure Google Calendar connection for coastersinfo@gmail.com (Public/Secret ICS + Optional OAuth 2.0)</p>
+    <div class="field">
+      <label>Google Calendar ID</label>
+      <input id="calendarId" value="coastersinfo@gmail.com" />
+    </div>
+    <div class="field">
+      <label>Public or Secret iCal (.ics) Feed URL</label>
+      <input id="icsUrl" value="https://calendar.google.com/calendar/ical/coastersinfo%40gmail.com/public/basic.ics" />
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Google OAuth Client ID (Optional Read/Write)</label>
+        <input id="googleClientId" placeholder="xxxx.apps.googleusercontent.com" />
+      </div>
+      <div class="field">
+        <label>Default Slide Duration (10–90s)</label>
+        <input id="durationSec" type="number" min="10" max="90" step="10" value="20" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Next Module URL (ArrowDown)</label>
+      <input id="nextModuleUrl" placeholder="Optional URL for ArrowDown navigation" />
+    </div>
+    <div class="actions">
+      <button class="primary" id="saveBtn">Save & Trigger Sync</button>
+      <a class="btn secondary" href="index.html">Back to Display</a>
+      <a class="btn secondary" href="remote.html">Open Remote</a>
+    </div>
+    <div id="status"></div>
+  </div>
+  <script>
+    const KEY = 'ct_date_config_v1';
+    const CMD = 'ct_date_remote_cmd';
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (saved.calendarId) document.getElementById('calendarId').value = saved.calendarId;
+    if (saved.icsUrl) document.getElementById('icsUrl').value = saved.icsUrl;
+    if (saved.googleClientId) document.getElementById('googleClientId').value = saved.googleClientId;
+    if (saved.durationSec) document.getElementById('durationSec').value = saved.durationSec;
+    if (saved.nextModuleUrl) document.getElementById('nextModuleUrl').value = saved.nextModuleUrl;
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const cfg = {
+        calendarId: document.getElementById('calendarId').value.trim(),
+        icsUrl: document.getElementById('icsUrl').value.trim(),
+        googleClientId: document.getElementById('googleClientId').value.trim(),
+        durationSec: Number(document.getElementById('durationSec').value) || 20,
+        nextModuleUrl: document.getElementById('nextModuleUrl').value.trim(),
+      };
+      localStorage.setItem(KEY, JSON.stringify(cfg));
+      localStorage.setItem(CMD, JSON.stringify({ action: 'sync', ts: Date.now() }));
+      document.getElementById('status').textContent = 'Saved! Display synced.';
+    });
+  </script>
+</body>
+</html>

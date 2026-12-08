@@ -1,7 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { TVScheduleItem } from '../types';
-import { formatTime, formatDate, generateId } from '../utils';
-import { RiTvLine, RiAddLine, RiVolumeUpLine, RiCalendarLine, RiRadioLine, RiRefreshLine, RiDeleteBinLine, RiCloseLine, RiPlayCircleLine } from '@remixicon/react';
+import { generateId } from '../utils';
+import {
+  RiTvLine,
+  RiAddLine,
+  RiCalendarLine,
+  RiRadioLine,
+  RiRefreshLine,
+  RiDeleteBinLine,
+  RiCloseLine,
+  RiTrophyLine,
+  RiExternalLinkLine,
+  RiTimeLine,
+  RiFlagLine,
+} from '@remixicon/react';
 
 interface TVScheduleViewProps {
   schedule: TVScheduleItem[];
@@ -9,388 +21,887 @@ interface TVScheduleViewProps {
   onDelete?: (id: string) => void;
 }
 
+interface TabRace {
+  id: string;
+  race_number: number;
+  name: string;
+  start_time: string;
+  track_condition?: string;
+  distance?: number;
+  status?: string;
+}
+
+interface TabMeeting {
+  meeting: string;
+  name: string;
+  date: string;
+  track_condition?: string;
+  category: 'T' | 'H' | 'G' | string;
+  category_name: string;
+  country: string;
+  state?: string;
+  races: TabRace[];
+  tracksideChannel: 'Trackside 1' | 'Trackside 2';
+}
+
+const SKY_CHANNELS = [
+  { ch: '50', name: 'Sky Sport Select', focus: 'Featured NZ Live' },
+  { ch: '51', name: 'Sky Sport 1', focus: 'All Blacks & Super Rugby' },
+  { ch: '52', name: 'Sky Sport 2', focus: 'Black Caps & Cricket' },
+  { ch: '53', name: 'Sky Sport 3', focus: 'Premier League & Football' },
+  { ch: '54', name: 'Sky Sport 4', focus: 'NRL & Warriors' },
+  { ch: '55', name: 'Sky Sport 5', focus: 'Netball & Motorsport' },
+  { ch: '56', name: 'Sky Sport 6', focus: 'Golf & Tennis' },
+  { ch: '57', name: 'Sky Sport 7', focus: 'Live Overflow / UFC' },
+  { ch: '60', name: 'ESPN', focus: 'NBA, NFL & US Sports' },
+  { ch: '62', name: 'Trackside 1', focus: 'NZ Thoroughbred, Harness & Dogs' },
+  { ch: '63', name: 'Trackside 2', focus: 'AUS & International Racing' },
+];
+
+const getLanBase = () => {
+  if (typeof window === 'undefined') return 'http://localhost:5000';
+  const h = window.location.hostname;
+  return !h || h === 'localhost' || h === '127.0.0.1' ? 'http://localhost:5000' : `http://${h}:5000`;
+};
+
+const assignTracksideChannel = (meeting: any): 'Trackside 1' | 'Trackside 2' => {
+  const country = (meeting.country || '').toUpperCase();
+  if (country === 'NZL' || country === 'NZ') return 'Trackside 1';
+  return 'Trackside 2';
+};
+
+const formatDateYMD = (d: Date) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+const formatNZTime = (isoOrDate: string | Date) => {
+  const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+  if (isNaN(d.getTime())) return '--:--';
+  return d.toLocaleTimeString('en-NZ', { hour: '2-digit', minute: '2-digit', hour12: false });
+};
+
 const TVScheduleView: React.FC<TVScheduleViewProps> = ({ schedule, onSave, onDelete }) => {
+  const [activeTab, setActiveTab] = useState<'sky' | 'trackside' | 'calendar'>('sky');
   const [filterSport, setFilterSport] = useState<string>('All');
-  const [filterDay, setFilterDay] = useState<'Today' | 'Tomorrow' | 'All'>('Today');
+  const [filterDay, setFilterDay] = useState<'Today' | 'Tomorrow' | 'Week' | 'All'>('All');
+  const [liveSkyItems, setLiveSkyItems] = useState<TVScheduleItem[]>([]);
+  const [tabMeetings, setTabMeetings] = useState<TabMeeting[]>([]);
+  const [selectedRaceDate, setSelectedRaceDate] = useState<string>(formatDateYMD(new Date()));
+  const [tracksideFilter, setTracksideFilter] = useState<'ALL' | 'Trackside 1' | 'Trackside 2'>('ALL');
+  const [raceCodeFilter, setRaceCodeFilter] = useState<'ALL' | 'T' | 'H' | 'G'>('ALL');
+  const [countryFilter, setCountryFilter] = useState<'ALL' | 'NZL' | 'AUS'>('ALL');
+  const [isSyncingSky, setIsSyncingSky] = useState(false);
+  const [isSyncingTab, setIsSyncingTab] = useState(false);
+  const [lastTabSync, setLastTabSync] = useState<Date | null>(null);
+  const [tabError, setTabError] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newItem, setNewItem] = useState<Partial<TVScheduleItem>>({
     isLive: true,
     sport: 'Rugby',
+    channel: 'Sky Sport 1',
     startTime: new Date(),
-    endTime: new Date(Date.now() + 2 * 60 * 60 * 1000)
+    endTime: new Date(Date.now() + 2 * 60 * 60 * 1000),
   });
-  const [isSyncing, setIsSyncing] = useState(false);
+
+  // Fetch live TAB NZ meetings & Trackside 1/2 schedule
+  const fetchTabMeetings = useCallback(async (dateYmd: string) => {
+    setIsSyncingTab(true);
+    setTabError(null);
+    try {
+      let json: any = null;
+      // Try direct TAB NZ public affiliates API first
+      try {
+        const directUrl = `https://api.tab.co.nz/affiliates/v1/racing/meetings?enc=json&date_from=${dateYmd}&date_to=${dateYmd}&limit=200`;
+        const res = await fetch(directUrl, { headers: { Accept: 'application/json' } });
+        if (res.ok) json = await res.json();
+      } catch {
+        // Fallback to LAN backend proxy
+      }
+
+      if (!json) {
+        const proxyRes = await fetch(`${getLanBase()}/api/tab/meetings?date_from=${dateYmd}&date_to=${dateYmd}`);
+        if (proxyRes.ok) json = await proxyRes.json();
+      }
+
+      const rawMeetings = json?.data?.meetings || [];
+      const mapped: TabMeeting[] = rawMeetings.map((m: any) => ({
+        meeting: m.meeting,
+        name: m.name,
+        date: m.date,
+        track_condition: m.track_condition,
+        category: m.category,
+        category_name: m.category_name || (m.category === 'T' ? 'Thoroughbred' : m.category === 'H' ? 'Harness' : 'Greyhound'),
+        country: (m.country || 'INT').toUpperCase(),
+        state: m.state,
+        races: Array.isArray(m.races) ? m.races : [],
+        tracksideChannel: assignTracksideChannel(m),
+      }));
+
+      // Prioritize NZL first, then AUS, then international
+      mapped.sort((a, b) => {
+        const rank = (c: string) => (c === 'NZL' ? 0 : c === 'AUS' ? 1 : 2);
+        return rank(a.country) - rank(b.country) || a.name.localeCompare(b.name);
+      });
+
+      setTabMeetings(mapped);
+      setLastTabSync(new Date());
+    } catch {
+      setTabError('Unable to reach TAB NZ live racing API. Check network or start CTOS backend server.');
+    } finally {
+      setIsSyncingTab(false);
+    }
+  }, []);
+
+  // Fetch live Sky Sport / Major NZ Sports scoreboards
+  const fetchLiveSkySports = useCallback(async () => {
+    setIsSyncingSky(true);
+    const collected: TVScheduleItem[] = [];
+    try {
+      // Try LAN backend aggregator first
+      const res = await fetch(`${getLanBase()}/api/sky/sports`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          data.items.forEach((it: any) =>
+            collected.push({
+              ...it,
+              startTime: new Date(it.startTime),
+              endTime: new Date(it.endTime),
+            })
+          );
+        }
+      }
+    } catch {
+      // Direct browser fetch to public ESPN scoreboards
+      const directFeeds = [
+        { sport: 'Rugby', channel: 'Sky Sport 1', url: 'https://site.api.espn.com/apis/site/v2/sports/rugby/scoreboard' },
+        { sport: 'League', channel: 'Sky Sport 4', url: 'https://site.api.espn.com/apis/site/v2/sports/rugby-league/3/scoreboard' },
+        { sport: 'Football', channel: 'Sky Sport 3', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard' },
+        { sport: 'Basketball', channel: 'ESPN', url: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard' },
+        { sport: 'UFC', channel: 'Sky Sport 7', url: 'https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard' },
+      ];
+      await Promise.all(
+        directFeeds.map(async (f) => {
+          try {
+            const r = await fetch(f.url);
+            if (!r.ok) return;
+            const json = await r.json();
+            for (const ev of json.events || []) {
+              const start = new Date(ev.date);
+              if (isNaN(start.getTime())) continue;
+              const comp = ev.competitions?.[0];
+              const detail = comp?.status?.type?.shortDetail || '';
+              collected.push({
+                id: `sky-live-${ev.id}`,
+                sport: f.sport as any,
+                match: ev.name || ev.shortName || 'Live Fixture',
+                channel: f.channel,
+                startTime: start,
+                endTime: new Date(start.getTime() + 2.5 * 60 * 60 * 1000),
+                isLive: ev.status?.type?.state === 'in',
+                notes: [json.leagues?.[0]?.name, detail].filter(Boolean).join(' · '),
+              });
+            }
+          } catch {
+            // ignore
+          }
+        })
+      );
+    }
+    setLiveSkyItems(collected);
+    setIsSyncingSky(false);
+  }, []);
+
+  useEffect(() => {
+    fetchLiveSkySports();
+    fetchTabMeetings(selectedRaceDate);
+    const tabInterval = setInterval(() => fetchTabMeetings(selectedRaceDate), 60000);
+    return () => clearInterval(tabInterval);
+  }, [fetchLiveSkySports, fetchTabMeetings, selectedRaceDate]);
+
+  // Combined Sky Sport fixtures (saved venue schedule + live synced sports)
+  const combinedSkySchedule = useMemo(() => {
+    const map = new Map<string, TVScheduleItem>();
+    for (const it of liveSkyItems) map.set(it.id, it);
+    for (const it of schedule) map.set(it.id, it);
+    return Array.from(map.values()).sort(
+      (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
+    );
+  }, [schedule, liveSkyItems]);
 
   const today = new Date();
   const tomorrow = new Date(today);
   tomorrow.setDate(today.getDate() + 1);
+  const weekAhead = new Date(today);
+  weekAhead.setDate(today.getDate() + 7);
 
-  const isSameDay = (d1: Date, d2: Date) => 
-    d1.getDate() === d2.getDate() && d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
+  const isSameDay = (d1: Date, d2: Date) =>
+    d1.getDate() === d2.getDate() &&
+    d1.getMonth() === d2.getMonth() &&
+    d1.getFullYear() === d2.getFullYear();
 
-  const filteredSchedule = schedule.filter(item => {
-    const itemDate = item.startTime instanceof Date ? item.startTime : new Date(item.startTime);
-    const matchesSport = filterSport === 'All' || item.sport === filterSport;
-    let matchesDay = true;
-    if (filterDay === 'Today') matchesDay = isSameDay(itemDate, today);
-    if (filterDay === 'Tomorrow') matchesDay = isSameDay(itemDate, tomorrow);
-    return matchesSport && matchesDay;
-  }).sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+  const filteredSky = useMemo(() => {
+    return combinedSkySchedule.filter((item) => {
+      const dt = new Date(item.startTime);
+      const matchesSport =
+        filterSport === 'All' || (item.sport || '').toLowerCase() === filterSport.toLowerCase();
+      let matchesDay = true;
+      if (filterDay === 'Today') matchesDay = isSameDay(dt, today);
+      else if (filterDay === 'Tomorrow') matchesDay = isSameDay(dt, tomorrow);
+      else if (filterDay === 'Week') matchesDay = dt >= new Date(today.setHours(0, 0, 0, 0)) && dt <= weekAhead;
+      return matchesSport && matchesDay;
+    });
+  }, [combinedSkySchedule, filterSport, filterDay]);
 
-  const getEventColor = (sport: string, match: string) => {
-    const s = `${sport} ${match}`.toLowerCase();
-    if (s.includes('super rugby') || s.includes('all blacks') || s.includes('crusaders')) return '#ef4444';
-    if (s.includes('nrl') || s.includes('warriors')) return '#10b981';
-    if (s.includes('cricket') || s.includes('black caps')) return '#0ea5e9';
-    if (s.includes('ufc') || s.includes('fight') || s.includes('boxing')) return '#f59e0b';
-    if (s.includes('premier league') || s.includes('football') || s.includes('fifa')) return '#8b5cf6';
-    return '#6366f1';
-  };
+  // Next-to-Jump across all TAB meetings
+  const nextToJumpRaces = useMemo(() => {
+    const nowMs = Date.now();
+    const list: {
+      meetingName: string;
+      country: string;
+      category: string;
+      channel: 'Trackside 1' | 'Trackside 2';
+      race: TabRace;
+      minsAway: number;
+    }[] = [];
 
-  const getChannelColor = (channel: string) => {
-    if (channel.includes('1')) return 'bg-blue-600 text-white';
-    if (channel.includes('2')) return 'bg-amber-500 text-slate-900';
-    if (channel.includes('3')) return 'bg-rose-600 text-white';
-    if (channel.includes('4')) return 'bg-emerald-600 text-white';
-    if (channel.includes('Select')) return 'bg-purple-600 text-white';
-    return 'bg-slate-700 text-white';
-  };
+    for (const m of tabMeetings) {
+      for (const r of m.races) {
+        const t = new Date(r.start_time).getTime();
+        if (isNaN(t)) continue;
+        const minsAway = Math.round((t - nowMs) / 60000);
+        if (minsAway >= -2 && r.status !== 'Final' && r.status !== 'Abandoned') {
+          list.push({
+            meetingName: m.name,
+            country: m.country,
+            category: m.category,
+            channel: m.tracksideChannel,
+            race: r,
+            minsAway,
+          });
+        }
+      }
+    }
+    list.sort((a, b) => a.minsAway - b.minsAway);
+    return list.slice(0, 8);
+  }, [tabMeetings]);
+
+  const filteredMeetings = useMemo(() => {
+    return tabMeetings.filter((m) => {
+      if (tracksideFilter !== 'ALL' && m.tracksideChannel !== tracksideFilter) return false;
+      if (raceCodeFilter !== 'ALL' && m.category !== raceCodeFilter) return false;
+      if (countryFilter !== 'ALL' && m.country !== countryFilter) return false;
+      return true;
+    });
+  }, [tabMeetings, tracksideFilter, raceCodeFilter, countryFilter]);
+
+  const calendarDays = useMemo(() => {
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      return {
+        ymd: formatDateYMD(d),
+        label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short' }),
+      };
+    });
+  }, []);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newItem.match || !newItem.channel || !newItem.startTime) return;
-
     const start = newItem.startTime instanceof Date ? newItem.startTime : new Date(newItem.startTime);
-
     onSave({
       id: `tv-${generateId()}`,
       sport: (newItem.sport as any) || 'Rugby',
       match: newItem.match.trim(),
       channel: newItem.channel,
       startTime: start,
-      endTime: newItem.endTime ? (newItem.endTime instanceof Date ? newItem.endTime : new Date(newItem.endTime)) : new Date(start.getTime() + 2 * 60 * 60 * 1000),
+      endTime: newItem.endTime
+        ? newItem.endTime instanceof Date
+          ? newItem.endTime
+          : new Date(newItem.endTime)
+        : new Date(start.getTime() + 2 * 60 * 60 * 1000),
       isLive: newItem.isLive ?? true,
-      notes: newItem.notes?.trim() || undefined
+      notes: newItem.notes?.trim() || undefined,
     });
-
     setIsModalOpen(false);
-    setNewItem({ isLive: true, sport: 'Rugby', startTime: new Date() });
-  };
-
-  const handleSyncSky = async () => {
-    setIsSyncing(true);
-    try {
-      const res = await fetch('/api/sync-sky');
-      if (res.ok) {
-        const data = await res.json();
-        if (data && Array.isArray(data.items)) {
-          for (const item of data.items) {
-            onSave(item);
-          }
-        }
-      }
-    } catch {
-      // Offline fallback
-    } finally {
-      setIsSyncing(false);
-    }
+    setNewItem({ isLive: true, sport: 'Rugby', channel: 'Sky Sport 1', startTime: new Date() });
   };
 
   return (
-    <div className="flex h-full flex-col p-6 space-y-6 bg-background text-foreground overflow-y-auto relative custom-scrollbar">
-      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 blur-[100px] rounded-full mix-blend-screen z-0 pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-500/10 blur-[100px] rounded-full mix-blend-screen z-0 pointer-events-none"></div>
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <div>
-          <div className="flex items-center space-x-3">
-            <h2 className="text-2xl font-bold text-foreground flex items-center">
-              <RiTvLine className="w-7 h-7 mr-3 text-sky-500" />
-              Live Sports Broadcast Schedule
-            </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-400">
-              {filteredSchedule.length} Fixtures
-            </span>
+    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden">
+      {/* Header Toolbar */}
+      <div className="bg-card border-b border-border px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center flex-shrink-0">
+            <RiTvLine className="w-5 h-5" />
           </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Sky Sport and live broadcast planner for Main Bar, Garden Screen & Sports Lounges.
-          </p>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="text-base font-bold text-foreground truncate">Sky Sport NZ & TAB Trackside</h1>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-sky-500/15 text-sky-400 whitespace-nowrap">
+                <RiRadioLine className="w-3 h-3 animate-pulse" />
+                Live Feeds
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground truncate">
+              Sky Sport 1–9 · ESPN · TAB Trackside 1 (Ch 62) & Trackside 2 (Ch 63) · Race Calendars
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex bg-muted p-0.5 rounded-lg border border-border">
+            <button
+              onClick={() => setActiveTab('sky')}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                activeTab === 'sky' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Sky Sports ({filteredSky.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('trackside')}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                activeTab === 'trackside' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              TAB Trackside 1 & 2 ({tabMeetings.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('calendar')}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                activeTab === 'calendar' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Race Calendar
+            </button>
+          </div>
+
           <button
-            onClick={handleSyncSky}
-            disabled={isSyncing}
-            className="bg-card text-card-foreground border border-border px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-muted transition-colors flex items-center shadow-sm disabled:opacity-50"
+            onClick={() => {
+              fetchLiveSkySports();
+              fetchTabMeetings(selectedRaceDate);
+            }}
+            disabled={isSyncingSky || isSyncingTab}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted hover:bg-muted/80 border border-border text-xs font-semibold text-foreground disabled:opacity-50 whitespace-nowrap"
           >
-            <RiRefreshLine className={`w-3.5 h-3.5 mr-1.5 ${isSyncing ? 'animate-spin' : ''}`} />
-            {isSyncing ? 'Syncing...' : 'Sync TV Guide'}
+            <RiRefreshLine className={`w-3.5 h-3.5 ${isSyncingSky || isSyncingTab ? 'animate-spin' : ''}`} />
+            <span>Sync Live</span>
           </button>
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="bg-primary text-primary-foreground px-4 py-2 rounded-xl text-xs font-bold hover:bg-primary/90 transition-colors flex items-center space-x-1.5 shadow-lg"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold whitespace-nowrap"
           >
-            <RiAddLine className="w-4 h-4" />
-            <span>Add TV Fixture</span>
+            <RiAddLine className="w-3.5 h-3.5" />
+            <span>Add Fixture</span>
           </button>
         </div>
       </div>
 
-      
-      {/* Live Sky TV Channels Mockup */}
-      <div className="bg-card text-card-foreground border border-border rounded-2xl p-6 shadow-sm mb-6">
-        <h3 className="text-lg font-bold text-foreground mb-4 flex items-center">
-           <RiRadioLine className="w-5 h-5 mr-2 text-red-500 animate-pulse" />
-           Live Sky TV NZ Sports Channels (Real-Time)
-        </h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-           {['Sky Sport 1 (Rugby)', 'Sky Sport 2 (Cricket)', 'Sky Sport 3 (NRL)', 'Sky Sport 4 (Football)'].map((channel, idx) => (
-              <div key={idx} className="bg-muted/60 rounded-xl p-4 border border-border hover:border-sky-500 transition-colors flex flex-col items-center text-center group cursor-pointer">
-                 <div className="w-12 h-12 bg-sky-500/15 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <RiTvLine className="w-6 h-6 text-sky-400" />
-                 </div>
-                 <h4 className="font-bold text-foreground text-sm">{channel}</h4>
-                 <p className="text-[10px] text-emerald-400 font-bold uppercase mt-1">Live Now</p>
-              </div>
-           ))}
-        </div>
-      </div>
-
-      {/* Filter Bar */}
-      <div className="bg-card text-card-foreground border border-border rounded-2xl p-4 mb-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-black uppercase text-muted-foreground mr-2">Timeline:</span>
-          {(['Today', 'Tomorrow', 'All'] as const).map(day => (
-            <button
-              key={day}
-              onClick={() => setFilterDay(day)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                filterDay === day
-                  ? 'bg-primary text-primary-foreground shadow-md'
-                  : 'bg-muted text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {day === 'All' ? 'All Upcoming' : day}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-black uppercase text-muted-foreground mr-2">Sport:</span>
-          {['All', 'Rugby', 'League', 'Cricket', 'Football', 'UFC', 'Other'].map(sport => (
-            <button
-              key={sport}
-              onClick={() => setFilterSport(sport)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
-                filterSport === sport
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-muted transition-colors'
-              }`}
-            >
-              {sport}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Schedule Items */}
-      <div className="space-y-4">
-        {filteredSchedule.map(item => {
-          const itemTime = item.startTime instanceof Date ? item.startTime : new Date(item.startTime);
-          const accentColor = getEventColor(item.sport, item.match);
-
-          return (
-            <div
-              key={item.id}
-              className="bg-card text-card-foreground border border-border rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center gap-5 relative overflow-hidden"
-            >
-              <div
-                className="absolute left-0 top-0 bottom-0 w-2"
-                style={{ backgroundColor: accentColor }}
-              />
-
-              {/* Time Column */}
-              <div className="pl-3 md:w-36 flex-shrink-0">
-                <div className="text-xl font-black text-foreground">{formatTime(itemTime)}</div>
-                <div className="text-xs font-medium text-muted-foreground flex items-center mt-0.5">
-                  <RiCalendarLine className="w-3 h-3 mr-1" />
-                  {formatDate(itemTime)}
+      {/* Main Content */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-5">
+        <div className="max-w-[1640px] mx-auto space-y-5">
+          {/* TAB 1: SKY SPORTS NZ */}
+          {activeTab === 'sky' && (
+            <>
+              {/* Sky Sport & Trackside Channel Directory */}
+              <div className="bg-card border border-border rounded-xl p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Sky NZ Sports & Racing Channel Lineup
+                  </h2>
+                  <a
+                    href="https://www.sky.co.nz/tv-guide"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <span>Sky TV Guide</span>
+                    <RiExternalLinkLine className="w-3.5 h-3.5" />
+                  </a>
                 </div>
-                {item.isLive && (
-                  <span className="inline-flex items-center mt-1.5 px-2 py-0.5 bg-red-500/15 text-red-400 rounded-md text-[10px] font-black uppercase tracking-wider animate-pulse border border-red-500/30">
-                    <RiRadioLine className="w-2.5 h-2.5 mr-1" /> LIVE
-                  </span>
-                )}
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                  {SKY_CHANNELS.map((c) => {
+                    const nextOnCh = combinedSkySchedule.find(
+                      (s) => s.channel.toLowerCase().includes(c.name.toLowerCase())
+                    );
+                    return (
+                      <div
+                        key={c.ch}
+                        className="p-2.5 rounded-lg bg-muted/40 border border-border flex flex-col justify-between min-w-0"
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-bold text-foreground truncate">{c.name}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-background border border-border text-[10px] font-mono font-bold text-primary flex-shrink-0">
+                            CH {c.ch}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-muted-foreground truncate mt-1">
+                          {nextOnCh ? nextOnCh.match : c.focus}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Match Info */}
-              <div className="flex-1 w-full">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-muted text-muted-foreground">
-                    {item.sport}
-                  </span>
+              {/* Filter Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {['All', 'Rugby', 'League', 'Cricket', 'Football', 'UFC', 'Basketball'].map((sp) => (
+                    <button
+                      key={sp}
+                      onClick={() => setFilterSport(sp)}
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
+                        filterSport === sp
+                          ? 'bg-primary text-primary-foreground border-primary'
+                          : 'bg-card text-muted-foreground border-border hover:text-foreground'
+                      }`}
+                    >
+                      {sp}
+                    </button>
+                  ))}
                 </div>
-                <h3 className="text-lg font-bold text-foreground">{item.match}</h3>
-                {item.notes && (
-                  <div className="flex items-center text-sky-400 text-xs font-semibold mt-1">
-                    <RiVolumeUpLine className="w-3.5 h-3.5 mr-1" /> {item.notes}
+                <div className="flex bg-muted p-0.5 rounded-lg border border-border">
+                  {(['Today', 'Tomorrow', 'Week', 'All'] as const).map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => setFilterDay(d)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                        filterDay === d ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Fixtures List */}
+              {filteredSky.length === 0 ? (
+                <div className="bg-card border border-border rounded-xl p-10 text-center space-y-2">
+                  <RiTvLine className="w-8 h-8 text-muted-foreground mx-auto" />
+                  <p className="text-sm font-semibold text-foreground">No fixtures found for this filter</p>
+                  <p className="text-xs text-muted-foreground">
+                    Switch to "All" or click "Sync Live" / "+ Add Fixture" to populate Sky Sport NZ events.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                  {filteredSky.map((item) => {
+                    const dt = new Date(item.startTime);
+                    return (
+                      <div
+                        key={item.id}
+                        className="bg-card border border-border hover:border-primary/40 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <span className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[10px] font-bold uppercase whitespace-nowrap">
+                                {item.channel}
+                              </span>
+                              <span className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-[10px] font-semibold uppercase whitespace-nowrap">
+                                {item.sport}
+                              </span>
+                              {item.isLive && (
+                                <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-500 text-[10px] font-bold uppercase animate-pulse whitespace-nowrap">
+                                  LIVE
+                                </span>
+                              )}
+                            </div>
+                            <h3 className="text-sm font-bold text-foreground truncate">{item.match}</h3>
+                            {item.notes && (
+                              <p className="text-xs text-muted-foreground mt-0.5 truncate">{item.notes}</p>
+                            )}
+                          </div>
+                          {onDelete && !item.id.startsWith('sky-live-') && (
+                            <button
+                              onClick={() => onDelete(item.id)}
+                              className="p-1.5 rounded-lg text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 flex-shrink-0"
+                            >
+                              <RiDeleteBinLine className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border">
+                          <span className="flex items-center gap-1 whitespace-nowrap">
+                            <RiCalendarLine className="w-3.5 h-3.5" />
+                            {dt.toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short' })}
+                          </span>
+                          <span className="font-mono font-bold text-foreground whitespace-nowrap">
+                            {formatNZTime(dt)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+
+          {/* TAB 2: TAB TRACKSIDE 1 & 2 LIVE */}
+          {activeTab === 'trackside' && (
+            <>
+              {/* Next-To-Jump Live Strip */}
+              <div className="bg-card border border-border rounded-xl p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <RiFlagLine className="w-4 h-4 text-emerald-500" />
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                      TAB NZ Next-To-Jump (Live from tab.co.nz)
+                    </h2>
+                    {lastTabSync && (
+                      <span className="text-[11px] font-mono text-muted-foreground">
+                        · {lastTabSync.getHours().toString().padStart(2, '0')}
+                        <span className="animate-pulse">:</span>
+                        {lastTabSync.getMinutes().toString().padStart(2, '0')}
+                      </span>
+                    )}
+                  </div>
+                  <a
+                    href="https://www.tab.co.nz/racing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <span>Open TAB.co.nz</span>
+                    <RiExternalLinkLine className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                {tabError && (
+                  <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-400 mb-3">
+                    {tabError}
                   </div>
                 )}
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+                  {nextToJumpRaces.length === 0 ? (
+                    <div className="col-span-full py-4 text-center text-xs text-muted-foreground">
+                      {isSyncingTab ? 'Loading live TAB NZ races...' : 'No imminent races in next-to-jump window.'}
+                    </div>
+                  ) : (
+                    nextToJumpRaces.map((r) => (
+                      <div
+                        key={r.race.id}
+                        className="p-2.5 rounded-lg bg-muted/50 border border-border flex flex-col justify-between min-w-0"
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase whitespace-nowrap ${
+                              r.channel === 'Trackside 1'
+                                ? 'bg-emerald-500/20 text-emerald-400'
+                                : 'bg-amber-500/20 text-amber-400'
+                            }`}
+                          >
+                            {r.channel === 'Trackside 1' ? 'TS1' : 'TS2'}
+                          </span>
+                          <span className="text-[10px] font-mono text-muted-foreground">R{r.race.race_number}</span>
+                        </div>
+                        <div className="text-xs font-bold text-foreground truncate mt-1">{r.meetingName}</div>
+                        <div className="flex items-center justify-between mt-1.5">
+                          <span className="text-[10px] text-muted-foreground">{r.country}</span>
+                          <span
+                            className={`text-xs font-mono font-bold tabular-nums ${
+                              r.minsAway <= 5 ? 'text-rose-500 animate-pulse' : 'text-emerald-400'
+                            }`}
+                          >
+                            {r.minsAway <= 0 ? 'JUMP' : `${r.minsAway}m`}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
 
-              {/* Channel and Actions */}
-              <div className="flex items-center space-x-3 w-full md:w-auto justify-between md:justify-end pt-3 md:pt-0 border-t md:border-t-0 border-border">
-                <div className={`px-3.5 py-1.5 rounded-xl font-bold text-xs shadow-sm ${getChannelColor(item.channel)}`}>
-                  {item.channel}
+              {/* Trackside Filters */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex bg-muted p-0.5 rounded-lg border border-border">
+                    {(['ALL', 'Trackside 1', 'Trackside 2'] as const).map((ch) => (
+                      <button
+                        key={ch}
+                        onClick={() => setTracksideFilter(ch)}
+                        className={`px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${
+                          tracksideFilter === ch ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {ch === 'ALL' ? 'All Channels' : ch === 'Trackside 1' ? 'Trackside 1 (Ch 62)' : 'Trackside 2 (Ch 63)'}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex bg-muted p-0.5 rounded-lg border border-border">
+                    {[
+                      { id: 'ALL', label: 'All Codes' },
+                      { id: 'T', label: 'Thoroughbred' },
+                      { id: 'H', label: 'Harness' },
+                      { id: 'G', label: 'Greyhounds' },
+                    ].map((code) => (
+                      <button
+                        key={code.id}
+                        onClick={() => setRaceCodeFilter(code.id as any)}
+                        className={`px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${
+                          raceCodeFilter === code.id ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {code.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                {onDelete && (
-                  <button
-                    onClick={() => {
-                      if (confirm(`Remove "${item.match}" from TV listings?`)) {
-                        onDelete(item.id);
-                      }
-                    }}
-                    className="p-1.5 text-muted-foreground hover:text-red-500 transition-colors rounded-lg hover:bg-muted"
-                    title="Delete Fixture"
-                  >
-                    <RiDeleteBinLine className="w-4 h-4" />
-                  </button>
-                )}
+                <div className="flex bg-muted p-0.5 rounded-lg border border-border">
+                  {(['ALL', 'NZL', 'AUS'] as const).map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => setCountryFilter(c)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${
+                        countryFilter === c ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          );
-        })}
 
-        {filteredSchedule.length === 0 && (
-          <div className="text-center py-16 bg-card rounded-2xl border border-dashed border-border">
-            <RiTvLine className="w-12 h-12 text-muted-foreground/40 mx-auto mb-3" />
-            <h4 className="font-bold text-foreground">No Scheduled Sports Broadcasts</h4>
-            <p className="text-xs text-muted-foreground mt-1">Add a fixture manually or sync Sky TV guide.</p>
-          </div>
-        )}
-      </div>
+              {/* Meetings Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {filteredMeetings.map((m) => (
+                  <div key={m.meeting} className="bg-card border border-border rounded-xl overflow-hidden flex flex-col">
+                    <div className="px-4 py-3 border-b border-border bg-muted/40 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-sm font-bold text-foreground truncate">{m.name}</h3>
+                          <span className="px-1.5 py-0.5 rounded bg-muted border border-border text-[10px] font-bold text-muted-foreground">
+                            {m.country}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${
+                              m.tracksideChannel === 'Trackside 1'
+                                ? 'bg-emerald-500/15 text-emerald-400'
+                                : 'bg-amber-500/15 text-amber-400'
+                            }`}
+                          >
+                            {m.tracksideChannel} ({m.tracksideChannel === 'Trackside 1' ? 'Ch 62' : 'Ch 63'})
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap truncate">
+                          {m.category_name} · {m.races.length} Races {m.track_condition ? `· Track: ${m.track_condition}` : ''}
+                        </div>
+                      </div>
+                    </div>
 
-      {/* Add Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-card text-card-foreground border border-border rounded-3xl w-full max-w-md p-6 shadow-2xl animate-in zoom-in-95">
-            <div className="flex justify-between items-center mb-4 pb-3 border-b border-border">
-              <h3 className="text-lg font-bold text-foreground flex items-center">
-                <RiPlayCircleLine className="w-5 h-5 mr-2 text-sky-500" />
-                Add Live Broadcast Fixture
-              </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">
-                <RiCloseLine className="w-5 h-5" />
-              </button>
-            </div>
+                    <div className="p-3 grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto custom-scrollbar">
+                      {m.races.map((r) => (
+                        <div
+                          key={r.id}
+                          className={`px-2.5 py-1.5 rounded-lg border text-xs flex items-center justify-between gap-2 ${
+                            r.status === 'Final'
+                              ? 'bg-muted/20 border-border/40 text-muted-foreground'
+                              : 'bg-muted/50 border-border text-foreground'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="font-bold truncate">R{r.race_number}</div>
+                            <div className="text-[10px] text-muted-foreground truncate">
+                              {r.distance ? `${r.distance}m` : r.status || 'Open'}
+                            </div>
+                          </div>
+                          <span className="font-mono font-semibold text-[11px] whitespace-nowrap">
+                            {formatNZTime(r.start_time)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
 
-            <form onSubmit={handleSave} className="space-y-4">
-              <div>
-                <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
-                  Match / Event Title *
-                </label>
+          {/* TAB 3: MULTI-DAY RACE CALENDAR */}
+          {activeTab === 'calendar' && (
+            <div className="space-y-4">
+              <div className="bg-card border border-border rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {calendarDays.map((d) => (
+                    <button
+                      key={d.ymd}
+                      onClick={() => setSelectedRaceDate(d.ymd)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
+                        selectedRaceDate === d.ymd
+                          ? 'bg-primary text-primary-foreground border-primary'
+                          : 'bg-muted/50 text-muted-foreground border-border hover:text-foreground'
+                      }`}
+                    >
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
                 <input
-                  type="text"
-                  required
-                  className="w-full px-3.5 py-2.5 bg-background text-foreground border border-border rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-primary"
-                  placeholder="e.g. Warriors vs Broncos, All Blacks vs Springboks"
-                  value={newItem.match || ''}
-                  onChange={e => setNewItem({ ...newItem, match: e.target.value })}
+                  type="date"
+                  value={selectedRaceDate}
+                  onChange={(e) => setSelectedRaceDate(e.target.value)}
+                  className="px-3 py-1.5 rounded-lg bg-muted border border-border text-xs font-mono text-foreground outline-none focus:border-primary"
                 />
               </div>
 
+              <div className="bg-card border border-border rounded-xl overflow-hidden">
+                <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                    <RiTrophyLine className="w-4 h-4 text-amber-500" />
+                    <span>TAB NZ Race Calendar — {selectedRaceDate}</span>
+                  </h3>
+                  <span className="text-xs text-muted-foreground">{tabMeetings.length} Meetings</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-muted/60 border-b border-border text-muted-foreground uppercase text-[10px]">
+                      <tr>
+                        <th className="px-4 py-2.5">Meeting</th>
+                        <th className="px-4 py-2.5">Country</th>
+                        <th className="px-4 py-2.5">Code</th>
+                        <th className="px-4 py-2.5">Channel</th>
+                        <th className="px-4 py-2.5">Track</th>
+                        <th className="px-4 py-2.5">First Race</th>
+                        <th className="px-4 py-2.5">Races</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {tabMeetings.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
+                            {isSyncingTab ? 'Loading race calendar...' : 'No TAB meetings published yet for this date.'}
+                          </td>
+                        </tr>
+                      ) : (
+                        tabMeetings.map((m) => (
+                          <tr key={m.meeting} className="hover:bg-muted/40 transition-colors">
+                            <td className="px-4 py-2.5 font-semibold text-foreground whitespace-nowrap">{m.name}</td>
+                            <td className="px-4 py-2.5 font-mono text-muted-foreground whitespace-nowrap">{m.country}</td>
+                            <td className="px-4 py-2.5 whitespace-nowrap">{m.category_name}</td>
+                            <td className="px-4 py-2.5 whitespace-nowrap">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  m.tracksideChannel === 'Trackside 1'
+                                    ? 'bg-emerald-500/15 text-emerald-400'
+                                    : 'bg-amber-500/15 text-amber-400'
+                                }`}
+                              >
+                                {m.tracksideChannel}
+                              </span>
+                            </td>
+                            <td className="px-4 py-2.5 text-muted-foreground whitespace-nowrap">{m.track_condition || '—'}</td>
+                            <td className="px-4 py-2.5 font-mono whitespace-nowrap">
+                              {m.races[0]?.start_time ? formatNZTime(m.races[0].start_time) : '—'}
+                            </td>
+                            <td className="px-4 py-2.5 font-mono font-bold whitespace-nowrap">{m.races.length}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Add TV Fixture Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
+              <h3 className="text-sm font-bold text-foreground">Add Sky Sport / TAB Fixture</h3>
+              <button onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">
+                <RiCloseLine className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleSave} className="p-5 space-y-3.5">
+              <div>
+                <label className="text-[11px] font-semibold uppercase text-muted-foreground block mb-1">Match / Event</label>
+                <input
+                  required
+                  value={newItem.match || ''}
+                  onChange={(e) => setNewItem({ ...newItem, match: e.target.value })}
+                  placeholder="e.g. Crusaders vs Blues"
+                  className="w-full px-3 py-2 rounded-lg bg-muted border border-border text-xs text-foreground outline-none focus:border-primary"
+                />
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
-                    Sport
-                  </label>
+                  <label className="text-[11px] font-semibold uppercase text-muted-foreground block mb-1">Sport</label>
                   <select
-                    className="w-full px-3 py-2 bg-background text-foreground border border-border rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-primary"
-                    value={newItem.sport}
-                    onChange={e => setNewItem({ ...newItem, sport: e.target.value as any })}
+                    value={newItem.sport || 'Rugby'}
+                    onChange={(e) => setNewItem({ ...newItem, sport: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-lg bg-muted border border-border text-xs text-foreground outline-none focus:border-primary"
                   >
-                    <option value="Rugby">Rugby Union</option>
-                    <option value="League">Rugby League</option>
+                    <option value="Rugby">Rugby</option>
+                    <option value="League">League</option>
                     <option value="Cricket">Cricket</option>
-                    <option value="Football">Football / Soccer</option>
-                    <option value="UFC">UFC / Combat</option>
-                    <option value="Other">Other Sport</option>
+                    <option value="Football">Football</option>
+                    <option value="UFC">UFC / Boxing</option>
+                    <option value="Basketball">Basketball</option>
+                    <option value="Racing">TAB Racing</option>
                   </select>
                 </div>
-
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
-                    Channel
-                  </label>
+                  <label className="text-[11px] font-semibold uppercase text-muted-foreground block mb-1">Channel</label>
                   <select
-                    className="w-full px-3 py-2 bg-background text-foreground border border-border rounded-xl text-xs font-semibold outline-none focus:ring-2 focus:ring-primary"
-                    value={newItem.channel}
-                    onChange={e => setNewItem({ ...newItem, channel: e.target.value })}
+                    value={newItem.channel || 'Sky Sport 1'}
+                    onChange={(e) => setNewItem({ ...newItem, channel: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg bg-muted border border-border text-xs text-foreground outline-none focus:border-primary"
                   >
-                    <option value="Sky Sport 1">Sky Sport 1</option>
-                    <option value="Sky Sport 2">Sky Sport 2</option>
-                    <option value="Sky Sport 3">Sky Sport 3</option>
-                    <option value="Sky Sport 4">Sky Sport 4</option>
-                    <option value="Sky Sport Select">Sky Sport Select</option>
-                    <option value="Freeview / TVNZ">Freeview / TVNZ</option>
-                    <option value="Optus Sport / DAZN">Optus / DAZN</option>
+                    {SKY_CHANNELS.map((c) => (
+                      <option key={c.ch} value={c.name}>
+                        {c.name} (Ch {c.ch})
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
-
               <div>
-                <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
-                  Start Date & Time *
-                </label>
+                <label className="text-[11px] font-semibold uppercase text-muted-foreground block mb-1">Kickoff / Start Time</label>
                 <input
                   type="datetime-local"
                   required
-                  className="w-full px-3.5 py-2.5 bg-background text-foreground border border-border rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-primary"
-                  onChange={e => setNewItem({ ...newItem, startTime: new Date(e.target.value) })}
+                  onChange={(e) => setNewItem({ ...newItem, startTime: new Date(e.target.value) })}
+                  className="w-full px-3 py-2 rounded-lg bg-muted border border-border text-xs text-foreground outline-none focus:border-primary"
                 />
               </div>
-
-              <div className="flex items-center space-x-2 p-2.5 bg-muted/50 text-foreground rounded-xl border border-border">
-                <input
-                  type="checkbox"
-                  id="liveCheck"
-                  checked={newItem.isLive}
-                  onChange={e => setNewItem({ ...newItem, isLive: e.target.checked })}
-                  className="w-4 h-4 rounded text-primary"
-                />
-                <label htmlFor="liveCheck" className="text-xs font-bold text-foreground cursor-pointer">
-                  Live Broadcast Flag (Audio & Priority)
-                </label>
-              </div>
-
               <div>
-                <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
-                  Screen Routing & Audio Notes
-                </label>
+                <label className="text-[11px] font-semibold uppercase text-muted-foreground block mb-1">Screen / Audio Notes</label>
                 <input
-                  type="text"
-                  className="w-full px-3.5 py-2 bg-background text-foreground border border-border rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary"
-                  placeholder="e.g. Main screen audio ON, Garden screens mirror"
                   value={newItem.notes || ''}
-                  onChange={e => setNewItem({ ...newItem, notes: e.target.value })}
+                  onChange={(e) => setNewItem({ ...newItem, notes: e.target.value })}
+                  placeholder="e.g. Main Bar Screen 1 + Audio"
+                  className="w-full px-3 py-2 rounded-lg bg-muted border border-border text-xs text-foreground outline-none focus:border-primary"
                 />
               </div>
-
-              <div className="flex justify-end space-x-3 pt-3 border-t border-border">
+              <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-bold text-muted-foreground hover:bg-muted transition-colors rounded-xl"
+                  className="px-4 py-2 rounded-lg bg-muted text-xs font-semibold text-foreground"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-bold shadow-md"
+                  className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
                 >
-                  Add Fixture
+                  Save Fixture
                 </button>
               </div>
             </form>

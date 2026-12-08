@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>_ct-DATE Remote Control</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #070b14; color: #f8fafc; font-family: Inter, system-ui, sans-serif; padding: 24px; }
+    .wrap { max-width: 420px; margin: 0 auto; background: #0f1626; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 22px; }
+    h1 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    p { font-size: 12px; color: #94a3b8; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    button { padding: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #162036; color: #f8fafc; font-weight: 700; font-size: 13px; cursor: pointer; }
+    button:active { transform: scale(0.97); }
+    .accent { background: #38bdf8; color: #04101d; border: none; }
+    .warn { background: rgba(244,63,94,0.2); color: #fb7185; border-color: rgba(244,63,94,0.4); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>_ct-DATE Remote</h1>
+    <p>Control Coasters Tavern Venue Calendar Display</p>
+    <div class="grid">
+      <button onclick="send({action:'prev'})">← Prev Slide</button>
+      <button onclick="send({action:'next'})">Next Slide →</button>
+      <button onclick="send({action:'pause'})">⏯ Pause / Play</button>
+      <button class="warn" onclick="send({action:'lock'})">🔒 Lock / Unlock</button>
+    </div>
+    <div class="grid">
+      <button onclick="send({action:'goto', slide:0})">Today & Upcoming</button>
+      <button onclick="send({action:'goto', slide:1})">7-Day Week</button>
+      <button onclick="send({action:'goto', slide:2})">Month Grid</button>
+      <button onclick="send({action:'goto', slide:3})">Google Embed</button>
+    </div>
+    <div class="grid">
+      <button class="accent" onclick="send({action:'sync'})">↻ Force Sync</button>
+      <button onclick="send({action:'reset'})">↑ Slide 0</button>
+    </div>
+  </div>
+  <script>
+    function send(payload) {
+      localStorage.setItem('ct_date_remote_cmd', JSON.stringify({ ...payload, ts: Date.now() }));
+    }
+  </script>
+</body>
+</html>

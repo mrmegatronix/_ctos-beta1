@@ -1,0 +1,395 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #0b0c10;
+    color: #c5c6c7;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: appFadeIn 1.5s ease-in-out;
+}
+
+@keyframes appFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.app-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2000;
+    background: linear-gradient(to bottom, rgba(255,255,255,1) 0%, rgba(255,255,255,0.7) 60%, transparent 100%);
+    color: #000;
+    padding: 20px 40px 40px 40px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: none;
+    pointer-events: none;
+}
+
+.app-main {
+    flex: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+#map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    background: #111;
+}
+
+/* ======== ARRIVALS PANEL ======== */
+.arrivals-board {
+    position: absolute;
+    width: 480px;
+    background: rgba(11, 12, 16, 0.92); /* Deeper space gray/black */
+    border: 1px solid rgba(69, 162, 158, 0.3); /* Subtle teal border */
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+    color: #c5c6c7;
+    z-index: 1000;
+    backdrop-filter: blur(12px); /* Stronger glass effect */
+    display: none;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out, left 0.5s ease-out, top 0.5s ease-out;
+}
+
+.eta-card {
+    background: rgba(11, 12, 16, 0.92);
+    border: 3px solid #45a29e;
+    border-radius: 12px;
+    padding: 20px 24px;
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(8px);
+}
+
+.eta-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 28px;
+    color: #66fcf1;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-bottom: 2px solid #45a29e;
+    padding-bottom: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.walk-info {
+    margin: 6px 0 16px 0;
+    font-size: 22px;
+    color: #ff4d4d;
+    font-weight: bold;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.eta-loading {
+    text-align: center;
+    padding: 10px;
+    font-style: italic;
+    font-size: 20px;
+    color: #888;
+}
+
+.eta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(69, 162, 158, 0.2);
+    gap: 12px;
+}
+
+.eta-row:last-child {
+    border-bottom: none;
+}
+
+.eta-route {
+    font-weight: bold;
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 8px;
+    font-size: 26px;
+    min-width: 46px;
+    text-align: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.route-1 { background-color: #3498db; }
+.route-125 { background-color: #2ecc71; }
+.route-95 { background-color: #9b59b6; }
+
+.eta-dest {
+    flex-grow: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 26px;
+    font-weight: 900;
+    color: #ffffff;
+}
+
+.eta-time {
+    font-weight: bold;
+    font-size: 28px;
+    color: #66fcf1;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* ======== VENUE & STOPS ======== */
+.venue-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #66fcf1;
+    color: #0b0c10;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 18px;
+    box-shadow: 0 0 10px #66fcf1;
+    border: 3px solid #0b0c10;
+}
+
+.stop-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #1f2833;
+    color: #45a29e;
+    border-radius: 50%;
+    font-size: 16px;
+    border: 2px solid #45a29e;
+}
+
+.venue-logo {
+    border-radius: 50%;
+    border: 3px solid #66fcf1;
+    background: #0b0c10;
+    box-shadow: 0 0 15px rgba(102, 252, 241, 0.5);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.venue-tooltip {
+    font-size: 14px !important;
+    font-weight: bold !important;
+    white-space: nowrap !important;
+}
+
+.leaflet-tooltip {
+    font-size: 14px !important;
+    font-weight: bold !important;
+    white-space: nowrap !important;
+}
+
+/* ======== WALKING LINE ANIMATION ======== */
+@keyframes dash-animation {
+    to {
+        stroke-dashoffset: -15;
+    }
+}
+
+.walking-path {
+    animation: dash-animation 1s linear infinite;
+}
+
+.custom-venue-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: all 0.5s ease;
+}
+
+.dimmed {
+    opacity: 0.3 !important;
+    filter: grayscale(80%);
+}
+
+.clock-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+/* ======== CLOCK ======== */
+.clock {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: #000000;
+    text-shadow: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.sync-status {
+    font-size: 14px;
+    color: #333333;
+    font-weight: bold;
+    margin-top: 8px;
+    text-shadow: none;
+}
+
+@keyframes blinkColon {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+.blink-colon {
+    display: inline-block;
+    animation: blinkColon 1s steps(1, start) infinite;
+}
+
+/* ======== TITLE (matches clock) ======== */
+.main-title {
+    margin: 0 20px;
+    flex-grow: 1;
+    text-align: center;
+    font-size: 56px;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 5px;
+    color: #000000;
+    background: transparent;
+    text-shadow: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.8s ease-in-out, transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: scale(1);
+    opacity: 1;
+}
+
+.main-title.fade-out {
+    opacity: 0;
+    transform: scale(0.95);
+}
+
+.dark-map {
+    filter: invert(1) hue-rotate(180deg) brightness(0.7) contrast(1.2);
+}
+
+/* Hide Leaflet attribution on TV dashboard */
+.leaflet-control-attribution {
+    display: none !important;
+}
+
+/* ======== PREMIUM ICONS ======== */
+.bus-icon-container {
+    background: linear-gradient(135deg, #ff4b2b, #ff416c);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 20px;
+    box-shadow: 0 4px 15px rgba(255, 65, 108, 0.8);
+}
+
+.venue-icon-container {
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    border: 3px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 34px;
+    box-shadow: 0 6px 20px rgba(56, 239, 125, 0.8);
+    transform: rotate(45deg);
+    margin: 0 auto;
+}
+.venue-icon-container i {
+    transform: rotate(-45deg); /* Counter-rotate the icon */
+}
+.venue-label {
+    text-align: center;
+    color: #fff;
+    font-weight: bold;
+    font-size: 14px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    margin-top: 20px; /* offset for rotated box */
+}
+/* ======== QR CODE ======== */
+.qr-container {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 2000;
+    background: rgba(11, 12, 16, 0.92);
+    border: 3px solid #45a29e;
+    border-radius: 12px;
+    padding: 10px;
+    width: 190px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.qr-container p {
+    margin: 8px 0 0 0;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 1.1;
+    color: #66fcf1;
+    white-space: normal;
+}
+
+#qrcode img {
+    margin: 0 auto;
+    border: 3px solid #fff;
+    border-radius: 4px;
+}
+
+/* ======== ANIMATIONS ======== */
+@keyframes marker-blink {
+    0% { box-shadow: 0 0 10px rgba(255, 65, 108, 0.8); transform: scale(1); }
+    50% { box-shadow: 0 0 25px rgba(255, 65, 108, 1), 0 0 40px rgba(255, 65, 108, 0.8); transform: scale(1.25); }
+    100% { box-shadow: 0 0 10px rgba(255, 65, 108, 0.8); transform: scale(1); }
+}
+
+.active-stop-marker .bus-icon-container {
+    animation: marker-blink 1.2s ease-in-out infinite;
+    z-index: 1000 !important;
+}
+
+@keyframes flash-text {
+    0%, 100% { opacity: 1; text-shadow: 0 0 10px rgba(255, 0, 0, 0.8); }
+    50% { opacity: 0.3; text-shadow: 0 0 20px rgba(255, 0, 0, 1); }
+}
+
+.flashing-text {
+    animation: flash-text 1s infinite;
+}

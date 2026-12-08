@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Menu, MenuItem, STANDARD_ALLERGENS, STANDARD_DIETARY_OPTIONS } from '../types';
 import { generateId } from '../utils';
-import { RiSearchLine, RiAddLine, RiEditLine, RiDeleteBinLine, RiCheckboxCircleLine, RiAlertLine, RiGridLine, RiListUnordered, RiShieldCheckLine, RiCloseLine } from '@remixicon/react';
+import { RiSearchLine, RiAddLine, RiEditLine, RiDeleteBinLine, RiCheckboxCircleLine, RiAlertLine, RiGridLine, RiListUnordered, RiShieldCheckLine, RiCloseLine, RiQrCodeLine } from '@remixicon/react';
+import { MobileQRModal } from './MobileQRModal';
 
 interface MenuViewProps {
   menus: Menu[];
@@ -31,7 +32,8 @@ const SHORT_ALLERGEN_LABELS: Record<string, string> = {
 
 const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, onSaveMenu }) => {
   const [activeMenuId, setActiveMenuId] = useState<string | null>(menus.length > 0 ? menus[0].id : null);
-  const [viewMode, setViewMode] = useState<'matrix' | 'list'>(defaultMatrixMode ? 'matrix' : 'list');
+  const [viewMode, setViewMode] = useState<'matrix' | 'list'>('matrix');
+  const [showMobileQR, setShowMobileQR] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [excludedAllergens, setExcludedAllergens] = useState<string[]>([]);
@@ -182,6 +184,14 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
 
   return (
     <div className="flex-1 flex flex-col h-full bg-background text-foreground overflow-hidden">
+      {showMobileQR && (
+        <MobileQRModal
+          title="Mobile Allergens & Menu QR"
+          subtitle="Scan on phone for instant Allergen Matrix & 1-tap allergen editing"
+          moduleParam="menus"
+          onClose={() => setShowMobileQR(false)}
+        />
+      )}
       {/* Top Bar for Menu Selection & View Mode */}
       <div className="bg-card/80 backdrop-blur-xl border-b border-border px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-2 overflow-x-auto custom-scrollbar">
@@ -200,6 +210,14 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
         </div>
 
         <div className="flex items-center space-x-2 sm:space-x-3">
+          <button
+            onClick={() => setShowMobileQR(true)}
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 text-xs font-bold whitespace-nowrap transition-colors"
+            title="Share Mobile Allergens QR Code"
+          >
+            <RiQrCodeLine className="w-4 h-4" />
+            <span>Mobile QR</span>
+          </button>
           {/* Matrix vs List Toggle */}
           <div className="flex bg-background/80 p-1 rounded-xl border border-border">
             <button

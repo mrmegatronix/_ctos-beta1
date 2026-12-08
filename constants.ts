@@ -3025,13 +3025,7 @@ export const INITIAL_RECIPES: Recipe[] = [
 ];
 export const INITIAL_INCIDENTS: IncidentReport[] = [];
 export const INITIAL_LOST_FOUND: LostItem[] = [];
-export const INITIAL_TV_SCHEDULE: TVScheduleItem[] = [
-  { id: "tv-1", match: "All Blacks vs Argentina", channel: "Sky Sport 1", startTime: new Date(2026, 7, 8, 19, 5), endTime: new Date(2026, 7, 8, 21, 0), sport: "Rugby", isLive: true },
-  { id: "tv-2", match: "All Blacks vs Argentina", channel: "Sky Sport 1", startTime: new Date(2026, 7, 15, 19, 5), endTime: new Date(2026, 7, 15, 21, 0), sport: "Rugby", isLive: true },
-  { id: "tv-3", match: "All Blacks vs South Africa", channel: "Sky Sport 1", startTime: new Date(2026, 7, 29, 3, 0), endTime: new Date(2026, 7, 29, 5, 0), sport: "Rugby", isLive: true },
-  { id: "tv-4", match: "Warriors vs Dolphins", channel: "Sky Sport 4", startTime: new Date(2026, 7, 11, 20, 0), endTime: new Date(2026, 7, 11, 22, 0), sport: "League", isLive: true },
-  { id: "tv-5", match: "Warriors vs Sea Eagles", channel: "Sky Sport 4", startTime: new Date(2026, 7, 16, 16, 0), endTime: new Date(2026, 7, 16, 18, 0), sport: "League", isLive: true }
-];
+export const INITIAL_TV_SCHEDULE: TVScheduleItem[] = [];
 export const INITIAL_STOCKTAKES: StocktakeSession[] = [];
 
 export const INITIAL_ORDERS: any[] = [];
