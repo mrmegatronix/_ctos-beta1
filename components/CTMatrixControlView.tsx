@@ -1,31 +1,31 @@
 import React, { useState } from 'react';
 import {
-  Sliders,
-  Tv,
-  Volume2,
-  VolumeX,
-  Radio,
-  Cast,
-  Layers,
-  Power,
-  RefreshCw,
-  Sparkles,
-  Monitor,
-  CheckCircle2,
-  Zap,
-  Music2,
-  ExternalLink,
-  Smartphone,
-  Compass,
-  Megaphone,
-  PlaySquare,
-  Shield,
-  Award,
-  Crown,
-  ChevronRight,
-  Printer,
-  FolderTree
-} from 'lucide-react';
+  RiEqualizerLine,
+  RiTvLine,
+  RiVolumeUpLine,
+  RiVolumeMuteLine,
+  RiRadioLine,
+  RiCastLine,
+  RiStackLine,
+  RiShutDownLine,
+  RiRefreshLine,
+  RiSparklingLine,
+  RiComputerLine,
+  RiCheckboxCircleLine,
+  RiFlashlightLine,
+  RiMusic2Line,
+  RiExternalLinkLine,
+  RiSmartphoneLine,
+  RiCompassLine,
+  RiMegaphoneLine,
+  RiPlayCircleLine,
+  RiShieldLine,
+  RiAwardLine,
+  RiVipCrownLine,
+  RiArrowRightSLine,
+  RiPrinterLine,
+  RiNodeTree
+} from '@remixicon/react';
 
 interface VideoOutput {
   id: string;
@@ -134,13 +134,13 @@ const SCENE_PRESETS: PresetScene[] = [
 ];
 
 const MATRIX_MODULES = [
-  { id: 'masteradmin', name: 'Master TV Admin Control', file: 'https://mrmegatronix.github.io/_ct-MATRIX/masteradmin.html', category: 'Admin Control', icon: Crown, badge: 'Main TV Advertising Hub', color: 'from-amber-500 to-red-600', description: 'Primary master control center for TV advertising slides, promotions, overlay tickers, countdowns, and live sports ads.' },
-  { id: 'matrix-live', name: 'CT-Matrix Live Signage', file: 'https://mrmegatronix.github.io/_ct-MATRIX/index.html', category: 'Display Player', icon: Tv, badge: 'Live Screen Feed', color: 'from-blue-600 to-indigo-600', description: 'Automated fullscreen digital signage player with live CSV schedules, band ads, daily specials, and smooth transitions.' },
-  { id: 'billboard', name: 'Billboard Display Engine', file: 'https://mrmegatronix.github.io/_ct-MATRIX/billboard.html', category: 'Display Player', icon: Monitor, badge: 'High-Impact Signage', color: 'from-emerald-600 to-teal-600', description: 'Large format portrait & landscape display engine for venue entrance, big screens, and promo boards.' },
-  { id: 'remote', name: 'Mobile TV Remote Control', file: 'https://mrmegatronix.github.io/_ct-MATRIX/remote.html', category: 'Remote Pages', icon: Smartphone, badge: 'Staff Mobile Controller', color: 'from-purple-600 to-indigo-600', description: 'Fast mobile-friendly touch remote for duty managers and bartenders to switch TV feeds, mute, and trigger instant ads.' },
-  { id: 'live-commander', name: 'Live Sports Commander', file: 'https://mrmegatronix.github.io/_ct-MATRIX/live-commander.html', category: 'Admin Control', icon: Zap, badge: 'Real-Time Tickers', color: 'from-rose-600 to-amber-600', description: 'Instant lower-third overlays, breaking match score updates, emergency tickers, and live crowd announcements.' },
-  { id: 'loyalty-slide', name: 'Loyalty & Jackpot Display', file: 'https://mrmegatronix.github.io/_ct-MATRIX/loyalty-slide.html', category: 'Display Player', icon: Award, badge: 'CTSC Membership', color: 'from-amber-600 to-yellow-500', description: 'Social club member loyalty perks, membership QR sign-up codes, and active gaming jackpot displays.' },
-  { id: 'navi', name: 'Matrix Navigation Hub', file: 'https://mrmegatronix.github.io/_ct-MATRIX/navi.html', category: 'Admin Control', icon: Compass, badge: 'Screen Routing Map', color: 'from-cyan-600 to-blue-600', description: 'Visual map and routing matrix connecting all physical displays, TV outputs, and digital signage zones.' }
+  { id: 'masteradmin', name: 'Master TV Admin Control', file: 'https://mrmegatronix.github.io/_ct-MATRIX/masteradmin.html', category: 'Admin Control', icon: RiVipCrownLine, badge: 'Main TV Advertising Hub', color: 'from-amber-500 to-red-600', description: 'Primary master control center for TV advertising slides, promotions, overlay tickers, countdowns, and live sports ads.' },
+  { id: 'matrix-live', name: 'CT-Matrix Live Signage', file: 'https://mrmegatronix.github.io/_ct-MATRIX/index.html', category: 'Display Player', icon: RiTvLine, badge: 'Live Screen Feed', color: 'from-blue-600 to-indigo-600', description: 'Automated fullscreen digital signage player with live CSV schedules, band ads, daily specials, and smooth transitions.' },
+  { id: 'billboard', name: 'Billboard Display Engine', file: 'https://mrmegatronix.github.io/_ct-MATRIX/billboard.html', category: 'Display Player', icon: RiComputerLine, badge: 'High-Impact Signage', color: 'from-emerald-600 to-teal-600', description: 'Large format portrait & landscape display engine for venue entrance, big screens, and promo boards.' },
+  { id: 'remote', name: 'Mobile TV Remote Control', file: 'https://mrmegatronix.github.io/_ct-MATRIX/remote.html', category: 'Remote Pages', icon: RiSmartphoneLine, badge: 'Staff Mobile Controller', color: 'from-purple-600 to-indigo-600', description: 'Fast mobile-friendly touch remote for duty managers and bartenders to switch TV feeds, mute, and trigger instant ads.' },
+  { id: 'live-commander', name: 'Live Sports Commander', file: 'https://mrmegatronix.github.io/_ct-MATRIX/live-commander.html', category: 'Admin Control', icon: RiFlashlightLine, badge: 'Real-Time Tickers', color: 'from-rose-600 to-amber-600', description: 'Instant lower-third overlays, breaking match score updates, emergency tickers, and live crowd announcements.' },
+  { id: 'loyalty-slide', name: 'Loyalty & Jackpot Display', file: 'https://mrmegatronix.github.io/_ct-MATRIX/loyalty-slide.html', category: 'Display Player', icon: RiAwardLine, badge: 'CTSC Membership', color: 'from-amber-600 to-yellow-500', description: 'Social club member loyalty perks, membership QR sign-up codes, and active gaming jackpot displays.' },
+  { id: 'navi', name: 'Matrix Navigation Hub', file: 'https://mrmegatronix.github.io/_ct-MATRIX/navi.html', category: 'Admin Control', icon: RiCompassLine, badge: 'Screen Routing Map', color: 'from-cyan-600 to-blue-600', description: 'Visual map and routing matrix connecting all physical displays, TV outputs, and digital signage zones.' }
 ];
 
 const CTMatrixControlView: React.FC = () => {
@@ -200,21 +200,21 @@ const CTMatrixControlView: React.FC = () => {
   const selectedOutput = outputs.find(o => o.id === selectedOutputId);
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-slate-950 text-slate-100 overflow-y-auto custom-scrollbar p-6">
+    <div className="flex-1 flex flex-col h-full bg-background text-foreground overflow-y-auto custom-scrollbar p-6">
       {/* Toast Notification */}
       {lastActionMessage && (
         <div className="fixed bottom-6 right-6 bg-emerald-500 text-slate-950 px-5 py-3 rounded-2xl font-bold shadow-2xl flex items-center space-x-2 z-50 animate-in slide-in-from-bottom duration-200">
-          <CheckCircle2 className="w-5 h-5" />
+          <RiCheckboxCircleLine className="w-5 h-5" />
           <span>{lastActionMessage}</span>
         </div>
       )}
 
       {/* Header Banner with Main TV Advertising Links */}
-      <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-slate-900/60 border border-white/10 p-6 rounded-3xl backdrop-blur-xl">
+      <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-card border border-border p-6 rounded-3xl backdrop-blur-xl">
         <div>
           <div className="flex items-center space-x-3 mb-1">
             <div className="p-2.5 bg-gradient-to-br from-amber-500 to-red-600 rounded-2xl shadow-lg shadow-amber-500/20 text-slate-950 font-black">
-              <Megaphone className="w-6 h-6" />
+              <RiMegaphoneLine className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
@@ -226,7 +226,7 @@ const CTMatrixControlView: React.FC = () => {
                   Matrix AV Router
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-muted-foreground font-medium">
                 Master Advertising Controls, TV Signage Displays, Remote Switchers & 8x8 AV Routing
               </p>
             </div>
@@ -242,9 +242,9 @@ const CTMatrixControlView: React.FC = () => {
             className="flex items-center space-x-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-red-600 hover:from-amber-400 hover:to-red-500 text-slate-950 font-black rounded-2xl text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all active:scale-95"
             title="Launch CT-Matrix Master Admin in New Window"
           >
-            <Crown className="w-4 h-4" />
+            <RiVipCrownLine className="w-4 h-4" />
             <span>Master Admin (TV Ads)</span>
-            <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
+            <RiExternalLinkLine className="w-3.5 h-3.5 ml-0.5" />
           </a>
 
           <a
@@ -254,9 +254,9 @@ const CTMatrixControlView: React.FC = () => {
             className="flex items-center space-x-2 px-4 py-2.5 bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-200 font-bold rounded-2xl text-xs transition-colors"
             title="Open CT-Matrix Live Display Feed"
           >
-            <Tv className="w-4 h-4" />
+            <RiTvLine className="w-4 h-4" />
             <span>CT-Matrix Live Feed</span>
-            <ExternalLink className="w-3.5 h-3.5 ml-0.5 opacity-70" />
+            <RiExternalLinkLine className="w-3.5 h-3.5 ml-0.5 opacity-70" />
           </a>
 
           <a
@@ -266,9 +266,9 @@ const CTMatrixControlView: React.FC = () => {
             className="flex items-center space-x-2 px-3.5 py-2.5 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/30 text-purple-200 font-bold rounded-2xl text-xs transition-colors"
             title="Open Mobile Touch Remote"
           >
-            <Smartphone className="w-4 h-4" />
+            <RiSmartphoneLine className="w-4 h-4" />
             <span>TV Remote</span>
-            <ExternalLink className="w-3.5 h-3.5 ml-0.5 opacity-70" />
+            <RiExternalLinkLine className="w-3.5 h-3.5 ml-0.5 opacity-70" />
           </a>
 
           <a
@@ -278,9 +278,9 @@ const CTMatrixControlView: React.FC = () => {
             className="flex items-center space-x-2 px-3.5 py-2.5 bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/30 text-amber-200 font-bold rounded-2xl text-xs transition-colors"
             title="Open A4 Poster Maker Studio"
           >
-            <Printer className="w-4 h-4" />
+            <RiPrinterLine className="w-4 h-4" />
             <span>A4 Poster Maker</span>
-            <ExternalLink className="w-3.5 h-3.5 ml-0.5 opacity-70" />
+            <RiExternalLinkLine className="w-3.5 h-3.5 ml-0.5 opacity-70" />
           </a>
 
           <a
@@ -290,9 +290,9 @@ const CTMatrixControlView: React.FC = () => {
             className="flex items-center space-x-2 px-3.5 py-2.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-200 font-bold rounded-2xl text-xs transition-colors"
             title="Open Online File Browser"
           >
-            <FolderTree className="w-4 h-4" />
+            <RiNodeTree className="w-4 h-4" />
             <span>File Browser</span>
-            <ExternalLink className="w-3.5 h-3.5 ml-0.5 opacity-70" />
+            <RiExternalLinkLine className="w-3.5 h-3.5 ml-0.5 opacity-70" />
           </a>
 
           <a
@@ -302,24 +302,24 @@ const CTMatrixControlView: React.FC = () => {
             className="flex items-center space-x-2 px-3.5 py-2.5 bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/30 text-cyan-200 font-bold rounded-2xl text-xs transition-colors"
             title="Open CT-LAND Ecosystem Hub"
           >
-            <Compass className="w-4 h-4" />
+            <RiCompassLine className="w-4 h-4" />
             <span>CT-LAND Hub</span>
-            <ExternalLink className="w-3.5 h-3.5 ml-0.5 opacity-70" />
+            <RiExternalLinkLine className="w-3.5 h-3.5 ml-0.5 opacity-70" />
           </a>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex space-x-2 border-b border-white/10 mb-6 pb-2">
+      <div className="flex space-x-2 border-b border-border mb-6 pb-2">
         <button
           onClick={() => setActiveTab('tv-advertising')}
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
             activeTab === 'tv-advertising'
               ? 'bg-amber-500 text-slate-950 font-black shadow-lg shadow-amber-500/20'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
+              : 'text-muted-foreground hover:text-white hover:bg-white/5'
           }`}
         >
-          <Megaphone className="w-4 h-4" />
+          <RiMegaphoneLine className="w-4 h-4" />
           <span>TV Advertising Controls & Modules</span>
         </button>
 
@@ -328,10 +328,10 @@ const CTMatrixControlView: React.FC = () => {
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
             activeTab === 'embedded-hub'
               ? 'bg-indigo-600 text-white font-black shadow-lg shadow-indigo-600/20'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
+              : 'text-muted-foreground hover:text-white hover:bg-white/5'
           }`}
         >
-          <Monitor className="w-4 h-4" />
+          <RiComputerLine className="w-4 h-4" />
           <span>Live Embedded Console</span>
         </button>
 
@@ -340,10 +340,10 @@ const CTMatrixControlView: React.FC = () => {
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
             activeTab === 'video'
               ? 'bg-indigo-600 text-white font-black shadow-lg shadow-indigo-600/20'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
+              : 'text-muted-foreground hover:text-white hover:bg-white/5'
           }`}
         >
-          <Tv className="w-4 h-4" />
+          <RiTvLine className="w-4 h-4" />
           <span>8x8 Video Matrix</span>
         </button>
 
@@ -352,10 +352,10 @@ const CTMatrixControlView: React.FC = () => {
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
             activeTab === 'audio'
               ? 'bg-indigo-600 text-white font-black shadow-lg shadow-indigo-600/20'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
+              : 'text-muted-foreground hover:text-white hover:bg-white/5'
           }`}
         >
-          <Volume2 className="w-4 h-4" />
+          <RiVolumeUpLine className="w-4 h-4" />
           <span>Audio Zones</span>
         </button>
 
@@ -364,10 +364,10 @@ const CTMatrixControlView: React.FC = () => {
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
             activeTab === 'presets'
               ? 'bg-indigo-600 text-white font-black shadow-lg shadow-indigo-600/20'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
+              : 'text-muted-foreground hover:text-white hover:bg-white/5'
           }`}
         >
-          <Sparkles className="w-4 h-4" />
+          <RiSparklingLine className="w-4 h-4" />
           <span>Scene Presets</span>
         </button>
       </div>
@@ -380,7 +380,7 @@ const CTMatrixControlView: React.FC = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
               <div>
                 <div className="flex items-center space-x-2">
-                  <Crown className="w-5 h-5 text-amber-400" />
+                  <RiVipCrownLine className="w-5 h-5 text-amber-400" />
                   <h2 className="text-lg font-black text-white">Main TV Advertising Controls</h2>
                 </div>
                 <p className="text-xs text-amber-200/70 mt-0.5">
@@ -396,7 +396,7 @@ const CTMatrixControlView: React.FC = () => {
                   className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center space-x-1.5 shadow-md shadow-amber-500/20"
                 >
                   <span>Launch masteradmin.html</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <RiExternalLinkLine className="w-3.5 h-3.5" />
                 </a>
                 <button
                   onClick={() => {
@@ -417,14 +417,14 @@ const CTMatrixControlView: React.FC = () => {
                 return (
                   <div
                     key={mod.id}
-                    className="bg-slate-900/80 border border-white/10 rounded-2xl p-5 hover:border-amber-500/40 transition-all flex flex-col justify-between group"
+                    className="bg-card border border-border rounded-2xl p-5 hover:border-amber-500/40 transition-all flex flex-col justify-between group"
                   >
                     <div>
                       <div className="flex items-start justify-between mb-3">
                         <div className={`p-2.5 rounded-xl bg-gradient-to-r ${mod.color} text-white shadow-md`}>
                           <Icon className="w-5 h-5" />
                         </div>
-                        <span className="px-2 py-0.5 bg-white/10 text-slate-300 text-[10px] font-bold rounded-md">
+                        <span className="px-2 py-0.5 bg-white/10 text-muted-foreground text-[10px] font-bold rounded-md">
                           {mod.category}
                         </span>
                       </div>
@@ -432,16 +432,16 @@ const CTMatrixControlView: React.FC = () => {
                         {mod.name}
                       </h4>
                       <div className="text-[11px] font-semibold text-amber-400/90 mb-1">{mod.badge}</div>
-                      <p className="text-xs text-slate-400 line-clamp-2">{mod.description}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-2">{mod.description}</p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
+                    <div className="mt-4 pt-3 border-t border-border/50 flex items-center justify-between">
                       <button
                         onClick={() => {
                           setSelectedEmbedUrl(mod.file);
                           setActiveTab('embedded-hub');
                         }}
-                        className="text-xs font-bold text-slate-300 hover:text-white"
+                        className="text-xs font-bold text-muted-foreground hover:text-white"
                       >
                         Embed View
                       </button>
@@ -452,7 +452,7 @@ const CTMatrixControlView: React.FC = () => {
                         className="text-xs font-bold text-amber-400 hover:text-amber-300 flex items-center space-x-1"
                       >
                         <span>Open Standalone</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <RiExternalLinkLine className="w-3 h-3" />
                       </a>
                     </div>
                   </div>
@@ -464,9 +464,9 @@ const CTMatrixControlView: React.FC = () => {
           {/* Categorized Sublinks breakdown */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Admin Pages */}
-            <div className="bg-slate-900/60 border border-white/10 rounded-3xl p-6">
+            <div className="bg-card border border-border rounded-3xl p-6">
               <div className="flex items-center space-x-2 text-amber-400 font-bold text-sm mb-4">
-                <Crown className="w-4 h-4" />
+                <RiVipCrownLine className="w-4 h-4" />
                 <span>Admin Pages</span>
               </div>
               <ul className="space-y-3 text-xs">
@@ -478,7 +478,7 @@ const CTMatrixControlView: React.FC = () => {
                     className="p-3 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-between text-white font-semibold transition-colors"
                   >
                     <span>masteradmin.html (Master Control)</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    <RiExternalLinkLine className="w-3.5 h-3.5 text-muted-foreground" />
                   </a>
                 </li>
                 <li>
@@ -489,7 +489,7 @@ const CTMatrixControlView: React.FC = () => {
                     className="p-3 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-between text-white font-semibold transition-colors"
                   >
                     <span>live-commander.html (Sports Ticker)</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    <RiExternalLinkLine className="w-3.5 h-3.5 text-muted-foreground" />
                   </a>
                 </li>
                 <li>
@@ -500,16 +500,16 @@ const CTMatrixControlView: React.FC = () => {
                     className="p-3 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-between text-white font-semibold transition-colors"
                   >
                     <span>navi.html (Screen Navigation Hub)</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    <RiExternalLinkLine className="w-3.5 h-3.5 text-muted-foreground" />
                   </a>
                 </li>
               </ul>
             </div>
 
             {/* Display & Player Modules */}
-            <div className="bg-slate-900/60 border border-white/10 rounded-3xl p-6">
+            <div className="bg-card border border-border rounded-3xl p-6">
               <div className="flex items-center space-x-2 text-indigo-400 font-bold text-sm mb-4">
-                <Tv className="w-4 h-4" />
+                <RiTvLine className="w-4 h-4" />
                 <span>Display & Signage Players</span>
               </div>
               <ul className="space-y-3 text-xs">
@@ -521,7 +521,7 @@ const CTMatrixControlView: React.FC = () => {
                     className="p-3 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-between text-white font-semibold transition-colors"
                   >
                     <span>index.html (Matrix Live Display)</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    <RiExternalLinkLine className="w-3.5 h-3.5 text-muted-foreground" />
                   </a>
                 </li>
                 <li>
@@ -532,7 +532,7 @@ const CTMatrixControlView: React.FC = () => {
                     className="p-3 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-between text-white font-semibold transition-colors"
                   >
                     <span>billboard.html (Billboard Signage)</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    <RiExternalLinkLine className="w-3.5 h-3.5 text-muted-foreground" />
                   </a>
                 </li>
                 <li>
@@ -543,16 +543,16 @@ const CTMatrixControlView: React.FC = () => {
                     className="p-3 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-between text-white font-semibold transition-colors"
                   >
                     <span>loyalty-slide.html (Loyalty & Jackpot)</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    <RiExternalLinkLine className="w-3.5 h-3.5 text-muted-foreground" />
                   </a>
                 </li>
               </ul>
             </div>
 
             {/* Remote Pages */}
-            <div className="bg-slate-900/60 border border-white/10 rounded-3xl p-6">
+            <div className="bg-card border border-border rounded-3xl p-6">
               <div className="flex items-center space-x-2 text-purple-400 font-bold text-sm mb-4">
-                <Smartphone className="w-4 h-4" />
+                <RiSmartphoneLine className="w-4 h-4" />
                 <span>Remote & Mobile Controllers</span>
               </div>
               <ul className="space-y-3 text-xs">
@@ -564,7 +564,7 @@ const CTMatrixControlView: React.FC = () => {
                     className="p-3 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-between text-white font-semibold transition-colors"
                   >
                     <span>remote.html (Mobile TV Remote)</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    <RiExternalLinkLine className="w-3.5 h-3.5 text-muted-foreground" />
                   </a>
                 </li>
                 <li>
@@ -573,7 +573,7 @@ const CTMatrixControlView: React.FC = () => {
                     className="w-full p-3 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-between text-white font-semibold transition-colors text-left"
                   >
                     <span>8x8 AV Matrix Switcher (Live)</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    <RiArrowRightSLine className="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
                 </li>
                 <li>
@@ -582,7 +582,7 @@ const CTMatrixControlView: React.FC = () => {
                     className="w-full p-3 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-between text-white font-semibold transition-colors text-left"
                   >
                     <span>Multi-Zone Audio Console (Live)</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    <RiArrowRightSLine className="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
                 </li>
               </ul>
@@ -593,14 +593,14 @@ const CTMatrixControlView: React.FC = () => {
 
       {/* TAB 2: LIVE EMBEDDED CONSOLE */}
       {activeTab === 'embedded-hub' && (
-        <div className="flex-1 flex flex-col h-[700px] bg-slate-900 border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
-          <div className="p-3.5 bg-slate-800/90 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex-1 flex flex-col h-[700px] bg-card border border-border rounded-3xl overflow-hidden shadow-2xl">
+          <div className="p-3.5 bg-muted border-b border-border flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center space-x-2">
               <span className="font-bold text-white">Console Feed:</span>
               <select
                 value={selectedEmbedUrl}
                 onChange={e => setSelectedEmbedUrl(e.target.value)}
-                className="bg-slate-900 text-amber-300 font-bold border border-white/10 px-3 py-1 rounded-xl outline-none"
+                className="bg-card text-amber-300 font-bold border border-border px-3 py-1 rounded-xl outline-none"
               >
                 <option value="https://mrmegatronix.github.io/_ct-MATRIX/masteradmin.html">masteradmin.html (Master TV Ads)</option>
                 <option value="https://mrmegatronix.github.io/_ct-MATRIX/index.html">index.html (Matrix Live Display)</option>
@@ -620,7 +620,7 @@ const CTMatrixControlView: React.FC = () => {
                 className="flex items-center space-x-1 px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-lg transition-colors"
               >
                 <span>Open in Window</span>
-                <ExternalLink className="w-3 h-3" />
+                <RiExternalLinkLine className="w-3 h-3" />
               </a>
             </div>
           </div>
@@ -637,9 +637,9 @@ const CTMatrixControlView: React.FC = () => {
       {activeTab === 'video' && (
         <div className="space-y-6">
           {/* Quick Broadcast Bar */}
-          <div className="bg-slate-900/60 border border-white/10 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-card border border-border p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center space-x-2">
-              <Zap className="w-5 h-5 text-amber-400" />
+              <RiFlashlightLine className="w-5 h-5 text-amber-400" />
               <span className="text-sm font-bold text-white">Broadcast Input to ALL 8 Displays:</span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -647,7 +647,7 @@ const CTMatrixControlView: React.FC = () => {
                 <button
                   key={input.id}
                   onClick={() => handleRouteAllVideo(input.id)}
-                  className="px-3 py-1.5 bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-bold rounded-xl text-slate-200 transition-colors"
+                  className="px-3 py-1.5 bg-white/5 hover:bg-white/15 border border-border text-xs font-bold rounded-xl text-foreground transition-colors"
                 >
                   {input.name}
                 </button>
@@ -668,12 +668,12 @@ const CTMatrixControlView: React.FC = () => {
                   className={`cursor-pointer rounded-3xl p-5 border transition-all flex flex-col justify-between ${
                     isSelected
                       ? 'bg-indigo-950/40 border-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.3)] ring-1 ring-indigo-500'
-                      : 'bg-slate-900/60 border-white/10 hover:border-white/20'
+                      : 'bg-card border-border hover:border-white/20'
                   }`}
                 >
                   <div>
                     <div className="flex justify-between items-start mb-2">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
                         {output.location}
                       </span>
                       <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-black rounded-md uppercase">
@@ -681,18 +681,18 @@ const CTMatrixControlView: React.FC = () => {
                       </span>
                     </div>
                     <h4 className="font-bold text-white text-sm mb-1">{output.name}</h4>
-                    <div className="text-xs text-slate-400 mb-3">{output.resolution}</div>
+                    <div className="text-xs text-muted-foreground mb-3">{output.resolution}</div>
                   </div>
 
-                  <div className="pt-3 border-t border-white/10">
-                    <label className="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
+                  <div className="pt-3 border-t border-border">
+                    <label className="block text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">
                       Active Video Feed
                     </label>
                     <select
                       value={output.currentInputId}
                       onChange={e => handleRouteVideo(output.id, e.target.value)}
                       onClick={e => e.stopPropagation()}
-                      className="w-full px-3 py-2 bg-slate-950 border border-white/10 rounded-xl text-xs font-bold text-emerald-400 outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 bg-background border border-border rounded-xl text-xs font-bold text-emerald-400 outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       {inputs.map(input => (
                         <option key={input.id} value={input.id}>
@@ -711,10 +711,10 @@ const CTMatrixControlView: React.FC = () => {
       {/* TAB 4: AUDIO ZONES */}
       {activeTab === 'audio' && (
         <div className="space-y-6">
-          <div className="flex justify-between items-center bg-slate-900/60 border border-white/10 p-4 rounded-2xl">
+          <div className="flex justify-between items-center bg-card border border-border p-4 rounded-2xl">
             <div>
               <h3 className="text-sm font-bold text-white">Multi-Zone Audio Console</h3>
-              <p className="text-xs text-slate-400">Independent zone volume and audio feed assignment</p>
+              <p className="text-xs text-muted-foreground">Independent zone volume and audio feed assignment</p>
             </div>
             <button
               onClick={handleToggleMasterMute}
@@ -733,38 +733,38 @@ const CTMatrixControlView: React.FC = () => {
               return (
                 <div
                   key={zone.id}
-                  className={`bg-slate-900/60 border rounded-3xl p-6 shadow-sm flex flex-col justify-between transition-all ${
-                    zone.isMuted || masterMute ? 'border-rose-500/30 opacity-60' : 'border-white/10'
+                  className={`bg-card border rounded-3xl p-6 shadow-sm flex flex-col justify-between transition-all ${
+                    zone.isMuted || masterMute ? 'border-rose-500/30 opacity-60' : 'border-border'
                   }`}
                 >
                   <div>
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <h4 className="text-base font-bold text-white">{zone.name}</h4>
-                        <span className="text-xs text-slate-400">Zone Output</span>
+                        <span className="text-xs text-muted-foreground">Zone Output</span>
                       </div>
                       <button
                         onClick={() => handleToggleMute(zone.id)}
                         className={`p-2 rounded-xl transition-colors ${
                           zone.isMuted
                             ? 'bg-rose-950 text-rose-400 border border-rose-500/30'
-                            : 'bg-white/10 text-slate-300 hover:bg-white/20'
+                            : 'bg-white/10 text-muted-foreground hover:bg-white/20'
                         }`}
                         title={zone.isMuted ? 'Unmute' : 'Mute'}
                       >
-                        {zone.isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                        {zone.isMuted ? <RiVolumeMuteLine className="w-4 h-4" /> : <RiVolumeUpLine className="w-4 h-4" />}
                       </button>
                     </div>
 
                     {/* Audio Source Picker */}
                     <div className="mb-5">
-                      <label className="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1">
+                      <label className="block text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-1">
                         Audio Source Feed
                       </label>
                       <select
                         value={zone.sourceInputId}
                         onChange={e => handleAudioSourceChange(zone.id, e.target.value)}
-                        className="w-full px-3 py-2 bg-slate-950 border border-white/10 rounded-xl text-xs font-bold text-slate-200 outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="w-full px-3 py-2 bg-background border border-border rounded-xl text-xs font-bold text-foreground outline-none focus:ring-2 focus:ring-indigo-500"
                       >
                         {inputs.map(i => (
                           <option key={i.id} value={i.id}>
@@ -777,7 +777,7 @@ const CTMatrixControlView: React.FC = () => {
                     {/* Volume Slider */}
                     <div className="space-y-2">
                       <div className="flex justify-between text-xs font-bold">
-                        <span className="text-slate-400">Volume</span>
+                        <span className="text-muted-foreground">Volume</span>
                         <span className="text-white">{zone.volume}%</span>
                       </div>
                       <input
@@ -787,14 +787,14 @@ const CTMatrixControlView: React.FC = () => {
                         value={zone.volume}
                         onChange={e => handleVolumeChange(zone.id, parseInt(e.target.value))}
                         disabled={masterMute || zone.isMuted}
-                        className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                        className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-amber-500"
                       />
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-white/10 flex justify-between items-center text-xs">
-                    <span className="text-slate-400 flex items-center">
-                      <Music2 className="w-3.5 h-3.5 mr-1 text-slate-400" />
+                  <div className="mt-6 pt-4 border-t border-border flex justify-between items-center text-xs">
+                    <span className="text-muted-foreground flex items-center">
+                      <RiMusic2Line className="w-3.5 h-3.5 mr-1 text-muted-foreground" />
                       {currentInput?.name}
                     </span>
                     <span className={`font-bold ${zone.isMuted || masterMute ? 'text-rose-400' : 'text-emerald-400'}`}>
@@ -813,7 +813,7 @@ const CTMatrixControlView: React.FC = () => {
         <div className="space-y-6">
           <div className="mb-2">
             <h3 className="text-base font-bold text-white">One-Touch Venue Scene Presets</h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted-foreground">
               Instantly configure matrix video routing and audio zones for special events.
             </p>
           </div>
@@ -822,24 +822,24 @@ const CTMatrixControlView: React.FC = () => {
             {SCENE_PRESETS.map(preset => (
               <div
                 key={preset.id}
-                className="bg-slate-900/60 border border-white/10 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                className="bg-card border border-border rounded-3xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center space-x-3 mb-3">
                     <span className="text-3xl">{preset.icon}</span>
                     <div>
                       <h4 className="text-lg font-black text-white">{preset.name}</h4>
-                      <span className="text-xs font-semibold text-slate-400">{preset.id}</span>
+                      <span className="text-xs font-semibold text-muted-foreground">{preset.id}</span>
                     </div>
                   </div>
-                  <p className="text-sm text-slate-300 mb-6">{preset.description}</p>
+                  <p className="text-sm text-muted-foreground mb-6">{preset.description}</p>
                 </div>
 
                 <button
                   onClick={() => handleApplyPreset(preset)}
                   className={`w-full py-3 rounded-2xl text-xs font-black uppercase tracking-wider text-slate-950 bg-gradient-to-r ${preset.color} hover:opacity-95 transition-opacity shadow-lg flex items-center justify-center space-x-2`}
                 >
-                  <Sparkles className="w-4 h-4" />
+                  <RiSparklingLine className="w-4 h-4" />
                   <span>Activate Scene Preset</span>
                 </button>
               </div>

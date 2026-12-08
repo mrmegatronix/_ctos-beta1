@@ -1,27 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Clock,
-  LogIn,
-  LogOut,
-  Coffee,
-  CheckCircle2,
-  AlertCircle,
-  Users,
-  Calendar,
-  Shield,
-  FileSpreadsheet,
-  ExternalLink,
-  RefreshCw,
-  Smartphone,
-  Monitor,
-  Sparkles,
-  DollarSign,
-  ChevronRight,
-  Play,
-  Pause,
-  Award
-} from 'lucide-react';
-import { TeamMember, RosterShift, TimesheetEntry } from '../types';
+  RiTimeLine as Clock,
+  RiLoginBoxLine as LogIn,
+  RiLogoutBoxLine as LogOut,
+  RiCupLine as Coffee,
+  RiCheckboxCircleLine as CheckCircle2,
+  RiErrorWarningLine as AlertCircle,
+  RiGroupLine as Users,
+  RiCalendarLine as Calendar,
+  RiShieldCheckLine as Shield,
+  RiFileExcel2Line as FileSpreadsheet,
+  RiExternalLinkLine as ExternalLink,
+  RiRefreshLine as RefreshCw,
+  RiSmartphoneLine as Smartphone,
+  RiComputerLine as Monitor,
+  RiSparklingLine as Sparkles,
+  RiMoneyDollarCircleLine as DollarSign,
+  RiArrowRightSLine as ChevronRight,
+  RiPlayLine as Play,
+  RiPauseLine as Pause,
+  RiAwardLine as Award
+} from '@remixicon/react';
+import { AppMode, TeamMember, RosterShift, TimesheetEntry } from '../types';
+import SkeletonScreen from './SkeletonScreen';
 import { db } from '../services/database';
 import DigitalClock from './DigitalClock';
 import { QRCodeSVG } from 'qrcode.react';
@@ -29,6 +30,7 @@ import { QRCodeSVG } from 'qrcode.react';
 interface CTClockViewProps {
   staff: TeamMember[];
   currentUser?: TeamMember | null;
+  mode?: AppMode;
   onPunchSuccess?: (entry: Partial<TimesheetEntry>) => void;
 }
 
@@ -45,8 +47,11 @@ interface ActiveShiftState {
 export const CTClockView: React.FC<CTClockViewProps> = ({
   staff = [],
   currentUser,
+  mode = 'OFFICE',
   onPunchSuccess
 }) => {
+  const modeParam = `?mode=${mode.toLowerCase()}`;
+  const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'kiosk' | 'roster' | 'live-shifts' | 'embedded-kiosk' | 'embedded-mobile'>('kiosk');
   const [currentTime, setCurrentTime] = useState(new Date());
   const [selectedStaff, setSelectedStaff] = useState<TeamMember | null>(null);
@@ -90,6 +95,8 @@ export const CTClockView: React.FC<CTClockViewProps> = ({
         }
       } catch (err) {
         console.error('Error loading clock data:', err);
+      } finally {
+        setIsLoading(false);
       }
     };
     loadData();
@@ -316,26 +323,34 @@ export const CTClockView: React.FC<CTClockViewProps> = ({
 
   const departments = ['Front of House', 'Bar & Service', 'Kitchen & Bistro', 'Gaming & TAB', 'Management & Security'];
 
+  if (isLoading) {
+    return (
+      <div className="flex-1 h-full overflow-y-auto p-6 bg-background">
+        <SkeletonScreen variant="clock" />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex-1 flex flex-col h-full bg-slate-950 text-slate-100 overflow-y-auto custom-scrollbar">
+    <div className="flex-1 flex flex-col h-full bg-background text-foreground overflow-y-auto custom-scrollbar">
       {/* Top Header & Out-of-the-box Status Banner */}
-      <div className="p-6 border-b border-white/10 bg-slate-900/60 backdrop-blur-xl flex flex-wrap items-center justify-between gap-4">
+      <div className="p-6 border-b border-border bg-card/80 backdrop-blur-xl flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-3">
-            <div className="p-2.5 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl shadow-lg shadow-emerald-500/20 text-slate-950 font-black">
+            <div className="p-2.5 bg-primary rounded-xl shadow-sm text-primary-foreground font-bold">
               <Clock className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h1 className="text-2xl font-black text-white tracking-tight">CT-CLOCK</h1>
-                <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-black rounded-md uppercase tracking-wider">
-                  Out of Box Ready
+                <h1 className="font-heading text-2xl font-bold text-foreground tracking-tight">CT-CLOCK</h1>
+                <span className="px-2 py-0.5 bg-primary/15 text-primary border border-primary/30 text-[10px] font-bold rounded-md uppercase tracking-wider">
+                  {mode} Mode
                 </span>
-                <span className="px-2 py-0.5 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[10px] font-black rounded-md uppercase tracking-wider">
+                <span className="px-2 py-0.5 bg-muted text-muted-foreground border border-border text-[10px] font-bold rounded-md uppercase tracking-wider">
                   Live Synced
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-muted-foreground font-medium">
                 Integrated Staff Roster, PIN Clock-In Terminal, Break Manager & Timesheets
               </p>
             </div>
@@ -354,7 +369,7 @@ export const CTClockView: React.FC<CTClockViewProps> = ({
           </div>
 
           <a
-            href={`${import.meta.env.BASE_URL}ct-clock/index.html`}
+            href={`${import.meta.env.BASE_URL}ct-clock/index.html${modeParam}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center space-x-2 px-3.5 py-2 bg-emerald-600/20 border border-emerald-500/30 hover:bg-emerald-600/30 text-emerald-300 rounded-xl text-xs font-bold transition-colors shadow-sm"
@@ -366,7 +381,7 @@ export const CTClockView: React.FC<CTClockViewProps> = ({
           </a>
 
           <a
-            href={`${import.meta.env.BASE_URL}ct-clock/mobile.html`}
+            href={`${import.meta.env.BASE_URL}ct-clock/mobile.html${modeParam}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center space-x-2 px-3.5 py-2 bg-indigo-600/20 border border-indigo-500/30 hover:bg-indigo-600/30 text-indigo-300 rounded-xl text-xs font-bold transition-colors shadow-sm"
@@ -829,7 +844,7 @@ export const CTClockView: React.FC<CTClockViewProps> = ({
                 <span className="text-slate-400">({import.meta.env.BASE_URL}ct-clock/index.html)</span>
               </div>
               <a
-                href={`${import.meta.env.BASE_URL}ct-clock/index.html`}
+                href={`${import.meta.env.BASE_URL}ct-clock/index.html${modeParam}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center space-x-1 px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black rounded-lg transition-colors"
@@ -839,7 +854,7 @@ export const CTClockView: React.FC<CTClockViewProps> = ({
               </a>
             </div>
             <iframe
-              src={`${import.meta.env.BASE_URL}ct-clock/index.html`}
+              src={`${import.meta.env.BASE_URL}ct-clock/index.html${modeParam}`}
               title="CT-Clock Kiosk"
               className="w-full flex-1 border-0"
             />
@@ -854,7 +869,7 @@ export const CTClockView: React.FC<CTClockViewProps> = ({
               <div className="p-2 bg-slate-800/80 border-b border-white/10 flex items-center justify-between text-xs rounded-t-2xl">
                 <span className="font-bold text-white">Mobile Staff Portal</span>
                 <a
-                  href={`${import.meta.env.BASE_URL}ct-clock/mobile.html`}
+                  href={`${import.meta.env.BASE_URL}ct-clock/mobile.html${modeParam}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-indigo-400 hover:text-indigo-300 font-bold"
@@ -863,7 +878,7 @@ export const CTClockView: React.FC<CTClockViewProps> = ({
                 </a>
               </div>
               <iframe
-                src={`${import.meta.env.BASE_URL}ct-clock/mobile.html`}
+                src={`${import.meta.env.BASE_URL}ct-clock/mobile.html${modeParam}`}
                 title="CT-Clock Mobile"
                 className="w-full flex-1 rounded-b-2xl border-0"
               />

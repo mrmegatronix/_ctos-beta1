@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Calculator, Check, Save } from 'lucide-react';
+import { RiCalculatorLine, RiSaveLine } from '@remixicon/react';
 import { DetailedCashUpRecord, Denominations, DenominationCounts, TillReconciliation, SafeCounts, CashUpRecord, BudgetTracker } from '../types';
 import { db } from '../services/database';
 import { generateId } from '../utils';
@@ -95,16 +95,16 @@ const CashUpView: React.FC = () => {
     const varClose = totalClose - (tillKey === 'crt' ? -till.expectedFloat : till.expectedFloat); // special case CRT template has float at +40,000 for close?
 
     return (
-      <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm overflow-hidden rounded-xl border border-white/10 shadow-lg flex-1 min-w-[320px]">
-        <div className="bg-slate-800/80 px-4 py-2 border-b border-white/10 text-center font-bold text-slate-100">{title}</div>
+      <div className="bg-card text-card-foreground backdrop-blur-xl overflow-hidden rounded-xl border border-border shadow-lg flex-1 min-w-[320px]">
+        <div className="bg-muted/80 px-4 py-2 border-b border-border text-center font-bold text-foreground">{title}</div>
         <table className="w-full text-sm">
-          <thead className="bg-slate-700/50 text-slate-300">
+          <thead className="bg-muted/50 text-muted-foreground">
             <tr>
               <th className="px-2 py-1 text-left w-1/4">Denomination</th>
               <th className="px-2 py-1 text-center" colSpan={2}>OPEN</th>
               <th className="px-2 py-1 text-center" colSpan={2}>CLOSE</th>
             </tr>
-            <tr className="text-xs bg-slate-800/50">
+            <tr className="text-xs bg-muted/30">
               <th className="px-2 py-1 text-left"></th>
               <th className="px-2 py-1 text-center">Count</th>
               <th className="px-2 py-1 text-right">$value</th>
@@ -112,33 +112,33 @@ const CashUpView: React.FC = () => {
               <th className="px-2 py-1 text-right">$value</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-border/50">
             {DENOM_KEYS.map(d => (
-              <tr key={d} className="hover:bg-slate-700/30">
-                <td className="px-2 py-1 font-mono text-slate-400">${d}</td>
+              <tr key={d} className="hover:bg-muted/30">
+                <td className="px-2 py-1 font-mono text-muted-foreground">${d}</td>
                 <td className="px-1 py-1">
-                  <input type="number" min="0" className="w-full bg-slate-900/50 border border-white/10 rounded px-2 py-1 text-center text-slate-200 focus:outline-none focus:border-indigo-500" 
+                  <input type="number" min="0" className="w-full bg-background/60 border border-border rounded px-2 py-1 text-center text-foreground focus:outline-none focus:border-primary" 
                     value={till.counts.open[d] || ''} onChange={e => handleTillChange(tillKey, 'open', d, e.target.value)} />
                 </td>
-                <td className="px-2 py-1 text-right text-slate-300 font-mono">{formatMoney(till.counts.open[d] * DENOM_VALUES[d])}</td>
+                <td className="px-2 py-1 text-right text-foreground font-mono">{formatMoney(till.counts.open[d] * DENOM_VALUES[d])}</td>
                 <td className="px-1 py-1">
-                  <input type="number" min="0" className="w-full bg-slate-900/50 border border-white/10 rounded px-2 py-1 text-center text-slate-200 focus:outline-none focus:border-indigo-500" 
+                  <input type="number" min="0" className="w-full bg-background/60 border border-border rounded px-2 py-1 text-center text-foreground focus:outline-none focus:border-primary" 
                     value={till.counts.close[d] || ''} onChange={e => handleTillChange(tillKey, 'close', d, e.target.value)} />
                 </td>
-                <td className="px-2 py-1 text-right text-slate-300 font-mono">{formatMoney(till.counts.close[d] * DENOM_VALUES[d])}</td>
+                <td className="px-2 py-1 text-right text-foreground font-mono">{formatMoney(till.counts.close[d] * DENOM_VALUES[d])}</td>
               </tr>
             ))}
           </tbody>
-          <tfoot className="bg-slate-900/80 font-bold border-t-2 border-white/10">
+          <tfoot className="bg-muted/60 font-bold border-t-2 border-border">
             <tr>
-              <td className="px-2 py-2 text-slate-300">TOTAL</td>
+              <td className="px-2 py-2 text-foreground">TOTAL</td>
               <td colSpan={2} className="px-2 py-2 text-right text-emerald-400 font-mono">{formatMoney(totalOpen)}</td>
               <td colSpan={2} className="px-2 py-2 text-right text-emerald-400 font-mono">{formatMoney(totalClose)}</td>
             </tr>
-            <tr className="bg-slate-800/80">
-              <td className="px-2 py-2 text-slate-400">+/-</td>
-              <td colSpan={2} className={`px-2 py-2 text-right font-mono ${varOpen < 0 ? 'text-rose-400' : 'text-slate-200'}`}>{formatMoney(varOpen)}</td>
-              <td colSpan={2} className={`px-2 py-2 text-right font-mono ${varClose < 0 ? 'text-rose-400' : 'text-slate-200'}`}>{formatMoney(varClose)}</td>
+            <tr className="bg-muted/80">
+              <td className="px-2 py-2 text-muted-foreground">+/-</td>
+              <td colSpan={2} className={`px-2 py-2 text-right font-mono ${varOpen < 0 ? 'text-rose-400' : 'text-foreground'}`}>{formatMoney(varOpen)}</td>
+              <td colSpan={2} className={`px-2 py-2 text-right font-mono ${varClose < 0 ? 'text-rose-400' : 'text-foreground'}`}>{formatMoney(varClose)}</td>
             </tr>
           </tfoot>
         </table>
@@ -155,60 +155,60 @@ const CashUpView: React.FC = () => {
     // We will standardise it into a vertical list.
 
     return (
-      <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm overflow-hidden rounded-xl border border-white/10 shadow-lg flex-1 min-w-[320px]">
-        <div className="bg-slate-800/80 px-4 py-2 border-b border-white/10 text-center font-bold text-slate-100">{title}</div>
+      <div className="bg-card text-card-foreground backdrop-blur-xl overflow-hidden rounded-xl border border-border shadow-lg flex-1 min-w-[320px]">
+        <div className="bg-muted/80 px-4 py-2 border-b border-border text-center font-bold text-foreground">{title}</div>
         <div className="p-4 flex flex-col md:flex-row gap-4">
             
             {/* Left Col - Extras */}
             <div className="flex-1 space-y-2">
                 <div className="flex justify-between items-center">
-                    <span className="text-sm text-slate-400">Loose notes</span>
-                    <input type="number" className="w-24 bg-slate-900/50 border border-white/10 rounded px-2 py-1 text-right text-slate-200 focus:outline-none" 
+                    <span className="text-sm text-muted-foreground">Loose notes</span>
+                    <input type="number" className="w-24 bg-background/60 border border-border rounded px-2 py-1 text-right text-foreground focus:outline-none focus:border-primary" 
                            value={safe.counts.looseNotes || ''} onChange={e => handleSafeChange(safeKey, 'looseNotes', e.target.value)} />
                 </div>
                 <div className="flex justify-between items-center">
-                    <span className="text-sm text-slate-400">Loose Coins</span>
-                    <input type="number" className="w-24 bg-slate-900/50 border border-white/10 rounded px-2 py-1 text-right text-slate-200 focus:outline-none" 
+                    <span className="text-sm text-muted-foreground">Loose Coins</span>
+                    <input type="number" className="w-24 bg-background/60 border border-border rounded px-2 py-1 text-right text-foreground focus:outline-none focus:border-primary" 
                            value={safe.counts.looseCoins || ''} onChange={e => handleSafeChange(safeKey, 'looseCoins', e.target.value)} />
                 </div>
                 <div className="flex justify-between items-center">
-                    <span className="text-sm text-slate-400">Petty Cash/Sub</span>
-                    <input type="number" className="w-24 bg-slate-900/50 border border-white/10 rounded px-2 py-1 text-right text-slate-200 focus:outline-none" 
+                    <span className="text-sm text-muted-foreground">Petty Cash/Sub</span>
+                    <input type="number" className="w-24 bg-background/60 border border-border rounded px-2 py-1 text-right text-foreground focus:outline-none focus:border-primary" 
                            value={safe.counts.pettyCash || ''} onChange={e => handleSafeChange(safeKey, 'pettyCash', e.target.value)} />
                 </div>
 
                 {safeKey === 'gaming' && (
                     <>
                         <div className="flex justify-between items-center">
-                            <span className="text-sm text-slate-400">CRT</span>
-                            <input type="number" className="w-24 bg-slate-900/50 border border-white/10 rounded px-2 py-1 text-right text-slate-200 focus:outline-none" />
+                            <span className="text-sm text-muted-foreground">CRT</span>
+                            <input type="number" className="w-24 bg-background/60 border border-border rounded px-2 py-1 text-right text-foreground focus:outline-none focus:border-primary" />
                         </div>
                         <div className="flex justify-between items-center">
-                            <span className="text-sm text-slate-400">Hoppers</span>
-                            <input type="number" className="w-24 bg-slate-900/50 border border-white/10 rounded px-2 py-1 text-right text-slate-200 focus:outline-none" 
+                            <span className="text-sm text-muted-foreground">Hoppers</span>
+                            <input type="number" className="w-24 bg-background/60 border border-border rounded px-2 py-1 text-right text-foreground focus:outline-none focus:border-primary" 
                                 value={safe.counts.hoppers || ''} onChange={e => handleSafeChange(safeKey, 'hoppers', e.target.value)} />
                         </div>
                         <div className="flex justify-between items-center">
-                            <span className="text-sm text-slate-400">Gaming Till</span>
-                            <input type="number" className="w-24 bg-slate-900/50 border border-white/10 rounded px-2 py-1 text-right text-slate-200 focus:outline-none" 
+                            <span className="text-sm text-muted-foreground">Gaming Till</span>
+                            <input type="number" className="w-24 bg-background/60 border border-border rounded px-2 py-1 text-right text-foreground focus:outline-none focus:border-primary" 
                                 value={safe.counts.gamingTill || ''} onChange={e => handleSafeChange(safeKey, 'gamingTill', e.target.value)} />
                         </div>
                         <div className="flex justify-between items-center">
-                            <span className="text-sm text-slate-400">Banking</span>
-                            <input type="number" className="w-24 bg-slate-900/50 border border-white/10 rounded px-2 py-1 text-right text-slate-200 focus:outline-none" 
+                            <span className="text-sm text-muted-foreground">Banking</span>
+                            <input type="number" className="w-24 bg-background/60 border border-border rounded px-2 py-1 text-right text-foreground focus:outline-none focus:border-primary" 
                                 value={safe.counts.banking || ''} onChange={e => handleSafeChange(safeKey, 'banking', e.target.value)} />
                         </div>
                     </>
                 )}
                 
-                <div className="pt-4 mt-4 border-t border-white/10">
+                <div className="pt-4 mt-4 border-t border-border">
                     <div className="flex justify-between items-center font-bold">
-                        <span className="text-slate-300">Total</span>
+                        <span className="text-foreground">Total</span>
                         <span className="text-emerald-400 font-mono">{formatMoney(total)}</span>
                     </div>
                     <div className="flex justify-between items-center mt-2">
-                        <span className="text-slate-400">Variance</span>
-                        <span className={`font-mono font-bold ${variance < 0 ? 'text-rose-500 bg-rose-500/10 px-2 py-1 rounded' : 'text-slate-200'}`}>
+                        <span className="text-muted-foreground">Variance</span>
+                        <span className={`font-mono font-bold ${variance < 0 ? 'text-rose-500 bg-rose-500/10 px-2 py-1 rounded' : 'text-foreground'}`}>
                             {formatMoney(variance)}
                         </span>
                     </div>
@@ -216,11 +216,11 @@ const CashUpView: React.FC = () => {
             </div>
 
             {/* Right Col - Denoms (Only top 6 for safes usually, but we'll show all to be safe, filter > $2 in template) */}
-            <div className="flex-1 space-y-1 border-l border-white/10 pl-4">
+            <div className="flex-1 space-y-1 border-l border-border pl-4">
                 {['100', '50', '20', '10', '5', '2', '1', '0.5', '0.2', '0.1'].filter(d => safeKey === 'officeOpen' ? true : parseFloat(d) >= 5).map(d => (
                     <div key={d} className="flex justify-between items-center">
-                        <span className="text-sm text-slate-400 font-mono">${d}</span>
-                        <input type="number" className="w-20 bg-slate-900/50 border border-white/10 rounded px-2 py-1 text-center text-slate-200 focus:outline-none" 
+                        <span className="text-sm text-muted-foreground font-mono">${d}</span>
+                        <input type="number" className="w-20 bg-background/60 border border-border rounded px-2 py-1 text-center text-foreground focus:outline-none focus:border-primary" 
                             value={safe.counts.denominations[d as Denominations] || ''} onChange={e => handleSafeChange(safeKey, 'denominations', e.target.value, d as Denominations)} />
                     </div>
                 ))}
@@ -290,26 +290,26 @@ const CashUpView: React.FC = () => {
   return (
     <div className="space-y-6">
        <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-           <h3 className="text-xl font-bold text-slate-50 flex items-center">
-              <Calculator className="w-6 h-6 mr-3 text-indigo-400" /> End of Day Cash Up
+           <h3 className="text-xl font-bold text-foreground flex items-center">
+              <RiCalculatorLine className="w-6 h-6 mr-3 text-primary" /> End of Day Cash Up
            </h3>
            <div className="flex space-x-4 items-center">
-               <span className="text-slate-400">Date:</span>
-               <input type="date" className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm border border-white/10 rounded-lg px-4 py-2 text-slate-50 outline-none" 
+               <span className="text-muted-foreground">Date:</span>
+               <input type="date" className="bg-card border border-border rounded-lg px-4 py-2 text-foreground outline-none focus:border-primary" 
                       value={record.date} onChange={e => setRecord({...record, date: e.target.value})} />
                <button 
                   onClick={handleSave} 
                   disabled={isSaving}
-                  className="bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-indigo-700 disabled:opacity-50 shadow-lg shadow-indigo-500/20 transition-all flex items-center"
+                  className="bg-primary text-primary-foreground px-6 py-2 rounded-lg font-bold hover:bg-primary/90 disabled:opacity-50 shadow-lg transition-all flex items-center"
                >
-                   <Save className="w-4 h-4 mr-2" /> {isSaving ? 'Reconciling...' : 'Save & Reconcile'}
+                   <RiSaveLine className="w-4 h-4 mr-2" /> {isSaving ? 'Reconciling...' : 'Save & Reconcile'}
                </button>
            </div>
        </div>
 
        {/* TILLS */}
        <div className="space-y-4">
-           <h4 className="text-lg font-semibold text-slate-200 border-b border-white/10 pb-2">1. Tills (F&B / Gaming / TAB)</h4>
+           <h4 className="text-lg font-semibold text-foreground border-b border-border pb-2">1. Tills (F&B / Gaming / TAB)</h4>
            
            <div className="flex flex-wrap gap-4">
                {renderTillTable("F&B Till 1", "fb1")}
@@ -326,7 +326,7 @@ const CashUpView: React.FC = () => {
 
        {/* SAFES */}
        <div className="space-y-4 mt-8">
-           <h4 className="text-lg font-semibold text-slate-200 border-b border-white/10 pb-2">2. Safes</h4>
+           <h4 className="text-lg font-semibold text-foreground border-b border-border pb-2">2. Safes</h4>
            <div className="flex flex-wrap gap-4">
                {renderSafeTable("SAFE COUNT Office - OPEN", "officeOpen")}
                {renderSafeTable("GAMING SAFE", "gaming")}
@@ -336,14 +336,14 @@ const CashUpView: React.FC = () => {
 
        {/* NOTES */}
        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-           <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm rounded-xl p-6 border border-white/10 shadow-lg">
-               <label className="block text-sm font-bold text-slate-200 mb-2">DAY NOTES:</label>
-               <textarea rows={4} className="w-full bg-slate-900/50 border border-white/10 rounded-lg p-3 text-slate-200 outline-none focus:border-indigo-500" 
+           <div className="bg-card text-card-foreground backdrop-blur-xl rounded-xl p-6 border border-border shadow-lg">
+               <label className="block text-sm font-bold text-foreground mb-2">DAY NOTES:</label>
+               <textarea rows={4} className="w-full bg-background/60 border border-border rounded-lg p-3 text-foreground outline-none focus:border-primary" 
                          value={record.notes.day} onChange={e => setRecord({...record, notes: {...record.notes, day: e.target.value}})}></textarea>
            </div>
-           <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm rounded-xl p-6 border border-white/10 shadow-lg">
-               <label className="block text-sm font-bold text-slate-200 mb-2">NIGHT NOTES:</label>
-               <textarea rows={4} className="w-full bg-slate-900/50 border border-white/10 rounded-lg p-3 text-slate-200 outline-none focus:border-indigo-500" 
+           <div className="bg-card text-card-foreground backdrop-blur-xl rounded-xl p-6 border border-border shadow-lg">
+               <label className="block text-sm font-bold text-foreground mb-2">NIGHT NOTES:</label>
+               <textarea rows={4} className="w-full bg-background/60 border border-border rounded-lg p-3 text-foreground outline-none focus:border-primary" 
                          value={record.notes.night} onChange={e => setRecord({...record, notes: {...record.notes, night: e.target.value}})}></textarea>
            </div>
        </div>

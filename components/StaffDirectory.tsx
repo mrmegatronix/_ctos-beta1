@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { TeamMember, StaffRole, AccessLevel, isMasterAdmin, isAdminOrAbove } from '../types';
 import { 
-  Mail, Phone, MapPin, UserCircle, Crown, Shield, Users, 
-  Plus, Edit2, Trash2, X, Check, KeyRound, Lock, Sparkles 
-} from 'lucide-react';
+  RiVipCrownLine, RiShieldLine, RiGroupLine, 
+  RiAddLine, RiEditLine, RiDeleteBinLine, RiCloseLine, RiCheckLine 
+} from '@remixicon/react';
 
 interface StaffDirectoryProps {
   staff: TeamMember[];
@@ -132,17 +132,17 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
   });
 
   return (
-    <div className="flex-1 p-6 md:p-8 overflow-auto custom-scrollbar bg-slate-950 text-white/50">
+    <div className="flex-1 p-6 md:p-8 overflow-auto custom-scrollbar bg-background text-foreground">
       {/* Header */}
       <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-3">
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Staff & Access Directory</h2>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">
+            <h2 className="text-2xl font-black text-foreground tracking-tight">Staff & Access Directory</h2>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-primary/15 text-primary">
               {staff.length} Active Accounts
             </span>
           </div>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Manage team members, 4-digit PIN credentials, and RBAC privilege levels.
           </p>
         </div>
@@ -151,9 +151,9 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
           {isUserAdmin && (
             <button 
               onClick={handleAddNew}
-              className="flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-indigo-600/20 transition-all hover:scale-105 active:scale-95"
+              className="flex items-center space-x-2 bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2.5 rounded-xl text-sm font-bold shadow-lg transition-all hover:scale-105 active:scale-95"
             >
-              <Plus className="w-4 h-4" />
+              <RiAddLine className="w-4 h-4" />
               <span>Add Staff Member</span>
             </button>
           )}
@@ -164,35 +164,35 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-start space-x-3">
           <div className="p-2 bg-amber-500 text-slate-950 rounded-xl">
-            <Crown className="w-5 h-5" />
+            <RiVipCrownLine className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-sm font-black text-amber-600 dark:text-amber-400">Master Admin</div>
-            <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+            <div className="text-sm font-black text-amber-500">Master Admin</div>
+            <div className="text-xs text-muted-foreground mt-0.5">
               Root privileges, settings, permissions & database controls. Permanent owner.
             </div>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-start space-x-3">
-          <div className="p-2 bg-indigo-600 text-white rounded-xl">
-            <Shield className="w-5 h-5" />
+        <div className="p-4 rounded-2xl bg-primary/10 border border-primary/20 flex items-start space-x-3">
+          <div className="p-2 bg-primary text-primary-foreground rounded-xl">
+            <RiShieldLine className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-sm font-black text-indigo-600 dark:text-indigo-400">Duty Managers (Admin)</div>
-            <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+            <div className="text-sm font-black text-primary">Duty Managers (Admin)</div>
+            <div className="text-xs text-muted-foreground mt-0.5">
               Rosters, timesheet sign-offs, data imports, confidential & financial reports.
             </div>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-500/10 border border-slate-500/20 flex items-start space-x-3">
-          <div className="p-2 bg-slate-600 text-white rounded-xl">
-            <Users className="w-5 h-5" />
+        <div className="p-4 rounded-2xl bg-muted/50 border border-border flex items-start space-x-3">
+          <div className="p-2 bg-muted text-foreground rounded-xl">
+            <RiGroupLine className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-sm font-black text-slate-700 dark:text-slate-300">Front / Back of House</div>
-            <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+            <div className="text-sm font-black text-foreground">Front / Back of House</div>
+            <div className="text-xs text-muted-foreground mt-0.5">
               Timeclock punch, POS terminal, menus, recipes, stocktakes & task logs.
             </div>
           </div>
@@ -206,7 +206,7 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
           placeholder="Search staff by name, role, email..."
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          className="flex-1 px-4 py-2.5 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <div className="flex space-x-2">
           {['all', 'master', 'admin', 'standard'].map(filter => (
@@ -215,8 +215,8 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
               onClick={() => setFilterRole(filter)}
               className={`px-3 py-2 rounded-xl text-xs font-bold capitalize transition-all ${
                 filterRole === filter
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm'
-                  : 'bg-slate-900/60 backdrop-blur-xl border border-white/10 text-slate-600 dark:text-slate-400 hover:bg-slate-100'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'bg-card border border-border text-muted-foreground hover:bg-muted'
               }`}
             >
               {filter === 'all' ? 'All Roles' : filter}
@@ -234,18 +234,18 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
           return (
             <div 
               key={member.id} 
-              className={`bg-slate-900/60 backdrop-blur-xl rounded-2xl border transition-all duration-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md relative overflow-hidden ${
+              className={`bg-card text-card-foreground backdrop-blur-xl rounded-2xl border transition-all duration-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md relative overflow-hidden ${
                 isMaster 
-                  ? 'border-amber-400/60 dark:border-amber-500/40 ring-1 ring-amber-400/30' 
+                  ? 'border-amber-400/60 ring-1 ring-amber-400/30' 
                   : isAdmin 
-                    ? 'border-indigo-300 dark:border-indigo-700/50' 
-                    : 'border-white/10'
+                    ? 'border-primary/40' 
+                    : 'border-border'
               }`}
             >
               {/* Header Ribbon for Master Admin */}
               {isMaster && (
                 <div className="absolute top-0 right-0 bg-gradient-to-l from-amber-500 to-amber-400 text-slate-950 text-[10px] font-black uppercase px-3 py-0.5 rounded-bl-xl shadow-sm flex items-center space-x-1">
-                  <Crown className="w-3 h-3" />
+                  <RiVipCrownLine className="w-3 h-3" />
                   <span>Master Root</span>
                 </div>
               )}
@@ -256,29 +256,29 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
                     <img 
                       src={member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=random`} 
                       className={`w-13 h-13 rounded-2xl border-2 object-cover ${
-                        isMaster ? 'border-amber-500 shadow-md shadow-amber-500/20' : 'border-slate-200 dark:border-slate-600'
+                        isMaster ? 'border-amber-500 shadow-md shadow-amber-500/20' : 'border-border'
                       }`}
                       alt={member.name} 
                     />
                     <div 
-                      className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white dark:border-slate-800"
+                      className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-card"
                       style={{ backgroundColor: member.color || '#6366F1' }}
                     />
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-1.5">
+                    <h3 className="text-base font-bold text-foreground flex items-center space-x-1.5">
                       <span>{member.name}</span>
                     </h3>
                     <div className="flex items-center space-x-1.5 mt-0.5">
                       <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[11px] font-black ${
                         isMaster 
-                          ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300' 
+                          ? 'bg-amber-500/15 text-amber-400' 
                           : isAdmin
-                            ? 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300'
-                            : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                            ? 'bg-primary/15 text-primary'
+                            : 'bg-muted text-muted-foreground'
                       }`}>
-                        {isMaster ? <Crown className="w-3 h-3" /> : isAdmin ? <Shield className="w-3 h-3" /> : <Users className="w-3 h-3" />}
+                        {isMaster ? <RiVipCrownLine className="w-3 h-3" /> : isAdmin ? <RiShieldLine className="w-3 h-3" /> : <RiGroupLine className="w-3 h-3" />}
                         <span>{member.role || 'Staff'}</span>
                       </span>
                     </div>
@@ -286,22 +286,22 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
                 </div>
 
                 {/* Info List */}
-                <div className="space-y-2 text-xs text-slate-600 dark:text-slate-400 bg-slate-950 text-white/40 p-3 rounded-xl border border-slate-100 dark:border-slate-700/50">
+                <div className="space-y-2 text-xs text-muted-foreground bg-muted/40 p-3 rounded-xl border border-border">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">PIN Code:</span>
-                    <span className="font-mono font-bold text-slate-800 dark:text-slate-200 bg-slate-900/60 backdrop-blur-xl px-2 py-0.5 rounded border border-white/10 tracking-widest">
+                    <span className="text-muted-foreground">PIN Code:</span>
+                    <span className="font-mono font-bold text-foreground bg-card px-2 py-0.5 rounded border border-border tracking-widest">
                       ••••
                     </span>
                   </div>
                   <div className="flex items-center justify-between truncate">
-                    <span className="text-slate-400">Email:</span>
-                    <span className="font-medium text-slate-700 dark:text-slate-300 truncate ml-2">
+                    <span className="text-muted-foreground">Email:</span>
+                    <span className="font-medium text-foreground truncate ml-2">
                       {member.email || 'None'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Phone:</span>
-                    <span className="font-medium text-slate-700 dark:text-slate-300">
+                    <span className="text-muted-foreground">Phone:</span>
+                    <span className="font-medium text-foreground">
                       {member.phone || 'None'}
                     </span>
                   </div>
@@ -309,22 +309,22 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between gap-2">
+              <div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-2">
                 <button
                   onClick={() => handleEdit(member)}
-                  className="flex-1 py-1.5 px-3 bg-slate-100 hover:bg-indigo-50 dark:bg-slate-700/60 dark:hover:bg-indigo-900/30 text-slate-700 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400 rounded-lg text-xs font-bold transition-colors flex items-center justify-center space-x-1.5"
+                  className="flex-1 py-1.5 px-3 bg-muted hover:bg-primary/15 text-foreground hover:text-primary rounded-lg text-xs font-bold transition-colors flex items-center justify-center space-x-1.5"
                 >
-                  <Edit2 className="w-3.5 h-3.5" />
+                  <RiEditLine className="w-3.5 h-3.5" />
                   <span>Edit</span>
                 </button>
 
                 {isUserMaster && !isMaster && (
                   <button
                     onClick={() => handleDelete(member)}
-                    className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors"
+                    className="p-1.5 text-rose-500 hover:bg-rose-500/15 rounded-lg transition-colors"
                     title="Remove Staff"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <RiDeleteBinLine className="w-4 h-4" />
                   </button>
                 )}
               </div>
@@ -335,24 +335,24 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
 
       {/* Edit / Add Modal */}
       {editingMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm">
-          <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 bg-slate-900 text-white flex justify-between items-center border-b border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="bg-card text-card-foreground border border-border w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-6 bg-muted/50 text-foreground flex justify-between items-center border-b border-border">
               <div className="flex items-center space-x-2">
-                <Shield className="w-5 h-5 text-indigo-400" />
+                <RiShieldLine className="w-5 h-5 text-primary" />
                 <h3 className="text-lg font-black">{isNew ? 'Add Team Member' : `Edit ${editingMember.name}`}</h3>
               </div>
               <button 
                 onClick={() => setEditingMember(null)}
-                className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-slate-800"
+                className="p-1.5 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted"
               >
-                <X className="w-5 h-5" />
+                <RiCloseLine className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSave} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto custom-scrollbar">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
                   Full Name
                 </label>
                 <input 
@@ -360,14 +360,14 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
                   required
                   value={editingMember.name} 
                   onChange={e => setEditingMember({ ...editingMember, name: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl text-slate-100 text-sm font-medium focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:ring-2 focus:ring-primary"
                   placeholder="e.g. Robert Smith"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
                     Role & Access Level
                   </label>
                   <select 
@@ -382,7 +382,7 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
                         accessLevel: roleConfig?.accessLevel || 'standard'
                       });
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl text-slate-100 text-sm font-medium focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:ring-2 focus:ring-primary"
                   >
                     {ROLES.map(r => (
                       <option 
@@ -397,7 +397,7 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
                     4-Digit PIN Code
                   </label>
                   <input 
@@ -406,41 +406,41 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
                     required
                     value={editingMember.pinCode} 
                     onChange={e => setEditingMember({ ...editingMember, pinCode: e.target.value.replace(/\D/g, '') })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl text-slate-100 text-sm font-mono font-bold focus:ring-2 focus:ring-indigo-500 tracking-widest text-center"
+                    className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-mono font-bold focus:ring-2 focus:ring-primary tracking-widest text-center"
                     placeholder="1234"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
                   Email Address
                 </label>
                 <input 
                   type="email" 
                   value={editingMember.email || ''} 
                   onChange={e => setEditingMember({ ...editingMember, email: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl text-slate-100 text-sm font-medium focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:ring-2 focus:ring-primary"
                   placeholder="name@coasterstavern.co.nz"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
                     Contact Phone
                   </label>
                   <input 
                     type="text" 
                     value={editingMember.phone || ''} 
                     onChange={e => setEditingMember({ ...editingMember, phone: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-xl text-slate-100 text-sm font-medium focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm font-medium focus:ring-2 focus:ring-primary"
                     placeholder="(03) 352 0210"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">
                     Color Tag
                   </label>
                   <div className="flex items-center space-x-2 pt-1">
@@ -449,7 +449,7 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
                         key={c}
                         type="button"
                         onClick={() => setEditingMember({ ...editingMember, color: c })}
-                        className={`w-6 h-6 rounded-full transition-transform ${editingMember.color === c ? 'scale-125 ring-2 ring-indigo-500' : 'opacity-70 hover:opacity-100'}`}
+                        className={`w-6 h-6 rounded-full transition-transform ${editingMember.color === c ? 'scale-125 ring-2 ring-primary' : 'opacity-70 hover:opacity-100'}`}
                         style={{ backgroundColor: c }}
                       />
                     ))}
@@ -457,19 +457,19 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-700 flex justify-end space-x-3">
+              <div className="pt-4 border-t border-border flex justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => setEditingMember(null)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-white/10 transition-colors transition-colors"
+                  className="px-4 py-2.5 rounded-xl text-sm font-bold text-muted-foreground hover:bg-muted transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/30 transition-all flex items-center space-x-2"
+                  className="px-6 py-2.5 rounded-xl text-sm font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all flex items-center space-x-2"
                 >
-                  <Check className="w-4 h-4" />
+                  <RiCheckLine className="w-4 h-4" />
                   <span>Save Profile</span>
                 </button>
               </div>

@@ -1,23 +1,23 @@
 import React, { useState } from 'react';
-import { Globe, MapPin, Clock, Phone, Mail, Star, Info } from 'lucide-react';
+import { RiGlobalLine, RiMapPinLine, RiTimeLine, RiPhoneLine, RiMailLine, RiStarLine, RiInformationLine } from '@remixicon/react';
 
 const VenueInfoView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'about' | 'contact' | 'website' | 'reviews' | 'hours'>('about');
 
   const tabs = [
-    { id: 'about', label: 'About', icon: <Info className="w-4 h-4" /> },
-    { id: 'contact', label: 'Contact', icon: <Phone className="w-4 h-4" /> },
-    { id: 'website', label: 'Website', icon: <Globe className="w-4 h-4" /> },
-    { id: 'reviews', label: 'Google Reviews', icon: <Star className="w-4 h-4" /> },
-    { id: 'hours', label: 'Hours', icon: <Clock className="w-4 h-4" /> },
+    { id: 'about', label: 'About', icon: <RiInformationLine className="w-4 h-4" /> },
+    { id: 'contact', label: 'Contact', icon: <RiPhoneLine className="w-4 h-4" /> },
+    { id: 'website', label: 'Website', icon: <RiGlobalLine className="w-4 h-4" /> },
+    { id: 'reviews', label: 'Google Reviews', icon: <RiStarLine className="w-4 h-4" /> },
+    { id: 'hours', label: 'Hours', icon: <RiTimeLine className="w-4 h-4" /> },
   ] as const;
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 dark:bg-slate-900 overflow-hidden">
+    <div className="flex flex-col h-full bg-background text-foreground overflow-hidden">
       {/* Header and Tabs */}
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 p-6 pb-0 flex-shrink-0">
-        <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-6 tracking-tight flex items-center">
-          <Globe className="w-8 h-8 mr-3 text-indigo-500" />
+      <div className="bg-card text-card-foreground border-b border-border p-6 pb-0 flex-shrink-0">
+        <h1 className="text-3xl font-black text-foreground mb-6 tracking-tight flex items-center">
+          <RiGlobalLine className="w-8 h-8 mr-3 text-primary" />
           Venue Info
         </h1>
         
@@ -28,8 +28,8 @@ const VenueInfoView: React.FC = () => {
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex items-center space-x-2 px-6 py-3 font-semibold text-sm transition-colors border-b-2 whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'border-primary text-primary bg-primary/10'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted'
               } rounded-t-lg`}
             >
               {tab.icon}
@@ -43,47 +43,47 @@ const VenueInfoView: React.FC = () => {
       <div className="flex-1 overflow-auto p-6">
         <div className="max-w-4xl mx-auto h-full">
           {activeTab === 'about' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-8">
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">About Coasters Tavern</h2>
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+            <div className="bg-card text-card-foreground rounded-2xl shadow-sm border border-border p-8">
+              <h2 className="text-2xl font-bold text-foreground mb-4">About Coasters Tavern</h2>
+              <p className="text-muted-foreground leading-relaxed mb-4">
                 Coasters Tavern is a local staple in Redwood, offering a welcoming environment for friends, family, and the community to gather.
                 We feature live entertainment, a wide range of beverages, and a food menu that caters to all tastes.
               </p>
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-muted-foreground leading-relaxed">
                 Whether you're here to catch the latest sports game, enjoy a relaxing afternoon, or join our community events, our friendly staff are here to ensure you have a great time.
               </p>
             </div>
           )}
 
           {activeTab === 'contact' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-8">
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Contact Us</h2>
+            <div className="bg-card text-card-foreground rounded-2xl shadow-sm border border-border p-8">
+              <h2 className="text-2xl font-bold text-foreground mb-6">Contact Us</h2>
               <div className="space-y-6">
                 <div className="flex items-start space-x-4">
-                  <div className="p-3 bg-indigo-50 dark:bg-indigo-900/50 rounded-xl">
-                    <MapPin className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                  <div className="p-3 bg-primary/10 rounded-xl">
+                    <RiMapPinLine className="w-6 h-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white text-lg">Address</h3>
-                    <p className="text-slate-600 dark:text-slate-400">123 Redwood Avenue<br/>Redwood, Christchurch 8051<br/>New Zealand</p>
+                    <h3 className="font-semibold text-foreground text-lg">Address</h3>
+                    <p className="text-muted-foreground">123 Redwood Avenue<br/>Redwood, Christchurch 8051<br/>New Zealand</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
-                  <div className="p-3 bg-indigo-50 dark:bg-indigo-900/50 rounded-xl">
-                    <Phone className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                  <div className="p-3 bg-primary/10 rounded-xl">
+                    <RiPhoneLine className="w-6 h-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white text-lg">Phone</h3>
-                    <p className="text-slate-600 dark:text-slate-400">(03) 123-4567</p>
+                    <h3 className="font-semibold text-foreground text-lg">Phone</h3>
+                    <p className="text-muted-foreground">(03) 123-4567</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
-                  <div className="p-3 bg-indigo-50 dark:bg-indigo-900/50 rounded-xl">
-                    <Mail className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                  <div className="p-3 bg-primary/10 rounded-xl">
+                    <RiMailLine className="w-6 h-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white text-lg">Email</h3>
-                    <p className="text-slate-600 dark:text-slate-400">info@coasterstavern.co.nz</p>
+                    <h3 className="font-semibold text-foreground text-lg">Email</h3>
+                    <p className="text-muted-foreground">info@coasterstavern.co.nz</p>
                   </div>
                 </div>
               </div>
@@ -91,10 +91,10 @@ const VenueInfoView: React.FC = () => {
           )}
 
           {activeTab === 'website' && (
-            <div className="h-full bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col min-h-[500px]">
-              <div className="p-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex justify-between items-center">
-                 <span className="text-sm font-medium text-slate-600 dark:text-slate-300">coasterstavern.co.nz</span>
-                 <a href="https://coasterstavern.co.nz" target="_blank" rel="noopener noreferrer" className="text-indigo-600 dark:text-indigo-400 text-sm font-bold hover:underline">Open in New Tab</a>
+            <div className="h-full bg-card text-card-foreground rounded-2xl shadow-sm border border-border overflow-hidden flex flex-col min-h-[500px]">
+              <div className="p-4 border-b border-border bg-muted/50 flex justify-between items-center">
+                 <span className="text-sm font-medium text-muted-foreground">coasterstavern.co.nz</span>
+                 <a href="https://coasterstavern.co.nz" target="_blank" rel="noopener noreferrer" className="text-primary text-sm font-bold hover:underline">Open in New Tab</a>
               </div>
               <iframe 
                 src="https://coasterstavern.co.nz" 
@@ -105,22 +105,22 @@ const VenueInfoView: React.FC = () => {
           )}
 
           {activeTab === 'reviews' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-8 flex flex-col items-center justify-center text-center min-h-[400px]">
-              <Star className="w-16 h-16 text-yellow-400 mb-4" />
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Google Reviews Integration</h2>
-              <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6">
+            <div className="bg-card text-card-foreground rounded-2xl shadow-sm border border-border p-8 flex flex-col items-center justify-center text-center min-h-[400px]">
+              <RiStarLine className="w-16 h-16 text-yellow-400 mb-4" />
+              <h2 className="text-2xl font-bold text-foreground mb-2">Google Reviews Integration</h2>
+              <p className="text-muted-foreground max-w-md mx-auto mb-6">
                 This module will display live Google Reviews. Connect your Google Business Profile API to show real-time customer feedback.
               </p>
-              <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition-colors">
+              <button className="px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-md transition-colors">
                 Connect Google API
               </button>
             </div>
           )}
 
           {activeTab === 'hours' && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-8">
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6 flex items-center">
-                 <Clock className="w-6 h-6 mr-3 text-indigo-500" /> Hours of Operation
+            <div className="bg-card text-card-foreground rounded-2xl shadow-sm border border-border p-8">
+              <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center">
+                 <RiTimeLine className="w-6 h-6 mr-3 text-primary" /> Hours of Operation
               </h2>
               
               <div className="max-w-sm space-y-3">
@@ -133,9 +133,9 @@ const VenueInfoView: React.FC = () => {
                   { day: 'Saturday', hours: '10:00 AM - Late' },
                   { day: 'Sunday', hours: '10:00 AM - Late' }
                 ].map((schedule) => (
-                  <div key={schedule.day} className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-700/50 last:border-0">
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">{schedule.day}</span>
-                    <span className="text-slate-600 dark:text-slate-400">{schedule.hours}</span>
+                  <div key={schedule.day} className="flex justify-between items-center py-2 border-b border-border last:border-0">
+                    <span className="font-semibold text-foreground">{schedule.day}</span>
+                    <span className="text-muted-foreground">{schedule.hours}</span>
                   </div>
                 ))}
               </div>

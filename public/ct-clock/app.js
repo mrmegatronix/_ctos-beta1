@@ -199,8 +199,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveHolidays();
     localStorage.setItem("ct_roster", JSON.stringify(rosterShifts));
 
-    // Initialize UI Icons
-    lucide.createIcons();
+    // Initialize Mode & Theme (FOH / BOH / Office + Dark/Light)
+    initAppModeAndTheme();
 
     // Start Live Clock
     startLiveClocks();
@@ -213,6 +213,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Initial table renders
     renderAll();
+
+    // Dismiss initial skeleton loading overlay
+    hideSkeletonLoading(320);
 });
 
 async function loadEnvConfig() {
@@ -281,28 +284,124 @@ function saveActiveShifts() {
     localStorage.setItem("ct_active_shifts", JSON.stringify(activeShifts));
 }
 
-// 3. Clock & UI view controls
+// 3. Mode, Theme, Skeleton & Clock UI controls
+const VALID_MODES = ['foh', 'boh', 'office'];
+let skeletonTimer = null;
+
+function setAppMode(mode, persist = true) {
+    const normalized = String(mode || '').toLowerCase();
+    if (!VALID_MODES.includes(normalized)) return;
+
+    document.documentElement.setAttribute('data-mode', normalized);
+    document.querySelectorAll('[data-mode-btn]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-mode-btn') === normalized);
+    });
+
+    if (persist) {
+        localStorage.setItem('ctos_mode', normalized);
+        localStorage.setItem('ctclock_mode', normalized);
+    }
+}
+
+function applyColorTheme(theme) {
+    const isDark = theme !== 'light';
+    document.documentElement.classList.toggle('dark', isDark);
+    const iconEl = document.getElementById('theme-toggle-icon');
+    if (iconEl) {
+        iconEl.className = isDark ? 'ri-sun-line' : 'ri-moon-line';
+    }
+    localStorage.setItem('ctclock_theme', isDark ? 'dark' : 'light');
+}
+
+function toggleColorTheme() {
+    const currentlyDark = document.documentElement.classList.contains('dark');
+    applyColorTheme(currentlyDark ? 'light' : 'dark');
+}
+
+function initAppModeAndTheme() {
+    const params = new URLSearchParams(window.location.search);
+    const urlMode = params.get('mode');
+    const savedMode = localStorage.getItem('ctos_mode') || localStorage.getItem('ctclock_mode');
+    const initialMode = VALID_MODES.includes(String(urlMode || '').toLowerCase())
+        ? urlMode.toLowerCase()
+        : (VALID_MODES.includes(String(savedMode || '').toLowerCase()) ? savedMode.toLowerCase() : 'office');
+    setAppMode(initialMode, true);
+
+    const savedTheme = localStorage.getItem('ctclock_theme') || 'dark';
+    applyColorTheme(savedTheme);
+
+    window.addEventListener('message', (event) => {
+        const data = event.data;
+        if (!data || typeof data !== 'object') return;
+        const incomingMode = data.mode || (data.payload && data.payload.mode);
+        if (incomingMode && VALID_MODES.includes(String(incomingMode).toLowerCase())) {
+            setAppMode(incomingMode, true);
+        }
+        if (data.theme === 'light' || data.theme === 'dark') {
+            applyColorTheme(data.theme);
+        }
+    });
+
+    window.addEventListener('storage', (event) => {
+        if ((event.key === 'ctos_mode' || event.key === 'ctclock_mode') && event.newValue) {
+            setAppMode(event.newValue, false);
+        }
+        if (event.key === 'ctclock_theme' && event.newValue) {
+            applyColorTheme(event.newValue);
+        }
+    });
+}
+
+function showSkeletonLoading(durationMs = 280) {
+    const overlay = document.getElementById('skeleton-overlay');
+    if (!overlay) return;
+    if (skeletonTimer) clearTimeout(skeletonTimer);
+    overlay.setAttribute('aria-busy', 'true');
+    overlay.classList.add('is-visible');
+    skeletonTimer = setTimeout(() => {
+        overlay.classList.remove('is-visible');
+        overlay.setAttribute('aria-busy', 'false');
+    }, durationMs);
+}
+
+function hideSkeletonLoading(delayMs = 260) {
+    const overlay = document.getElementById('skeleton-overlay');
+    if (!overlay) return;
+    if (skeletonTimer) clearTimeout(skeletonTimer);
+    skeletonTimer = setTimeout(() => {
+        overlay.classList.remove('is-visible');
+        overlay.setAttribute('aria-busy', 'false');
+    }, delayMs);
+}
+
+function formatBlinkingClock(hrs, mins, secs) {
+    const c = '<span class="clock-colon">:</span>';
+    return secs !== undefined ? `${hrs}${c}${mins}${c}${secs}` : `${hrs}${c}${mins}`;
+}
+
 let globalColonVisible = true;
 function startLiveClocks() {
-    setInterval(() => {
+    const update = () => {
         const now = new Date();
         const hrs = String(now.getHours()).padStart(2, '0');
         const mins = String(now.getMinutes()).padStart(2, '0');
         const secs = String(now.getSeconds()).padStart(2, '0');
-        const sep = globalColonVisible ? ':' : ' ';
 
         const liveTimeEl = document.getElementById('live-time');
-        if (liveTimeEl) liveTimeEl.textContent = `${hrs}${sep}${mins}${sep}${secs}`;
+        if (liveTimeEl) liveTimeEl.innerHTML = formatBlinkingClock(hrs, mins, secs);
 
         const phoneTimeEl = document.getElementById('phone-time');
-        if (phoneTimeEl) phoneTimeEl.textContent = `${hrs}${sep}${mins}`;
+        if (phoneTimeEl) phoneTimeEl.innerHTML = formatBlinkingClock(hrs, mins);
 
         updateShiftDurationDisplay(globalColonVisible);
         globalColonVisible = !globalColonVisible;
-    }, 500);
+    };
+    update();
+    setInterval(update, 1000);
 }
 
 function switchView(viewId) {
+    showSkeletonLoading(260);
     document.querySelectorAll(".view-panel").forEach(panel => panel.classList.remove("active"));
     document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
 
@@ -332,6 +431,7 @@ function switchPhoneSubView(subviewId) {
 }
 
 function switchAdminTab(tabId) {
+    showSkeletonLoading(220);
     document.querySelectorAll(".admin-tab-panel").forEach(panel => panel.classList.remove("active"));
     document.querySelectorAll(".admin-tab-btn").forEach(btn => btn.classList.remove("active"));
 
@@ -571,9 +671,12 @@ function updateShiftDurationDisplay(colonOn = true) {
     const sec = Math.floor((diffMs / 1000) % 60);
     const min = Math.floor((diffMs / (1000 * 60)) % 60);
     const hrs = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
-    const sep = colonOn ? ':' : ' ';
 
-    timerValEl.textContent = `${String(hrs).padStart(2, '0')}${sep}${String(min).padStart(2, '0')}${sep}${String(sec).padStart(2, '0')}`;
+    timerValEl.innerHTML = formatBlinkingClock(
+        String(hrs).padStart(2, '0'),
+        String(min).padStart(2, '0'),
+        String(sec).padStart(2, '0')
+    );
 }
 
 // 7. PIN Terminal Logic
@@ -621,10 +724,9 @@ function submitPin() {
     if (!EMPLOYEES[currentPinInput]) {
         feedbackEl.innerHTML = `
             <div class="alert alert-danger">
-                <i data-lucide="alert-circle"></i> Invalid Employee PIN. Try again.
+                <i class="ri-error-warning-line"></i> Invalid Employee PIN. Try again.
             </div>
         `;
-        lucide.createIcons();
         clearPin();
         return;
     }
@@ -659,14 +761,13 @@ function submitPin() {
 
         feedbackEl.innerHTML = `
             <div class="alert alert-success">
-                <i data-lucide="check-circle-2"></i> Welcome, ${employee.name}. Clocked In at ${now.toLocaleTimeString()}.
+                <i class="ri-checkbox-circle-line"></i> Welcome, ${employee.name}. Clocked In at ${now.toLocaleTimeString()}.
             </div>
         `;
         saveLogs();
         saveActiveShifts();
         clearPin();
         renderAll();
-        lucide.createIcons();
     } else {
         // Clocked in action prompt (Select break / Clock Out)
         const onBreak = activeShifts[employee.id].onBreak;
@@ -683,7 +784,6 @@ function submitPin() {
                 </div>
             </div>
         `;
-        lucide.createIcons();
         clearPin();
     }
 }
@@ -722,7 +822,7 @@ function terminalAction(empId, action) {
             status: "Green Pass"
         });
         delete activeShifts[employee.id];
-        feedbackEl.innerHTML = `<div class="alert alert-success"><i data-lucide="check-circle-2"></i> ${employee.name} clocked out successfully.</div>`;
+        feedbackEl.innerHTML = `<div class="alert alert-success"><i class="ri-checkbox-circle-line"></i> ${employee.name} clocked out successfully.</div>`;
     } else if (action === 'Break-Start') {
         activeShifts[employee.id].onBreak = true;
         activeShifts[employee.id].breakStartTime = now.toISOString();
@@ -739,7 +839,7 @@ function terminalAction(empId, action) {
             coordinates: `${VENUE_LAT}, ${VENUE_LNG}`,
             status: "Green Pass"
         });
-        feedbackEl.innerHTML = `<div class="alert alert-success"><i data-lucide="check-circle-2"></i> ${employee.name} started break.</div>`;
+        feedbackEl.innerHTML = `<div class="alert alert-success"><i class="ri-checkbox-circle-line"></i> ${employee.name} started break.</div>`;
     } else if (action === 'Break-End') {
         activeShifts[employee.id].onBreak = false;
         
@@ -755,13 +855,12 @@ function terminalAction(empId, action) {
             coordinates: `${VENUE_LAT}, ${VENUE_LNG}`,
             status: "Green Pass"
         });
-        feedbackEl.innerHTML = `<div class="alert alert-success"><i data-lucide="check-circle-2"></i> ${employee.name} ended break.</div>`;
+        feedbackEl.innerHTML = `<div class="alert alert-success"><i class="ri-checkbox-circle-line"></i> ${employee.name} ended break.</div>`;
     }
 
     saveLogs();
     saveActiveShifts();
     renderAll();
-    lucide.createIcons();
 }
 
 function toggleBreak() {
@@ -1143,7 +1242,7 @@ function renderLogsTable() {
             
             let actionBtn = "";
             if (log.status === "Red Flagged") {
-                actionBtn = `<button class="btn btn-sm btn-outline no-print" onclick="resolveFlag(${log.id})"><i data-lucide="check-circle-2"></i> Approve Flag</button>`;
+                actionBtn = `<button class="btn btn-sm btn-outline no-print" onclick="resolveFlag(${log.id})"><i class="ri-checkbox-circle-line"></i> Approve Flag</button>`;
             }
 
             rowsHtml += `
@@ -1171,7 +1270,6 @@ function renderLogsTable() {
     });
 
     tableBody.innerHTML = rowsHtml;
-    lucide.createIcons();
 }
 
 function resolveFlag(logId) {

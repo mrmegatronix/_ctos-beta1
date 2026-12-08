@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Menu, MenuItem, STANDARD_ALLERGENS, STANDARD_DIETARY_OPTIONS } from '../types';
 import { generateId } from '../utils';
-import { Search, Plus, Edit2, Trash2, CheckCircle2, AlertTriangle, Grid, List, ShieldCheck, X } from 'lucide-react';
+import { RiSearchLine, RiAddLine, RiEditLine, RiDeleteBinLine, RiCheckboxCircleLine, RiAlertLine, RiGridLine, RiListUnordered, RiShieldCheckLine, RiCloseLine } from '@remixicon/react';
 
 interface MenuViewProps {
   menus: Menu[];
@@ -181,39 +181,39 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-slate-950 text-white overflow-hidden">
+    <div className="flex-1 flex flex-col h-full bg-background text-foreground overflow-hidden">
       {/* Top Bar for Menu Selection & View Mode */}
-      <div className="bg-slate-900/60 backdrop-blur-xl border-b border-white/10 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-card/80 backdrop-blur-xl border-b border-border px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-2 overflow-x-auto custom-scrollbar">
           {menus.map(menu => (
             <button
               key={menu.id}
               onClick={() => { setActiveMenuId(menu.id); setSelectedCategory('All'); }}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${activeMenu?.id === menu.id ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-300 bg-white/5 hover:bg-white/10'}`}
+              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${activeMenu?.id === menu.id ? 'bg-primary text-primary-foreground shadow-md' : 'text-muted-foreground bg-muted/50 hover:bg-muted'}`}
             >
               {menu.title || (menu as any).name}
             </button>
           ))}
-          <button onClick={handleAddMenu} className="p-2 text-slate-400 hover:text-indigo-400 bg-white/5 rounded-xl shrink-0" title="New Menu">
-            <Plus className="w-5 h-5" />
+          <button onClick={handleAddMenu} className="p-2 text-muted-foreground hover:text-primary bg-muted/50 rounded-xl shrink-0" title="New Menu">
+            <RiAddLine className="w-5 h-5" />
           </button>
         </div>
 
         <div className="flex items-center space-x-2 sm:space-x-3">
           {/* Matrix vs List Toggle */}
-          <div className="flex bg-slate-950/80 p-1 rounded-xl border border-white/10">
+          <div className="flex bg-background/80 p-1 rounded-xl border border-border">
             <button
               onClick={() => setViewMode('matrix')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${viewMode === 'matrix' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-slate-400 hover:text-white'}`}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${viewMode === 'matrix' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
             >
-              <Grid className="w-3.5 h-3.5" />
+              <RiGridLine className="w-3.5 h-3.5" />
               <span>Allergen Matrix</span>
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${viewMode === 'list' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'}`}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${viewMode === 'list' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
             >
-              <List className="w-3.5 h-3.5" />
+              <RiListUnordered className="w-3.5 h-3.5" />
               <span>Menu List</span>
             </button>
           </div>
@@ -221,7 +221,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
           {activeMenu && (
             <button
               onClick={() => onSaveMenu({ ...activeMenu, isActive: !activeMenu.isActive })}
-              className={`hidden sm:flex items-center px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeMenu.isActive ? 'bg-emerald-900/40 text-emerald-300 border border-emerald-500/30' : 'bg-gray-800 text-gray-400'}`}
+              className={`hidden sm:flex items-center px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeMenu.isActive ? 'bg-emerald-900/40 text-emerald-300 border border-emerald-500/30' : 'bg-muted text-muted-foreground'}`}
             >
               {activeMenu.isActive ? 'LIVE MENU' : 'DRAFT'}
             </button>
@@ -238,41 +238,41 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                 <div className="flex items-center space-x-2">
                   <input
                     type="text"
-                    className="text-xl sm:text-2xl font-bold bg-slate-900/60 border border-slate-600 rounded-lg px-3 py-1.5 outline-none text-white"
+                    className="text-xl sm:text-2xl font-bold bg-card border border-border rounded-lg px-3 py-1.5 outline-none text-foreground"
                     value={menuTitleInput}
                     onChange={e => setMenuTitleInput(e.target.value)}
                     autoFocus
                   />
-                  <button onClick={handleSaveMenuTitle} className="p-2 bg-indigo-600 text-white rounded-lg"><CheckCircle2 className="w-5 h-5" /></button>
+                  <button onClick={handleSaveMenuTitle} className="p-2 bg-primary text-primary-foreground rounded-lg"><RiCheckboxCircleLine className="w-5 h-5" /></button>
                 </div>
               ) : (
                 <div className="flex items-center space-x-3 group min-w-0">
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white truncate">{activeMenu.title || (activeMenu as any).name}</h2>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-foreground truncate">{activeMenu.title || (activeMenu as any).name}</h2>
                   <button
                     onClick={() => { setMenuTitleInput(activeMenu.title || (activeMenu as any).name || ''); setIsEditingMenuTitle(true); }}
-                    className="p-1.5 text-slate-400 hover:text-indigo-400 transition-colors"
+                    className="p-1.5 text-muted-foreground hover:text-primary transition-colors"
                   >
-                    <Edit2 className="w-4 h-4" />
+                    <RiEditLine className="w-4 h-4" />
                   </button>
                 </div>
               )}
 
-              <button onClick={handleAddItem} className="flex items-center justify-center px-4 py-2.5 bg-indigo-600 text-white rounded-xl font-semibold text-sm shadow hover:bg-indigo-700 transition-colors whitespace-nowrap">
-                <Plus className="w-4 h-4 mr-2" /> Add Meal / Item
+              <button onClick={handleAddItem} className="flex items-center justify-center px-4 py-2.5 bg-primary text-primary-foreground rounded-xl font-semibold text-sm shadow hover:bg-primary/90 transition-colors whitespace-nowrap">
+                <RiAddLine className="w-4 h-4 mr-2" /> Add Meal / Item
               </button>
             </div>
 
             {/* Search, Category Filter & "Safe For (Exclude Allergens)" Bar */}
-            <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl p-4 space-y-3">
+            <div className="bg-card backdrop-blur-xl border border-border rounded-2xl p-4 space-y-3">
               <div className="flex flex-col md:flex-row gap-3">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <RiSearchLine className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
                     placeholder="Search meals, ingredients, descriptions..."
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-950/80 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500"
+                    className="w-full pl-10 pr-4 py-2.5 bg-background border border-border rounded-xl text-sm text-foreground placeholder-muted-foreground outline-none focus:border-primary"
                   />
                 </div>
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 custom-scrollbar">
@@ -280,7 +280,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                     <button
                       key={cat}
                       onClick={() => setSelectedCategory(cat)}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${selectedCategory === cat ? 'bg-emerald-600 text-white' : 'bg-slate-800/70 text-slate-300 hover:bg-slate-700'}`}
+                      className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${selectedCategory === cat ? 'bg-emerald-600 text-white' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
                     >
                       {cat}
                     </button>
@@ -289,9 +289,9 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
               </div>
 
               {/* Allergy Safety Filter */}
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/5">
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
                 <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center mr-1 whitespace-nowrap">
-                  <ShieldCheck className="w-4 h-4 mr-1" /> Safe For (Exclude):
+                  <RiShieldCheckLine className="w-4 h-4 mr-1" /> Safe For (Exclude):
                 </span>
                 {MATRIX_ALLERGENS.map(a => {
                   const active = excludedAllergens.includes(a.id);
@@ -302,7 +302,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                       className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap ${
                         active
                           ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                          : 'bg-slate-950/60 border-white/10 text-slate-400 hover:text-white'
+                          : 'bg-background/60 border-border text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       {active ? `No ${SHORT_ALLERGEN_LABELS[a.id]}` : SHORT_ALLERGEN_LABELS[a.id]}
@@ -314,7 +314,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                     onClick={() => setExcludedAllergens([])}
                     className="px-2.5 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-300 hover:bg-red-500/30 flex items-center whitespace-nowrap"
                   >
-                    <X className="w-3 h-3 mr-1" /> Clear
+                    <RiCloseLine className="w-3 h-3 mr-1" /> Clear
                   </button>
                 )}
               </div>
@@ -323,11 +323,11 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
             {viewMode === 'matrix' ? (
               <>
                 {/* Desktop / Tablet 1-Click Allergen Matrix Table */}
-                <div className="hidden md:block bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl shadow-sm overflow-x-auto custom-scrollbar">
+                <div className="hidden md:block bg-card backdrop-blur-xl border border-border rounded-2xl shadow-sm overflow-x-auto custom-scrollbar">
                   <table className="w-full text-left border-collapse">
-                    <thead className="bg-slate-800/80 border-b border-white/10 text-[11px] uppercase text-slate-300">
+                    <thead className="bg-muted/80 border-b border-border text-[11px] uppercase text-muted-foreground">
                       <tr>
-                        <th className="px-4 py-3.5 sticky left-0 bg-slate-900 z-10 min-w-[210px]">Meal / Dish</th>
+                        <th className="px-4 py-3.5 sticky left-0 bg-card z-10 min-w-[210px]">Meal / Dish</th>
                         <th className="px-2 py-3.5 text-center whitespace-nowrap">Avail</th>
                         {MATRIX_ALLERGENS.map(a => (
                           <th key={a.id} className="px-2 py-3.5 text-center whitespace-nowrap">{SHORT_ALLERGEN_LABELS[a.id]}</th>
@@ -335,15 +335,15 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                         <th className="px-3 py-3.5 text-right whitespace-nowrap">Edit</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5">
+                    <tbody className="divide-y divide-border">
                       {filteredItems.map(item => (
-                        <tr key={item.id} className="hover:bg-slate-800/40 transition-colors">
-                          <td className="px-4 py-3 sticky left-0 bg-slate-900/95 z-10 border-r border-white/5">
-                            <div className="font-bold text-sm text-white flex items-center gap-1.5">
+                        <tr key={item.id} className="hover:bg-muted/40 transition-colors">
+                          <td className="px-4 py-3 sticky left-0 bg-card/95 z-10 border-r border-border">
+                            <div className="font-bold text-sm text-foreground flex items-center gap-1.5">
                               <span className="truncate max-w-[165px]">{item.name}</span>
                               {!item.isAvailable && <span className="px-1.5 py-0.5 bg-red-500/20 text-red-300 text-[10px] rounded font-bold uppercase">86</span>}
                             </div>
-                            <div className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                            <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 mt-0.5">
                               <span>{item.category}</span>
                               <span>•</span>
                               <span className="text-emerald-400 font-semibold">${item.price.toFixed(2)}</span>
@@ -372,7 +372,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                                   className={`w-7 h-7 rounded-lg border inline-flex items-center justify-center transition-all ${
                                     checked
                                       ? 'bg-amber-500 border-amber-400 text-slate-950 font-black shadow-sm'
-                                      : 'bg-slate-950/60 border-white/10 text-transparent hover:border-white/30'
+                                      : 'bg-background/60 border-border text-transparent hover:border-foreground/30'
                                   }`}
                                 >
                                   ✓
@@ -382,14 +382,14 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                           })}
                           <td className="px-3 py-3 text-right">
                             <button onClick={() => setEditingItem(item)} className="p-1.5 bg-blue-500/15 text-blue-400 rounded-lg hover:bg-blue-500/25">
-                              <Edit2 className="w-4 h-4" />
+                              <RiEditLine className="w-4 h-4" />
                             </button>
                           </td>
                         </tr>
                       ))}
                       {filteredItems.length === 0 && (
                         <tr>
-                          <td colSpan={MATRIX_ALLERGENS.length + 3} className="px-6 py-10 text-center text-slate-400">
+                          <td colSpan={MATRIX_ALLERGENS.length + 3} className="px-6 py-10 text-center text-muted-foreground">
                             No meals match the selected filters.
                           </td>
                         </tr>
@@ -401,14 +401,14 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                 {/* Mobile Touch-First Quick-Tick Cards */}
                 <div className="md:hidden space-y-4">
                   {filteredItems.map(item => (
-                    <div key={item.id} className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl p-4 space-y-3">
+                    <div key={item.id} className="bg-card backdrop-blur-xl border border-border rounded-2xl p-4 space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-white text-base truncate">{item.name}</h3>
+                            <h3 className="font-bold text-foreground text-base truncate">{item.name}</h3>
                             <span className="text-xs font-bold text-emerald-400 whitespace-nowrap">${item.price.toFixed(2)}</span>
                           </div>
-                          <p className="text-xs text-slate-400 mt-0.5 line-clamp-2">{item.description}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{item.description}</p>
                         </div>
                         <div className="flex items-center gap-1.5 flex-shrink-0">
                           <button
@@ -418,13 +418,13 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                             {item.isAvailable ? 'Available' : "86'd"}
                           </button>
                           <button onClick={() => setEditingItem(item)} className="p-2 bg-blue-500/15 text-blue-400 rounded-lg">
-                            <Edit2 className="w-4 h-4" />
+                            <RiEditLine className="w-4 h-4" />
                           </button>
                         </div>
                       </div>
 
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Tap Allergens Present</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Tap Allergens Present</p>
                         <div className="flex flex-wrap gap-1.5">
                           {MATRIX_ALLERGENS.map(a => {
                             const checked = (item.allergens || []).includes(a.id);
@@ -435,7 +435,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                                 className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                                   checked
                                     ? 'bg-amber-500 border-amber-400 text-slate-950'
-                                    : 'bg-slate-950/60 border-white/10 text-slate-400'
+                                    : 'bg-background/60 border-border text-muted-foreground'
                                 }`}
                               >
                                 {checked ? `✓ ${SHORT_ALLERGEN_LABELS[a.id]}` : SHORT_ALLERGEN_LABELS[a.id]}
@@ -446,7 +446,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                       </div>
 
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Dietary Options</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Dietary Options</p>
                         <div className="flex flex-wrap gap-1.5">
                           {STANDARD_DIETARY_OPTIONS.map(code => {
                             const active = (item.dietaryOptions || []).includes(code);
@@ -457,7 +457,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                                 className={`px-2 py-1 rounded-md text-[11px] font-bold border ${
                                   active
                                     ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
-                                    : 'bg-slate-950/50 border-white/10 text-slate-500'
+                                    : 'bg-background/50 border-border text-muted-foreground'
                                 }`}
                               >
                                 {code}
@@ -469,7 +469,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                     </div>
                   ))}
                   {filteredItems.length === 0 && (
-                    <div className="p-8 text-center text-slate-400 bg-slate-900/60 rounded-2xl border border-white/10">
+                    <div className="p-8 text-center text-muted-foreground bg-card rounded-2xl border border-border">
                       No meals match the selected filters.
                     </div>
                   )}
@@ -477,9 +477,9 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
               </>
             ) : (
               /* Standard Menu List View (Responsive) */
-              <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl shadow-sm overflow-x-auto">
+              <div className="bg-card backdrop-blur-xl border border-border rounded-2xl shadow-sm overflow-x-auto">
                 <table className="w-full text-left">
-                  <thead className="bg-slate-800/50 border-b border-white/10 text-xs uppercase text-slate-400">
+                  <thead className="bg-muted/50 border-b border-border text-xs uppercase text-muted-foreground">
                     <tr>
                       <th className="px-4 sm:px-6 py-4">Item Name</th>
                       <th className="px-4 py-4 hidden sm:table-cell">Category</th>
@@ -488,27 +488,27 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                       <th className="px-4 sm:px-6 py-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-border">
                     {filteredItems.map(item => (
-                      <tr key={item.id} className="hover:bg-slate-800/40 transition-colors group">
+                      <tr key={item.id} className="hover:bg-muted/40 transition-colors group">
                         <td className="px-4 sm:px-6 py-4">
-                          <div className="font-bold text-white flex items-center flex-wrap gap-1.5">
+                          <div className="font-bold text-foreground flex items-center flex-wrap gap-1.5">
                             <span>{item.name}</span>
                             {!item.isAvailable && <span className="px-2 py-0.5 bg-red-500/20 text-red-300 text-[10px] rounded uppercase font-bold">86'd</span>}
                           </div>
-                          <div className="text-xs sm:text-sm text-slate-400 line-clamp-2 max-w-md mt-0.5">{item.description}</div>
+                          <div className="text-xs sm:text-sm text-muted-foreground line-clamp-2 max-w-md mt-0.5">{item.description}</div>
                         </td>
-                        <td className="px-4 py-4 text-slate-300 hidden sm:table-cell whitespace-nowrap">{item.category}</td>
+                        <td className="px-4 py-4 text-foreground hidden sm:table-cell whitespace-nowrap">{item.category}</td>
                         <td className="px-4 py-4 font-semibold text-emerald-400 whitespace-nowrap">${item.price.toFixed(2)}</td>
                         <td className="px-4 py-4">
                           <div className="space-y-1">
                             {item.allergens.length > 0 ? (
                               <div className="flex items-center text-amber-400 text-xs sm:text-sm" title={getAllergenNames(item.allergens)}>
-                                <AlertTriangle className="w-4 h-4 mr-1.5 flex-shrink-0" />
+                                <RiAlertLine className="w-4 h-4 mr-1.5 flex-shrink-0" />
                                 <span className="line-clamp-2">{getAllergenNames(item.allergens)}</span>
                               </div>
                             ) : (
-                              <span className="text-xs text-slate-500">No tagged allergens</span>
+                              <span className="text-xs text-muted-foreground">No tagged allergens</span>
                             )}
                             {(item.dietaryOptions || []).length > 0 && (
                               <div className="flex flex-wrap gap-1">
@@ -521,15 +521,15 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                         </td>
                         <td className="px-4 sm:px-6 py-4 text-right whitespace-nowrap">
                           <div className="flex justify-end space-x-2">
-                            <button onClick={() => setEditingItem(item)} className="p-2 bg-blue-900/30 text-blue-400 rounded-lg hover:bg-blue-900/50"><Edit2 className="w-4 h-4" /></button>
-                            <button onClick={() => handleDeleteItem(item.id)} className="p-2 bg-red-900/30 text-red-400 rounded-lg hover:bg-red-900/50"><Trash2 className="w-4 h-4" /></button>
+                            <button onClick={() => setEditingItem(item)} className="p-2 bg-blue-500/15 text-blue-400 rounded-lg hover:bg-blue-500/25"><RiEditLine className="w-4 h-4" /></button>
+                            <button onClick={() => handleDeleteItem(item.id)} className="p-2 bg-red-500/15 text-red-400 rounded-lg hover:bg-red-500/25"><RiDeleteBinLine className="w-4 h-4" /></button>
                           </div>
                         </td>
                       </tr>
                     ))}
                     {filteredItems.length === 0 && (
                       <tr>
-                        <td colSpan={5} className="px-6 py-12 text-center text-slate-400">
+                        <td colSpan={5} className="px-6 py-12 text-center text-muted-foreground">
                           No items match your current filters.
                         </td>
                       </tr>
@@ -540,7 +540,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
             )}
           </div>
         ) : (
-          <div className="flex h-full items-center justify-center text-slate-400">
+          <div className="flex h-full items-center justify-center text-muted-foreground">
             Select or create a menu to begin.
           </div>
         )}
@@ -549,38 +549,38 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
       {/* Edit Item Modal */}
       {editingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
-          <div className="bg-slate-900 border border-white/10 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-            <div className="px-5 py-4 border-b border-white/10 flex justify-between items-center">
-              <h3 className="text-lg sm:text-xl font-bold text-white">{editingItem.name ? `Edit: ${editingItem.name}` : 'New Menu Item'}</h3>
-              <button onClick={() => setEditingItem(null)} className="p-1.5 text-slate-400 hover:text-white rounded-lg">
-                <X className="w-5 h-5" />
+          <div className="bg-card text-card-foreground border border-border rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div className="px-5 py-4 border-b border-border flex justify-between items-center">
+              <h3 className="text-lg sm:text-xl font-bold text-foreground">{editingItem.name ? `Edit: ${editingItem.name}` : 'New Menu Item'}</h3>
+              <button onClick={() => setEditingItem(null)} className="p-1.5 text-muted-foreground hover:text-foreground rounded-lg">
+                <RiCloseLine className="w-5 h-5" />
               </button>
             </div>
             <div className="p-5 space-y-5 overflow-y-auto custom-scrollbar">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Item Name</label>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Item Name</label>
                   <input
                     type="text"
-                    className="w-full px-3.5 py-2.5 bg-slate-950 text-white border border-white/10 rounded-xl outline-none focus:border-indigo-500"
+                    className="w-full px-3.5 py-2.5 bg-background text-foreground border border-border rounded-xl outline-none focus:border-primary"
                     value={editingItem.name}
                     onChange={e => setEditingItem({ ...editingItem, name: e.target.value })}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Price ($)</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Price ($)</label>
                     <input
                       type="number"
-                      className="w-full px-3.5 py-2.5 bg-slate-950 text-white border border-white/10 rounded-xl outline-none focus:border-indigo-500"
+                      className="w-full px-3.5 py-2.5 bg-background text-foreground border border-border rounded-xl outline-none focus:border-primary"
                       value={editingItem.price || ''}
                       onChange={e => setEditingItem({ ...editingItem, price: parseFloat(e.target.value) || 0 })}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Category</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Category</label>
                     <select
-                      className="w-full px-3 py-2.5 bg-slate-950 text-white border border-white/10 rounded-xl outline-none focus:border-indigo-500"
+                      className="w-full px-3 py-2.5 bg-background text-foreground border border-border rounded-xl outline-none focus:border-primary"
                       value={editingItem.category}
                       onChange={e => setEditingItem({ ...editingItem, category: e.target.value })}
                     >
@@ -599,18 +599,18 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Description</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Description</label>
                 <textarea
-                  className="w-full px-3.5 py-2.5 bg-slate-950 text-white border border-white/10 rounded-xl outline-none min-h-[72px] focus:border-indigo-500"
+                  className="w-full px-3.5 py-2.5 bg-background text-foreground border border-border rounded-xl outline-none min-h-[72px] focus:border-primary"
                   value={editingItem.description}
                   onChange={e => setEditingItem({ ...editingItem, description: e.target.value })}
                 />
               </div>
 
-              <div className="border-t border-white/10 pt-4 space-y-4">
+              <div className="border-t border-border pt-4 space-y-4">
                 <div>
-                  <h4 className="text-sm font-bold text-white mb-2.5 flex items-center">
-                    <AlertTriangle className="w-4 h-4 mr-2 text-amber-500" />
+                  <h4 className="text-sm font-bold text-foreground mb-2.5 flex items-center">
+                    <RiAlertLine className="w-4 h-4 mr-2 text-amber-500" />
                     Allergens & Intolerances (Tick All Present)
                   </h4>
                   <div className="flex flex-wrap gap-2">
@@ -624,7 +624,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                             active
                               ? 'bg-amber-500 border-amber-400 text-slate-950'
-                              : 'bg-slate-950 border-white/10 text-slate-400 hover:text-white'
+                              : 'bg-background border-border text-muted-foreground hover:text-foreground'
                           }`}
                         >
                           {active ? `✓ ${allergen.name}` : allergen.name}
@@ -647,7 +647,7 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                             active
                               ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
-                              : 'bg-slate-950 border-white/10 text-slate-400 hover:text-white'
+                              : 'bg-background border-border text-muted-foreground hover:text-foreground'
                           }`}
                         >
                           {active ? `✓ ${code}` : code}
@@ -658,11 +658,11 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Chef Allergen Notes (Optional)</label>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Chef Allergen Notes (Optional)</label>
                   <input
                     type="text"
                     placeholder="e.g. Garlic in marinade only, fryer cross-contamination..."
-                    className="w-full px-3.5 py-2 bg-slate-950 text-white border border-white/10 rounded-xl outline-none text-sm focus:border-indigo-500"
+                    className="w-full px-3.5 py-2 bg-background text-foreground border border-border rounded-xl outline-none text-sm focus:border-primary"
                     value={editingItem.allergenNotes || ''}
                     onChange={e => setEditingItem({ ...editingItem, allergenNotes: e.target.value })}
                   />
@@ -675,16 +675,16 @@ const MenuView: React.FC<MenuViewProps> = ({ menus, defaultMatrixMode = false, o
                   id="isAvailable"
                   checked={editingItem.isAvailable}
                   onChange={e => setEditingItem({ ...editingItem, isAvailable: e.target.checked })}
-                  className="w-4 h-4 text-indigo-600 rounded border-gray-500"
+                  className="w-4 h-4 text-primary rounded border-border"
                 />
-                <label htmlFor="isAvailable" className="ml-2.5 text-sm font-medium text-slate-300">
+                <label htmlFor="isAvailable" className="ml-2.5 text-sm font-medium text-foreground">
                   Item is currently available (uncheck to 86)
                 </label>
               </div>
             </div>
-            <div className="px-5 py-4 bg-slate-950 border-t border-white/10 flex justify-end space-x-3">
-              <button onClick={() => setEditingItem(null)} className="px-4 py-2 text-slate-300 hover:bg-slate-800 rounded-xl text-sm font-medium">Cancel</button>
-              <button onClick={handleSaveItem} className="px-6 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 text-sm font-bold">Save Item</button>
+            <div className="px-5 py-4 bg-muted/40 border-t border-border flex justify-end space-x-3">
+              <button onClick={() => setEditingItem(null)} className="px-4 py-2 text-muted-foreground hover:bg-muted rounded-xl text-sm font-medium">Cancel</button>
+              <button onClick={handleSaveItem} className="px-6 py-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 text-sm font-bold">Save Item</button>
             </div>
           </div>
         </div>

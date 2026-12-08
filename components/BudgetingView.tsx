@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BudgetTracker, TeamMember, canViewBudgets } from '../types';
-import { TrendingUp, DollarSign, Percent, Target, Save, Lock } from 'lucide-react';
+import { RiLineChartLine, RiMoneyDollarCircleLine, RiPercentLine, RiFocus3Line, RiSaveLine, RiLockLine } from '@remixicon/react';
 import { generateId } from '../utils';
 
 interface BudgetingViewProps {
@@ -46,102 +46,102 @@ const BudgetingView: React.FC<BudgetingViewProps> = ({ budgets, currentUser, onS
   const revProgress = budget.targetRevenue ? Math.min(100, (budget.actualRevenue! / budget.targetRevenue!) * 100) : 0;
 
   return (
-    <div className="flex-1 p-8 overflow-auto custom-scrollbar bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm ">
+    <div className="flex-1 p-8 overflow-auto custom-scrollbar bg-background text-foreground">
        <div className="mb-6 flex justify-between items-center">
          <div>
-             <h2 className="text-2xl font-bold text-slate-50  flex items-center">
-                <TrendingUp className="w-6 h-6 mr-2 text-indigo-500" /> Budget & Targets
+             <h2 className="text-2xl font-bold text-foreground flex items-center">
+                <RiLineChartLine className="w-6 h-6 mr-2 text-primary" /> Budget & Targets
              </h2>
-             <p className="text-slate-400 ">Set financial targets and track performance for {currentPeriod}.</p>
+             <p className="text-muted-foreground">Set financial targets and track performance for {currentPeriod}.</p>
          </div>
          {userCanViewBudgets ? (
-           <button onClick={handleSave} className="flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
-              <Save className="w-4 h-4" /> <span>Save Targets</span>
+           <button onClick={handleSave} className="flex items-center space-x-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2 rounded-lg font-medium transition-colors">
+              <RiSaveLine className="w-4 h-4" /> <span>Save Targets</span>
            </button>
          ) : (
            <span className="flex items-center space-x-1 text-xs text-amber-400 bg-amber-950/40 border border-amber-800/60 px-3 py-1.5 rounded-lg">
-              <Lock className="w-3.5 h-3.5" /> <span>Owner PIN Protected</span>
+              <RiLockLine className="w-3.5 h-3.5" /> <span>Owner PIN Protected</span>
            </span>
          )}
        </div>
 
        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-           <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-6 rounded-xl border border-white/10  shadow-lg">
+           <div className="bg-card text-card-foreground backdrop-blur-xl p-6 rounded-xl border border-border shadow-lg">
                <div className="flex items-center justify-between mb-4">
-                   <h3 className="font-bold text-slate-200  flex items-center">
-                       <DollarSign className="w-5 h-5 mr-1 text-emerald-500" /> Revenue Target
+                   <h3 className="font-bold text-card-foreground flex items-center">
+                       <RiMoneyDollarCircleLine className="w-5 h-5 mr-1 text-emerald-500" /> Revenue Target
                    </h3>
                </div>
                <div className="flex items-end mb-2">
-                   <span className="text-3xl font-bold text-slate-50  mr-2">
+                   <span className="text-3xl font-bold text-foreground mr-2">
                        {userCanViewBudgets ? (
-                         <span>$<input type="number" value={budget.targetRevenue} onChange={e => setBudget({...budget, targetRevenue: parseFloat(e.target.value) || 0})} className="bg-transparent border-b border-white/10  w-32 focus:outline-none focus:border-indigo-500" /></span>
+                         <span>$<input type="number" value={budget.targetRevenue} onChange={e => setBudget({...budget, targetRevenue: parseFloat(e.target.value) || 0})} className="bg-transparent border-b border-border w-32 focus:outline-none focus:border-primary" /></span>
                        ) : (
                          <span>$••••••••</span>
                        )}
                    </span>
                </div>
-               <div className="w-full bg-gray-100  rounded-full h-2.5 mt-4">
+               <div className="w-full bg-muted rounded-full h-2.5 mt-4">
                    <div className="bg-emerald-500 h-2.5 rounded-full" style={{ width: `${revProgress}%` }}></div>
                </div>
-               <p className="text-sm text-slate-400 mt-2">Actual: ${userCanViewBudgets ? (budget.actualRevenue?.toFixed(2) || '0.00') : '••••'} ({revProgress.toFixed(1)}%)</p>
+               <p className="text-sm text-muted-foreground mt-2">Actual: ${userCanViewBudgets ? (budget.actualRevenue?.toFixed(2) || '0.00') : '••••'} ({revProgress.toFixed(1)}%)</p>
            </div>
 
-           <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-6 rounded-xl border border-white/10  shadow-lg">
+           <div className="bg-card text-card-foreground backdrop-blur-xl p-6 rounded-xl border border-border shadow-lg">
                <div className="flex items-center justify-between mb-4">
-                   <h3 className="font-bold text-slate-200  flex items-center">
-                       <Target className="w-5 h-5 mr-1 text-rose-500" /> COGS Target
+                   <h3 className="font-bold text-card-foreground flex items-center">
+                       <RiFocus3Line className="w-5 h-5 mr-1 text-rose-500" /> COGS Target
                    </h3>
                </div>
                <div className="flex items-end mb-2">
-                   <span className="text-3xl font-bold text-slate-50  mr-2">
+                   <span className="text-3xl font-bold text-foreground mr-2">
                        {userCanViewBudgets ? (
-                         <span>$<input type="number" value={budget.targetCogs} onChange={e => setBudget({...budget, targetCogs: parseFloat(e.target.value) || 0})} className="bg-transparent border-b border-white/10  w-32 focus:outline-none focus:border-rose-500" /></span>
+                         <span>$<input type="number" value={budget.targetCogs} onChange={e => setBudget({...budget, targetCogs: parseFloat(e.target.value) || 0})} className="bg-transparent border-b border-border w-32 focus:outline-none focus:border-rose-500" /></span>
                        ) : (
                          <span>$••••••••</span>
                        )}
                    </span>
                </div>
                <p className="text-sm font-medium text-rose-600 dark:text-rose-400 mt-2">Target: {cogsPercent.toFixed(1)}% of Revenue</p>
-               <p className="text-sm text-slate-400 mt-1">Actual: ${userCanViewBudgets ? (budget.actualCogs?.toFixed(2) || '0.00') : '••••'} ({actualCogsPercent.toFixed(1)}%)</p>
+               <p className="text-sm text-muted-foreground mt-1">Actual: ${userCanViewBudgets ? (budget.actualCogs?.toFixed(2) || '0.00') : '••••'} ({actualCogsPercent.toFixed(1)}%)</p>
            </div>
 
-           <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-6 rounded-xl border border-white/10  shadow-lg">
+           <div className="bg-card text-card-foreground backdrop-blur-xl p-6 rounded-xl border border-border shadow-lg">
                <div className="flex items-center justify-between mb-4">
-                   <h3 className="font-bold text-slate-200  flex items-center">
-                       <Percent className="w-5 h-5 mr-1 text-blue-500" /> Labour Target
+                   <h3 className="font-bold text-card-foreground flex items-center">
+                       <RiPercentLine className="w-5 h-5 mr-1 text-blue-500" /> Labour Target
                    </h3>
                </div>
                <div className="flex items-end mb-2">
-                   <span className="text-3xl font-bold text-slate-50  mr-2">
+                   <span className="text-3xl font-bold text-foreground mr-2">
                        {userCanViewBudgets ? (
-                         <span>$<input type="number" value={budget.targetLabour} onChange={e => setBudget({...budget, targetLabour: parseFloat(e.target.value) || 0})} className="bg-transparent border-b border-white/10  w-32 focus:outline-none focus:border-blue-500" /></span>
+                         <span>$<input type="number" value={budget.targetLabour} onChange={e => setBudget({...budget, targetLabour: parseFloat(e.target.value) || 0})} className="bg-transparent border-b border-border w-32 focus:outline-none focus:border-blue-500" /></span>
                        ) : (
                          <span>$••••••••</span>
                        )}
                    </span>
                </div>
                <p className="text-sm font-medium text-blue-600 dark:text-blue-400 mt-2">Target: {labourPercent.toFixed(1)}% of Revenue</p>
-               <p className="text-sm text-slate-400 mt-1">Actual: ${userCanViewBudgets ? (budget.actualLabour?.toFixed(2) || '0.00') : '••••'} ({actualLabourPercent.toFixed(1)}%)</p>
+               <p className="text-sm text-muted-foreground mt-1">Actual: ${userCanViewBudgets ? (budget.actualLabour?.toFixed(2) || '0.00') : '••••'} ({actualLabourPercent.toFixed(1)}%)</p>
            </div>
        </div>
 
-       <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  rounded-xl border border-white/10  p-6 shadow-lg">
-           <h3 className="font-bold text-slate-50  mb-4">Manual Actuals Entry</h3>
-           <p className="text-sm text-slate-400 mb-6">In a fully integrated environment, these values would pull automatically from Finance and Timesheets. For now, you can enter them manually here.</p>
+       <div className="bg-card text-card-foreground backdrop-blur-xl rounded-xl border border-border p-6 shadow-lg">
+           <h3 className="font-bold text-foreground mb-4">Manual Actuals Entry</h3>
+           <p className="text-sm text-muted-foreground mb-6">In a fully integrated environment, these values would pull automatically from Finance and Timesheets. For now, you can enter them manually here.</p>
            
            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                  <label className="block text-sm font-medium text-slate-200  mb-1">Actual Revenue</label>
-                  <input type="number" value={budget.actualRevenue} onChange={e => setBudget({...budget, actualRevenue: parseFloat(e.target.value) || 0})} className="w-full px-3 py-2 border border-white/10  rounded-lg bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  text-slate-50 " />
+                  <label className="block text-sm font-medium text-card-foreground mb-1">Actual Revenue</label>
+                  <input type="number" value={budget.actualRevenue} onChange={e => setBudget({...budget, actualRevenue: parseFloat(e.target.value) || 0})} className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
               </div>
               <div>
-                  <label className="block text-sm font-medium text-slate-200  mb-1">Actual COGS</label>
-                  <input type="number" value={budget.actualCogs} onChange={e => setBudget({...budget, actualCogs: parseFloat(e.target.value) || 0})} className="w-full px-3 py-2 border border-white/10  rounded-lg bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  text-slate-50 " />
+                  <label className="block text-sm font-medium text-card-foreground mb-1">Actual COGS</label>
+                  <input type="number" value={budget.actualCogs} onChange={e => setBudget({...budget, actualCogs: parseFloat(e.target.value) || 0})} className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
               </div>
               <div>
-                  <label className="block text-sm font-medium text-slate-200  mb-1">Actual Labour</label>
-                  <input type="number" value={budget.actualLabour} onChange={e => setBudget({...budget, actualLabour: parseFloat(e.target.value) || 0})} className="w-full px-3 py-2 border border-white/10  rounded-lg bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  text-slate-50 " />
+                  <label className="block text-sm font-medium text-card-foreground mb-1">Actual Labour</label>
+                  <input type="number" value={budget.actualLabour} onChange={e => setBudget({...budget, actualLabour: parseFloat(e.target.value) || 0})} className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
               </div>
            </div>
        </div>

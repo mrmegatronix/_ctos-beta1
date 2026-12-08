@@ -1,37 +1,145 @@
 /* ==========================================================================
-   Coasters Tavern Shift Clock-in Style Sheets (Premium Vanilla CSS)
+   Coasters Tavern Shift Clock-in Style Sheets
+   shadcn/ui preset b1a1fzrXn (Mist base, Sky primary, Inter, 0.625rem radius)
    ========================================================================== */
 
-/* Design Tokens & Theme Variables */
+/* Design Tokens & Theme Variables (Light Mode Base) */
 :root {
-    --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    
-    /* Tavern Color Palette */
-    --color-bg-main: #0f172a;       /* Deep Slate Blue */
-    --color-bg-card: #1e293b;       /* Medium Slate */
-    --color-bg-darker: #020617;     /* Almost Black */
-    --color-text-main: #f1f5f9;     /* Off White */
-    --color-text-muted: #94a3b8;    /* Slate Gray */
-    
-    /* Branding Accent (Tavern Amber/Gold) */
-    --color-primary: #f59e0b;       /* Amber Gold */
-    --color-primary-hover: #d97706; /* Darker Gold */
-    --color-primary-rgb: 245, 158, 11;
-    
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --radius: 0.625rem;
+
+    /* shadcn/ui b1a1fzrXn Mist + Sky (Light) */
+    --background: oklch(0.985 0.004 247.858);
+    --foreground: oklch(0.145 0.015 250);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0.015 250);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0.015 250);
+    --primary: #0069A8;
+    --primary-hover: #005589;
+    --primary-foreground: oklch(0.985 0.004 247.858);
+    --secondary: oklch(0.955 0.008 247.858);
+    --secondary-foreground: oklch(0.205 0.015 250);
+    --muted: oklch(0.955 0.008 247.858);
+    --muted-foreground: oklch(0.475 0.016 250);
+    --accent: oklch(0.945 0.012 247.858);
+    --accent-foreground: oklch(0.205 0.015 250);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.895 0.01 247.858);
+    --input: oklch(0.895 0.01 247.858);
+    --ring: #0069A8;
+
+    /* Mapped Semantic Tokens */
+    --color-bg-main: var(--secondary);
+    --color-bg-card: var(--card);
+    --color-bg-darker: var(--background);
+    --color-text-main: var(--foreground);
+    --color-text-muted: var(--muted-foreground);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-fg: var(--primary-foreground);
+    --color-primary-rgb: 0, 105, 168;
+
     /* Status Colors */
-    --color-success: #10b981;       /* Emerald (Green for <= 20m) */
-    --color-warning: #f97316;       /* Orange (for 21m - 50m) */
-    --color-danger: #ef4444;        /* Rose Red (for > 50m) */
-    --color-info: #3b82f6;          /* Blue */
-    
+    --color-success: #10b981;
+    --color-warning: #f97316;
+    --color-danger: #ef4444;
+    --color-info: #0ea5e9;
+
     /* Borders & Shadows */
-    --border-radius-sm: 8px;
-    --border-radius-md: 16px;
-    --border-radius-lg: 24px;
-    --border-radius-xl: 36px;
-    --border-color: rgba(255, 255, 255, 0.08);
-    --shadow-premium: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 
+    --border-radius-sm: calc(var(--radius) - 2px);
+    --border-radius-md: var(--radius);
+    --border-radius-lg: calc(var(--radius) + 4px);
+    --border-radius-xl: calc(var(--radius) + 10px);
+    --border-color: var(--border);
+    --shadow-premium: 0 10px 30px -10px rgba(15, 23, 42, 0.12),
+                      0 1px 2px 0 rgba(15, 23, 42, 0.06);
+
+    /* Skeleton Loading Tokens */
+    --skeleton-surface: var(--card);
+    --skeleton-base: oklch(0.92 0.008 247.858);
+    --skeleton-shimmer: oklch(0.98 0.004 247.858 / 75%);
+    --skeleton-speed: 1.4s;
+}
+
+/* Dark Mode Default (.dark) */
+.dark {
+    --background: oklch(0.138 0.014 252);
+    --foreground: oklch(0.975 0.004 247.858);
+    --card: oklch(0.185 0.016 252);
+    --card-foreground: oklch(0.975 0.004 247.858);
+    --popover: oklch(0.185 0.016 252);
+    --popover-foreground: oklch(0.975 0.004 247.858);
+    --primary: oklch(0.685 0.169 237.323);
+    --primary-hover: oklch(0.588 0.158 241.966);
+    --primary-foreground: oklch(0.138 0.014 252);
+    --secondary: oklch(0.245 0.018 252);
+    --secondary-foreground: oklch(0.975 0.004 247.858);
+    --muted: oklch(0.245 0.018 252);
+    --muted-foreground: oklch(0.68 0.018 250);
+    --accent: oklch(0.265 0.02 252);
+    --accent-foreground: oklch(0.975 0.004 247.858);
+    --destructive: oklch(0.65 0.21 22);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 14%);
+    --ring: oklch(0.685 0.169 237.323);
+
+    --color-primary-rgb: 56, 189, 248;
+    --shadow-premium: 0 10px 30px -10px rgba(0, 0, 0, 0.5),
                       0 1px 1px 0 rgba(255, 255, 255, 0.05) inset;
+
+    --skeleton-surface: oklch(0.185 0.016 252);
+    --skeleton-base: oklch(0.255 0.018 252);
+    --skeleton-shimmer: oklch(1 0 0 / 8%);
+}
+
+/* Mode Theme Overrides: FOH (Emerald), BOH (Amber), Office (Sky) */
+[data-mode="foh"] {
+    --primary: #059669;
+    --primary-hover: #047857;
+    --primary-foreground: oklch(0.985 0.004 247.858);
+    --ring: #059669;
+    --color-primary-rgb: 5, 150, 105;
+}
+.dark[data-mode="foh"],
+[data-mode="foh"].dark {
+    --primary: oklch(0.696 0.17 162.48);
+    --primary-hover: oklch(0.596 0.145 163.225);
+    --primary-foreground: oklch(0.138 0.014 252);
+    --ring: oklch(0.696 0.17 162.48);
+    --color-primary-rgb: 16, 185, 129;
+}
+
+[data-mode="boh"] {
+    --primary: #d97706;
+    --primary-hover: #b45309;
+    --primary-foreground: oklch(0.985 0.004 247.858);
+    --ring: #d97706;
+    --color-primary-rgb: 217, 119, 6;
+}
+.dark[data-mode="boh"],
+[data-mode="boh"].dark {
+    --primary: oklch(0.769 0.188 70.08);
+    --primary-hover: oklch(0.666 0.179 58.318);
+    --primary-foreground: oklch(0.138 0.014 252);
+    --ring: oklch(0.769 0.188 70.08);
+    --color-primary-rgb: 245, 158, 11;
+}
+
+[data-mode="office"] {
+    --primary: #0069A8;
+    --primary-hover: #005589;
+    --primary-foreground: oklch(0.985 0.004 247.858);
+    --ring: #0069A8;
+    --color-primary-rgb: 0, 105, 168;
+}
+.dark[data-mode="office"],
+[data-mode="office"].dark {
+    --primary: oklch(0.685 0.169 237.323);
+    --primary-hover: oklch(0.588 0.158 241.966);
+    --primary-foreground: oklch(0.138 0.014 252);
+    --ring: oklch(0.685 0.169 237.323);
+    --color-primary-rgb: 56, 189, 248;
 }
 
 /* Global Reset */
@@ -81,7 +189,7 @@ p {
 
 .btn-primary {
     background-color: var(--color-primary);
-    color: #000;
+    color: var(--color-primary-fg);
 }
 
 .btn-primary:hover {
@@ -169,7 +277,7 @@ p {
     border-radius: 50%;
     border: 1.5px solid var(--color-primary);
     object-fit: cover;
-    box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+    box-shadow: 0 0 10px rgba(var(--color-primary-rgb), 0.3);
 }
 
 .logo-text h1 {
@@ -212,7 +320,7 @@ p {
 }
 
 .nav-btn.active {
-    color: #000;
+    color: var(--color-primary-fg);
     background-color: var(--color-primary);
 }
 
@@ -1373,4 +1481,248 @@ tr.log-date-header td {
     font-size: 0.8rem;
     color: var(--color-text-muted);
 }
+
+/* ==========================================================================
+   Mode Switcher & Theme Toggle (FOH Emerald / BOH Amber / Office Sky)
+   ========================================================================== */
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+.mode-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--border-radius-md);
+    background-color: var(--secondary);
+    border: 1px solid var(--border-color);
+}
+
+.mode-pill {
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 5px 10px;
+    border-radius: calc(var(--radius) - 3px);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mode-pill:hover {
+    color: var(--color-text-main);
+}
+
+.mode-pill.active {
+    background-color: var(--color-primary);
+    color: var(--color-primary-fg);
+    box-shadow: 0 1px 4px rgba(var(--color-primary-rgb), 0.35);
+}
+
+.theme-toggle-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--border-color);
+    background-color: var(--secondary);
+    color: var(--color-text-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* ==========================================================================
+   Blinking Clock Colons (Mandatory UI Rule)
+   ========================================================================== */
+@keyframes blink-colon {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.15; }
+}
+
+.clock-colon {
+    display: inline-block;
+    animation: blink-colon 1s steps(1, end) infinite;
+}
+
+/* ==========================================================================
+   Skeleton Loading Screen Architecture
+   ========================================================================== */
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--skeleton-base);
+    border-radius: var(--border-radius-sm);
+}
+
+.skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--skeleton-shimmer) 50%,
+        transparent 100%
+    );
+    animation: skeleton-shimmer var(--skeleton-speed) infinite ease-in-out;
+}
+
+@keyframes skeleton-shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.skeleton--circle {
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+}
+
+.skeleton--text {
+    height: 14px;
+    width: 100%;
+    border-radius: 6px;
+}
+
+.skeleton--text-sm {
+    height: 10px;
+    width: 60%;
+    border-radius: 5px;
+}
+
+.skeleton--image {
+    width: 100%;
+    height: 110px;
+    border-radius: var(--border-radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+        animation: none;
+        transform: none;
+    }
+}
+
+/* Skeleton Loading Overlay */
+.skeleton-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: var(--background);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 88px 24px 32px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.skeleton-overlay.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.skeleton-shell {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Pattern 1: Profile Header */
+.skeleton-profile-header {
+    background-color: var(--skeleton-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.skeleton-profile-meta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 340px;
+}
+
+/* Pattern 2: 3-col Card Grid */
+.skeleton-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.skeleton-card-item {
+    background-color: var(--skeleton-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Pattern 3: Content List */
+.skeleton-content-list {
+    background-color: var(--skeleton-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.skeleton-list-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.skeleton-list-row .skeleton--circle {
+    width: 36px;
+    height: 36px;
+}
+
+.skeleton-list-lines {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+@media (max-width: 768px) {
+    .skeleton-card-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 

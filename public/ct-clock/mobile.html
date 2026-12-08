@@ -1,31 +1,102 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark" data-mode="office">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coasters Tavern - Staff Portal</title>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Remix Icon CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
+        /* shadcn/ui preset b1a1fzrXn (Mist base, Sky primary, Inter, 0.625rem radius) */
         :root {
-            --bg-gradient: linear-gradient(135deg, #070a13 0%, #0f172a 100%);
-            --card-bg: rgba(30, 41, 59, 0.45);
-            --card-border: rgba(255, 255, 255, 0.06);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --color-primary: #3b82f6;
-            --color-primary-glow: rgba(59, 130, 246, 0.35);
+            --radius: 0.625rem;
+            --background: oklch(0.985 0.004 247.858);
+            --foreground: oklch(0.145 0.015 250);
+            --card: oklch(1 0 0);
+            --secondary: oklch(0.955 0.008 247.858);
+            --muted-foreground: oklch(0.475 0.016 250);
+            --border: oklch(0.895 0.01 247.858);
+            --primary: #0069A8;
+            --primary-foreground: oklch(0.985 0.004 247.858);
+
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: var(--border);
+            --text-main: var(--foreground);
+            --text-muted: var(--muted-foreground);
+            --color-primary: var(--primary);
+            --color-primary-fg: var(--primary-foreground);
+            --color-primary-glow: rgba(0, 105, 168, 0.3);
             --color-success: #10b981;
             --color-success-glow: rgba(16, 185, 129, 0.35);
-            --color-danger: #f43f5e;
-            --color-danger-glow: rgba(244, 63, 94, 0.35);
+            --color-danger: #ef4444;
+            --color-danger-glow: rgba(239, 68, 68, 0.35);
             --color-warning: #f59e0b;
-            --font-outfit: 'Outfit', sans-serif;
+            --font-outfit: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
-            --border-radius: 20px;
-            --border-radius-sm: 12px;
+            --border-radius: var(--radius);
+            --border-radius-sm: calc(var(--radius) - 2px);
+
+            --skeleton-surface: var(--card);
+            --skeleton-base: oklch(0.92 0.008 247.858);
+            --skeleton-shimmer: oklch(0.98 0.004 247.858 / 75%);
+            --skeleton-speed: 1.4s;
+        }
+
+        .dark {
+            --background: oklch(0.138 0.014 252);
+            --foreground: oklch(0.975 0.004 247.858);
+            --card: oklch(0.185 0.016 252);
+            --secondary: oklch(0.245 0.018 252);
+            --muted-foreground: oklch(0.68 0.018 250);
+            --border: oklch(1 0 0 / 10%);
+            --primary: oklch(0.685 0.169 237.323);
+            --primary-foreground: oklch(0.138 0.014 252);
+
+            --bg-gradient: linear-gradient(135deg, oklch(0.115 0.014 252) 0%, oklch(0.165 0.016 252) 100%);
+            --card-bg: oklch(0.185 0.016 252 / 78%);
+            --color-primary-glow: rgba(56, 189, 248, 0.35);
+
+            --skeleton-surface: oklch(0.185 0.016 252);
+            --skeleton-base: oklch(0.255 0.018 252);
+            --skeleton-shimmer: oklch(1 0 0 / 8%);
+        }
+
+        [data-mode="foh"] {
+            --primary: #059669;
+            --primary-foreground: oklch(0.985 0.004 247.858);
+            --color-primary-glow: rgba(5, 150, 105, 0.35);
+        }
+        .dark[data-mode="foh"], [data-mode="foh"].dark {
+            --primary: oklch(0.696 0.17 162.48);
+            --primary-foreground: oklch(0.138 0.014 252);
+            --color-primary-glow: rgba(16, 185, 129, 0.35);
+        }
+
+        [data-mode="boh"] {
+            --primary: #d97706;
+            --primary-foreground: oklch(0.985 0.004 247.858);
+            --color-primary-glow: rgba(217, 119, 6, 0.35);
+        }
+        .dark[data-mode="boh"], [data-mode="boh"].dark {
+            --primary: oklch(0.769 0.188 70.08);
+            --primary-foreground: oklch(0.138 0.014 252);
+            --color-primary-glow: rgba(245, 158, 11, 0.35);
+        }
+
+        [data-mode="office"] {
+            --primary: #0069A8;
+            --primary-foreground: oklch(0.985 0.004 247.858);
+            --color-primary-glow: rgba(0, 105, 168, 0.35);
+        }
+        .dark[data-mode="office"], [data-mode="office"].dark {
+            --primary: oklch(0.685 0.169 237.323);
+            --primary-foreground: oklch(0.138 0.014 252);
+            --color-primary-glow: rgba(56, 189, 248, 0.35);
         }
 
         * {
@@ -647,14 +718,172 @@
         .badge-success { background: rgba(16,185,129,0.12); color: #10b981; border: 1px solid rgba(16,185,129,0.2); border-radius: 20px; padding: 2px 8px; font-size: 0.7rem; font-weight: 700; }
         .badge-danger { background: rgba(244,63,94,0.12); color: #f43f5e; border: 1px solid rgba(244,63,94,0.2); border-radius: 20px; padding: 2px 8px; font-size: 0.7rem; font-weight: 700; }
         .badge-warning { background: rgba(245,158,11,0.12); color: #f59e0b; border: 1px solid rgba(245,158,11,0.2); border-radius: 20px; padding: 2px 8px; font-size: 0.7rem; font-weight: 700; }
+
+        /* Mode Switcher & Blinking Colon */
+        .mobile-mode-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .mode-switcher {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px;
+            border-radius: var(--radius);
+            background: var(--secondary);
+            border: 1px solid var(--border);
+        }
+        .mode-pill {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font-outfit);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: calc(var(--radius) - 3px);
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .mode-pill.active {
+            background: var(--color-primary);
+            color: var(--color-primary-fg);
+        }
+        .theme-toggle-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background: var(--secondary);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        @keyframes blink-colon {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.15; }
+        }
+        .clock-colon {
+            display: inline-block;
+            animation: blink-colon 1s steps(1, end) infinite;
+        }
+
+        /* Skeleton Loading Screen Architecture */
+        .skeleton {
+            position: relative;
+            overflow: hidden;
+            background-color: var(--skeleton-base);
+            border-radius: var(--border-radius-sm);
+        }
+        .skeleton::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(90deg, transparent 0%, var(--skeleton-shimmer) 50%, transparent 100%);
+            animation: skeleton-shimmer var(--skeleton-speed) infinite ease-in-out;
+        }
+        @keyframes skeleton-shimmer {
+            100% { transform: translateX(100%); }
+        }
+        .skeleton--circle { border-radius: 50%; width: 44px; height: 44px; flex-shrink: 0; }
+        .skeleton--text { height: 14px; width: 100%; border-radius: 6px; }
+        .skeleton--text-sm { height: 10px; width: 60%; border-radius: 5px; }
+        .skeleton--image { width: 100%; height: 84px; border-radius: var(--border-radius); }
+        @media (prefers-reduced-motion: reduce) {
+            .skeleton::after { animation: none; transform: none; }
+        }
+        .skeleton-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--background);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .skeleton-overlay.is-visible { opacity: 1; pointer-events: auto; }
+        .skeleton-shell { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
+        .skeleton-profile-header, .skeleton-card-item, .skeleton-content-list {
+            background: var(--skeleton-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 14px;
+        }
+        .skeleton-profile-header { display: flex; align-items: center; gap: 12px; }
+        .skeleton-profile-meta { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .skeleton-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .skeleton-card-item { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+        .skeleton-content-list { display: flex; flex-direction: column; gap: 12px; }
+        .skeleton-list-row { display: flex; align-items: center; gap: 10px; }
+        .skeleton-list-row .skeleton--circle { width: 32px; height: 32px; }
+        .skeleton-list-lines { flex: 1; display: flex; flex-direction: column; gap: 6px; }
     </style>
 </head>
 <body>
+    <!-- Skeleton Loading Overlay -->
+    <div id="skeleton-overlay" class="skeleton-overlay is-visible" role="status" aria-busy="true" aria-label="Loading view">
+        <div class="skeleton-shell">
+            <!-- Pattern 1: Profile Header -->
+            <div class="skeleton-profile-header">
+                <div class="skeleton skeleton--circle" aria-hidden="true"></div>
+                <div class="skeleton-profile-meta">
+                    <div class="skeleton skeleton--text" style="width: 60%;" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text-sm" style="width: 40%;" aria-hidden="true"></div>
+                </div>
+            </div>
+            <!-- Pattern 2: 3-col Card Grid -->
+            <div class="skeleton-card-grid">
+                <div class="skeleton-card-item">
+                    <div class="skeleton skeleton--image" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text" style="width: 80%;" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text-sm" style="width: 55%;" aria-hidden="true"></div>
+                </div>
+                <div class="skeleton-card-item">
+                    <div class="skeleton skeleton--image" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text" style="width: 75%;" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text-sm" style="width: 50%;" aria-hidden="true"></div>
+                </div>
+                <div class="skeleton-card-item">
+                    <div class="skeleton skeleton--image" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text" style="width: 85%;" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text-sm" style="width: 45%;" aria-hidden="true"></div>
+                </div>
+            </div>
+            <!-- Pattern 3: Content List -->
+            <div class="skeleton-content-list">
+                <div class="skeleton-list-row">
+                    <div class="skeleton skeleton--circle" aria-hidden="true"></div>
+                    <div class="skeleton-list-lines">
+                        <div class="skeleton skeleton--text" style="width: 55%;" aria-hidden="true"></div>
+                        <div class="skeleton skeleton--text-sm" style="width: 35%;" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <div class="skeleton-list-row">
+                    <div class="skeleton skeleton--circle" aria-hidden="true"></div>
+                    <div class="skeleton-list-lines">
+                        <div class="skeleton skeleton--text" style="width: 65%;" aria-hidden="true"></div>
+                        <div class="skeleton skeleton--text-sm" style="width: 40%;" aria-hidden="true"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="phone-wrapper">
         <!-- Out of Bounds Warning Screen -->
         <div id="out-of-bounds-overlay" class="out-of-bounds-overlay">
             <div class="warning-icon">
-                <i data-lucide="map-pin-off" size="36"></i>
+                <i class="ri-map-pin-line" style="font-size: 36px;"></i>
             </div>
             <div class="warning-title">GEOFENCE WARNING</div>
             <div class="warning-desc">
@@ -662,7 +891,7 @@
                 Scan the Counter QR Code to authorize local bypass clocking.
             </div>
             <button class="btn-submit" style="background-color: var(--color-primary); display:flex; align-items:center; justify-content:center; gap:8px;" onclick="simulateQRScan()">
-                <i data-lucide="qr-code"></i> SCAN COUNTER QR CODE
+                <i class="ri-qr-code-line"></i> SCAN COUNTER QR CODE
             </button>
         </div>
 
@@ -678,6 +907,17 @@
                 <!-- Options populated by JS -->
             </select>
         </header>
+
+        <div class="mobile-mode-bar">
+            <div class="mode-switcher" role="group" aria-label="Operational Mode">
+                <button type="button" class="mode-pill" data-mode-btn="foh" onclick="setAppMode('foh')">FOH</button>
+                <button type="button" class="mode-pill" data-mode-btn="boh" onclick="setAppMode('boh')">BOH</button>
+                <button type="button" class="mode-pill active" data-mode-btn="office" onclick="setAppMode('office')">Office</button>
+            </div>
+            <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleColorTheme()" aria-label="Toggle Light or Dark Mode">
+                <i class="ri-sun-line" id="theme-toggle-icon"></i>
+            </button>
+        </div>
 
         <!-- NTP Status indicator badge -->
         <div class="ntp-status-container">
@@ -697,20 +937,20 @@
                     <div class="analog-center"></div>
                 </div>
 
-                <div class="digital-clock-display" id="live-time">00:00:00</div>
+                <div class="digital-clock-display" id="live-time">00<span class="clock-colon">:</span>00<span class="clock-colon">:</span>00</div>
                 <div class="digital-date-display" id="live-date">Friday, 10 July 2026</div>
 
                 <button class="btn-clock-circle" id="clock-btn" onclick="toggleClock()">
-                    <i data-lucide="power" size="28"></i>
+                    <i class="ri-shut-down-line" style="font-size: 28px;"></i>
                     <span id="clock-btn-text">Clock In</span>
                 </button>
 
                 <div class="live-shift-timer" id="shift-timer-display" style="display: none;">
-                    Shift Time: <span id="shift-duration-val">00:00:00</span>
+                    Shift Time: <span id="shift-duration-val">00<span class="clock-colon">:</span>00<span class="clock-colon">:</span>00</span>
                 </div>
 
                 <button class="break-btn" id="break-btn" style="display: none;" onclick="toggleBreak()">
-                    <i data-lucide="coffee"></i>
+                    <i class="ri-cup-line"></i>
                     <span id="break-btn-text">Take Break</span>
                 </button>
             </div>
@@ -729,7 +969,7 @@
                     <span class="geofence-desc" id="distance-readout-desc">Inside venue boundaries</span>
                 </div>
                 <button id="qr-scan-btn" class="btn-submit" style="display:none; margin-top:12px; align-items:center; justify-content:center; gap:8px;" onclick="simulateQRScan()">
-                    <i data-lucide="qr-code" size="16"></i> Scan Counter QR Code
+                    <i class="ri-qr-code-line"></i> Scan Counter QR Code
                 </button>
             </div>
 
@@ -740,7 +980,7 @@
             <div class="roster-card">
                 <div class="form-title" style="display:flex; justify-content:space-between; align-items:center;">
                     <span>Shift Schedules</span>
-                    <i data-lucide="calendar" size="18" style="color: var(--color-primary)"></i>
+                    <i class="ri-calendar-line" style="font-size: 18px; color: var(--color-primary)"></i>
                 </div>
                 <div id="phone-roster-list">
                     <!-- Dynamic Shifts -->
@@ -790,15 +1030,15 @@
         <!-- Bottom Tabbed Bar -->
         <nav class="bottom-nav">
             <button class="bottom-nav-item active" id="tab-btn-home" onclick="switchMobileTab('home')">
-                <i data-lucide="home" size="20"></i>
+                <i class="ri-home-5-line" style="font-size: 20px;"></i>
                 <span>Home</span>
             </button>
             <button class="bottom-nav-item" id="tab-btn-roster" onclick="switchMobileTab('roster')">
-                <i data-lucide="calendar" size="20"></i>
+                <i class="ri-calendar-line" style="font-size: 20px;"></i>
                 <span>Roster</span>
             </button>
             <button class="bottom-nav-item" id="tab-btn-holidays" onclick="switchMobileTab('holidays')">
-                <i data-lucide="palmtree" size="20"></i>
+                <i class="ri-sun-line" style="font-size: 20px;"></i>
                 <span>Leave</span>
             </button>
         </nav>
@@ -810,7 +1050,7 @@
             <h3 style="color:#fff; font-size:1.05rem; font-weight:700;">Scan Counter QR Code</h3>
             <div id="qr-reader" style="width:280px; border-radius:12px; overflow:hidden;"></div>
             <div id="qr-success-message" style="display:none; color:#34d399; font-size:0.85rem; font-weight:700; align-items:center; gap:6px;">
-                <i data-lucide="check-circle-2" size="14"></i> QR Code Verified!
+                <i class="ri-checkbox-circle-line" style="font-size: 14px;"></i> QR Code Verified!
             </div>
             <button class="btn-submit" style="background:var(--color-danger);" onclick="closeQRModal()">Cancel</button>
         </div>
@@ -891,22 +1131,25 @@
 
         // Digital clock with blinking colons
         let colonVisible = true;
-        setInterval(() => {
+        function updateMobileDigitalClock() {
             const now = getSyncedTime();
             const hrs = String(now.getHours()).padStart(2, '0');
             const mins = String(now.getMinutes()).padStart(2, '0');
             const secs = String(now.getSeconds()).padStart(2, '0');
-            const sep = colonVisible ? ':' : ' ';
-            colonVisible = !colonVisible;
+            const c = '<span class="clock-colon">:</span>';
             const el = document.getElementById('live-time');
-            if (el) el.textContent = `${hrs}${sep}${mins}${sep}${secs}`;
+            if (el) el.innerHTML = `${hrs}${c}${mins}${c}${secs}`;
             const dateEl = document.getElementById('live-date');
             if (dateEl) dateEl.textContent = now.toLocaleDateString('en-NZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-            if (typeof updateShiftDurationDisplay === 'function') updateShiftDurationDisplay(!colonVisible);
-        }, 500);
+            if (typeof updateShiftDurationDisplay === 'function') updateShiftDurationDisplay(colonVisible);
+            colonVisible = !colonVisible;
+        }
+        updateMobileDigitalClock();
+        setInterval(updateMobileDigitalClock, 1000);
 
         // Tab views controller
         function switchMobileTab(viewId) {
+            if (typeof showSkeletonLoading === 'function') showSkeletonLoading(220);
             document.querySelectorAll(".mobile-view-panel").forEach(panel => panel.classList.remove("active"));
             document.querySelectorAll(".bottom-nav-item").forEach(item => item.classList.remove("active"));
 

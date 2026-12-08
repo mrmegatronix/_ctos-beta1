@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Cloud, CloudRain, Sun, Wind, Droplets, AlertCircle } from 'lucide-react';
+import { RiCloudLine, RiRainyLine, RiSunLine, RiWindyLine, RiDropLine, RiErrorWarningLine } from '@remixicon/react';
+import { Skeleton } from './ui/skeleton';
 
 interface WeatherData {
     temperature: number;
@@ -75,54 +76,70 @@ const WeatherWidget: React.FC = () => {
 
     if (loading) {
         return (
-            <div className="bg-white/5 border border-white/10 rounded-xl p-4 animate-pulse h-[120px] flex items-center justify-center">
-                <span className="text-slate-400">Loading Weather...</span>
+            <div className="bg-card border border-border rounded-xl p-4 h-[120px] flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                    <Skeleton className="h-4 w-28" />
+                    <Skeleton className="h-3 w-12" />
+                </div>
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <Skeleton className="h-10 w-10 rounded-full" />
+                        <div className="space-y-1.5">
+                            <Skeleton className="h-7 w-16" />
+                            <Skeleton className="h-3 w-14" />
+                        </div>
+                    </div>
+                    <div className="space-y-1.5">
+                        <Skeleton className="h-3 w-10 ml-auto" />
+                        <Skeleton className="h-3 w-14 ml-auto" />
+                    </div>
+                </div>
             </div>
         );
     }
 
     if (error || !weather) {
         return (
-            <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex items-center justify-center h-[120px] text-slate-400">
-                <AlertCircle className="w-5 h-5 mr-2 text-amber-500" />
+            <div className="bg-card border border-border rounded-xl p-4 flex items-center justify-center h-[120px] text-muted-foreground">
+                <RiErrorWarningLine className="w-5 h-5 mr-2 text-amber-500" />
                 <span>{error || 'Weather Unavailable'}</span>
             </div>
         );
     }
 
     // Determine icon based on condition
-    let WeatherIcon = Sun;
+    let WeatherIcon = RiSunLine;
     const cond = weather.condition.toLowerCase();
-    if (cond.includes('rain')) WeatherIcon = CloudRain;
-    else if (cond.includes('cloud')) WeatherIcon = Cloud;
-    else if (cond.includes('wind')) WeatherIcon = Wind;
+    if (cond.includes('rain')) WeatherIcon = RiRainyLine;
+    else if (cond.includes('cloud')) WeatherIcon = RiCloudLine;
+    else if (cond.includes('wind')) WeatherIcon = RiWindyLine;
 
     return (
-        <div className="bg-white/5 border border-white/10 rounded-xl p-4 shadow-sm backdrop-blur-sm">
+        <div className="bg-card text-card-foreground border border-border rounded-xl p-4 shadow-sm backdrop-blur-sm">
             <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-bold text-slate-400 flex items-center">
-                    <Cloud className="w-4 h-4 mr-2" />
+                <h3 className="text-sm font-bold text-muted-foreground flex items-center">
+                    <RiCloudLine className="w-4 h-4 mr-2" />
                     Local Weather
                 </h3>
-                <span className="text-xs text-slate-500">ct-wea1</span>
+                <span className="text-xs text-muted-foreground">ct-wea1</span>
             </div>
             
             <div className="flex items-center justify-between">
                 <div className="flex items-center">
                     <WeatherIcon className="w-10 h-10 text-sky-400 mr-3" />
                     <div>
-                        <div className="text-3xl font-black text-white">{weather.temperature.toFixed(1)}°</div>
-                        <div className="text-xs text-slate-300 capitalize">{weather.condition}</div>
+                        <div className="text-3xl font-black text-foreground">{weather.temperature.toFixed(1)}°</div>
+                        <div className="text-xs text-muted-foreground capitalize">{weather.condition}</div>
                     </div>
                 </div>
                 
                 <div className="space-y-1 text-right">
-                    <div className="text-xs text-slate-400 flex items-center justify-end">
-                        <Droplets className="w-3 h-3 mr-1 text-blue-400" />
+                    <div className="text-xs text-muted-foreground flex items-center justify-end">
+                        <RiDropLine className="w-3 h-3 mr-1 text-blue-400" />
                         {weather.humidity}%
                     </div>
-                    <div className="text-xs text-slate-400 flex items-center justify-end">
-                        <Wind className="w-3 h-3 mr-1 text-teal-400" />
+                    <div className="text-xs text-muted-foreground flex items-center justify-end">
+                        <RiWindyLine className="w-3 h-3 mr-1 text-teal-400" />
                         {weather.windSpeed} km/h
                     </div>
                 </div>

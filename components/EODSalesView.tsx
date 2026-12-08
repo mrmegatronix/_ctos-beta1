@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StockItem, EODSalesData } from '../types';
 import { generateId } from '../utils';
-import { Calendar as CalendarIcon, Check, Plus, AlertCircle, Trash2 } from 'lucide-react';
+import { RiCalendarLine, RiCheckLine, RiAddLine, RiErrorWarningLine, RiDeleteBinLine } from '@remixicon/react';
 import { db } from '../services/database';
 
 interface EODSalesViewProps {
@@ -51,35 +51,35 @@ const EODSalesView: React.FC<EODSalesViewProps> = ({ stockItems, onSalesSubmitte
   };
 
   return (
-    <div className="flex-1 p-8 overflow-auto custom-scrollbar bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm">
+    <div className="flex-1 p-8 overflow-auto custom-scrollbar bg-background text-foreground">
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-white">End of Day Sales Entry</h2>
-        <p className="text-slate-400 mt-2">Enter items sold today to automatically decrement stock quantities.</p>
+        <h2 className="text-2xl font-bold text-foreground">End of Day Sales Entry</h2>
+        <p className="text-muted-foreground mt-2">Enter items sold today to automatically decrement stock quantities.</p>
       </div>
 
-      <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-xl shadow-lg p-6 max-w-4xl">
+      <div className="bg-card text-card-foreground backdrop-blur-xl border border-border rounded-xl shadow-lg p-6 max-w-4xl">
         
-        <div className="flex items-center space-x-4 mb-6 pb-6 border-b border-white/10">
+        <div className="flex items-center space-x-4 mb-6 pb-6 border-b border-border">
             <div className="flex-1">
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Sales Date</label>
+                <label className="block text-sm font-medium text-foreground mb-1">Sales Date</label>
                 <div className="relative">
-                    <CalendarIcon className="w-5 h-5 absolute left-3 top-2.5 text-slate-400" />
+                    <RiCalendarLine className="w-5 h-5 absolute left-3 top-2.5 text-muted-foreground" />
                     <input 
                         type="date"
-                        className="pl-10 pr-4 py-2 bg-slate-950 text-white border border-white/10 rounded-lg text-sm outline-none text-white w-full md:w-64"
+                        className="pl-10 pr-4 py-2 bg-background text-foreground border border-border rounded-lg text-sm outline-none focus:border-primary w-full md:w-64"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
                     />
                 </div>
             </div>
-            <div className="flex items-center text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 rounded-lg mt-5">
-                <AlertCircle className="w-5 h-5 mr-2" />
+            <div className="flex items-center text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 rounded-lg mt-5 border border-amber-500/20">
+                <RiErrorWarningLine className="w-5 h-5 mr-2 shrink-0" />
                 <span className="text-sm font-medium">Quantities entered here will be directly subtracted from inventory counts.</span>
             </div>
         </div>
 
         <div className="space-y-4 mb-6">
-            <div className="flex text-sm font-semibold text-slate-400 px-2 uppercase tracking-wider">
+            <div className="flex text-sm font-semibold text-muted-foreground px-2 uppercase tracking-wider">
                 <div className="flex-[3]">Product</div>
                 <div className="flex-1">Quantity Sold</div>
                 <div className="w-10"></div>
@@ -89,7 +89,7 @@ const EODSalesView: React.FC<EODSalesViewProps> = ({ stockItems, onSalesSubmitte
                 <div key={idx} className="flex space-x-4 items-center">
                     <div className="flex-[3]">
                         <select 
-                            className="w-full px-3 py-2 bg-slate-950 text-white border border-white/10 rounded-lg text-sm outline-none text-white"
+                            className="w-full px-3 py-2 bg-background text-foreground border border-border rounded-lg text-sm outline-none focus:border-primary"
                             value={line.stockId}
                             onChange={(e) => handleLineChange(idx, 'stockId', e.target.value)}
                         >
@@ -106,7 +106,7 @@ const EODSalesView: React.FC<EODSalesViewProps> = ({ stockItems, onSalesSubmitte
                             type="number"
                             min="1"
                             placeholder="Qty"
-                            className="w-full px-3 py-2 bg-slate-950 text-white border border-white/10 rounded-lg text-sm outline-none text-white"
+                            className="w-full px-3 py-2 bg-background text-foreground border border-border rounded-lg text-sm outline-none focus:border-primary"
                             value={line.quantity || ''}
                             onChange={(e) => handleLineChange(idx, 'quantity', parseInt(e.target.value) || 0)}
                         />
@@ -115,28 +115,28 @@ const EODSalesView: React.FC<EODSalesViewProps> = ({ stockItems, onSalesSubmitte
                         <button 
                             onClick={() => handleRemoveLine(idx)}
                             disabled={salesLines.length === 1}
-                            className="p-2 text-slate-400 hover:text-red-500 disabled:opacity-50 transition-colors"
+                            className="p-2 text-muted-foreground hover:text-destructive disabled:opacity-50 transition-colors"
                         >
-                            <Trash2 className="w-5 h-5" />
+                            <RiDeleteBinLine className="w-5 h-5" />
                         </button>
                     </div>
                 </div>
             ))}
         </div>
 
-        <div className="flex justify-between items-center pt-4 border-t border-white/10">
+        <div className="flex justify-between items-center pt-4 border-t border-border">
             <button 
                 onClick={handleAddLine}
-                className="flex items-center px-4 py-2 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors text-sm font-medium"
+                className="flex items-center px-4 py-2 text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
             >
-                <Plus className="w-4 h-4 mr-2" /> Add Another Line
+                <RiAddLine className="w-4 h-4 mr-2" /> Add Another Line
             </button>
             
             <button 
                 onClick={handleSubmit}
-                className="flex items-center px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors shadow-md font-medium"
+                className="flex items-center px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors shadow-md font-medium"
             >
-                <Check className="w-4 h-4 mr-2" /> Process Sales & Update Stock
+                <RiCheckLine className="w-4 h-4 mr-2" /> Process Sales & Update Stock
             </button>
         </div>
       </div>

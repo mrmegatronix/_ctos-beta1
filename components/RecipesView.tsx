@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Recipe, StockItem, RecipeIngredient } from '../types';
 import { generateId } from '../utils';
 import { 
-  Search, ChefHat, Martini, Coffee, Info, X, Plus, Trash2, Edit3, 
-  Clock, AlertCircle, Sparkles, Check, Image as ImageIcon, Utensils,
-  DollarSign, Percent, TrendingUp
-} from 'lucide-react';
+  RiSearchLine, RiRestaurant2Line, RiGobletLine, RiCupLine, RiInformationLine, RiCloseLine, RiAddLine, RiDeleteBinLine, RiEdit2Line, 
+  RiErrorWarningLine, RiSparklingLine, RiCheckLine, RiImageLine, RiRestaurantLine,
+  RiArrowRightUpLine
+} from '@remixicon/react';
 
 interface RecipesViewProps {
   recipes: Recipe[];
@@ -193,11 +193,11 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
 
   const getIcon = (cat: string) => {
     switch (cat) {
-      case 'Cocktail': return <Martini className="w-5 h-5" />;
-      case 'Food': return <ChefHat className="w-5 h-5" />;
-      case 'Coffee': return <Coffee className="w-5 h-5" />;
-      case 'Prep': return <Utensils className="w-5 h-5" />;
-      default: return <Info className="w-5 h-5" />;
+      case 'Cocktail': return <RiGobletLine className="w-5 h-5" />;
+      case 'Food': return <RiRestaurant2Line className="w-5 h-5" />;
+      case 'Coffee': return <RiCupLine className="w-5 h-5" />;
+      case 'Prep': return <RiRestaurantLine className="w-5 h-5" />;
+      default: return <RiInformationLine className="w-5 h-5" />;
     }
   };
 
@@ -212,31 +212,31 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
   };
 
   return (
-    <div className="flex h-full flex-col p-6 space-y-6 bg-slate-950 text-white overflow-y-auto relative custom-scrollbar">
-      <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 blur-[100px] rounded-full mix-blend-screen z-0 pointer-events-none"></div>
+    <div className="flex h-full flex-col p-6 space-y-6 bg-background text-foreground overflow-y-auto relative custom-scrollbar">
+      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 blur-[100px] rounded-full mix-blend-screen z-0 pointer-events-none"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-500/10 blur-[100px] rounded-full mix-blend-screen z-0 pointer-events-none"></div>
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <div className="flex items-center space-x-3">
-            <h2 className="text-2xl font-bold text-white flex items-center">
-              <ChefHat className="w-7 h-7 mr-3 text-indigo-600 dark:text-indigo-400" />
+            <h2 className="text-2xl font-bold text-foreground flex items-center">
+              <RiRestaurant2Line className="w-7 h-7 mr-3 text-primary" />
               Standard Recipe & Beverage Specs
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/15 text-primary">
               {recipes.length} Verified Specs
             </span>
           </div>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Standard operating procedures, cocktail builds, allergen matrices, and kitchen prep specs.
           </p>
         </div>
 
         <button
           onClick={openCreateModal}
-          className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-indigo-700 transition-colors flex items-center space-x-2 shadow-lg shadow-indigo-600/20"
+          className="bg-primary text-primary-foreground px-4 py-2 rounded-xl text-sm font-bold hover:bg-primary/90 transition-colors flex items-center space-x-2 shadow-lg"
         >
-          <Plus className="w-4 h-4" />
+          <RiAddLine className="w-4 h-4" />
           <span>New Recipe Spec</span>
         </button>
       </div>
@@ -245,11 +245,11 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
       <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
         <div className="flex flex-wrap items-center gap-2">
           {[
-            { id: 'All', label: 'All Specs', icon: Sparkles },
-            { id: 'Cocktail', label: 'Cocktails', icon: Martini },
-            { id: 'Food', label: 'Kitchen Dishes', icon: ChefHat },
-            { id: 'Coffee', label: 'Coffee & Hot', icon: Coffee },
-            { id: 'Prep', label: 'Batches & Prep', icon: Utensils }
+            { id: 'All', label: 'All Specs', icon: RiSparklingLine },
+            { id: 'Cocktail', label: 'Cocktails', icon: RiGobletLine },
+            { id: 'Food', label: 'Kitchen Dishes', icon: RiRestaurant2Line },
+            { id: 'Coffee', label: 'Coffee & Hot', icon: RiCupLine },
+            { id: 'Prep', label: 'Batches & Prep', icon: RiRestaurantLine }
           ].map(tab => {
             const Icon = tab.icon;
             const active = categoryFilter === tab.id;
@@ -259,8 +259,8 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                 onClick={() => setCategoryFilter(tab.id)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                    : 'bg-slate-900/60 backdrop-blur-xl border border-white/10 text-slate-300 hover:bg-white/10 transition-colors'
+                    ? 'bg-primary text-primary-foreground shadow-md'
+                    : 'bg-card backdrop-blur-xl border border-border text-muted-foreground hover:bg-muted transition-colors'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -271,11 +271,11 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
         </div>
 
         <div className="relative w-full md:w-80">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <RiSearchLine className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             placeholder="Search recipes, ingredients, allergens..."
-            className="w-full pl-10 pr-4 py-2 text-sm bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 text-slate-100 shadow-sm"
+            className="w-full pl-10 pr-4 py-2 text-sm bg-card backdrop-blur-xl border border-border rounded-xl outline-none focus:ring-2 focus:ring-primary text-foreground shadow-sm"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
           />
@@ -288,10 +288,10 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
           <div
             key={recipe.id}
             onClick={() => setSelectedRecipe(recipe)}
-            className="group bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl cursor-pointer transition-all duration-200 flex flex-col justify-between"
+            className="group bg-card text-card-foreground backdrop-blur-xl border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-xl cursor-pointer transition-all duration-200 flex flex-col justify-between"
           >
             <div>
-              <div className="h-44 bg-slate-100 dark:bg-slate-900 relative overflow-hidden">
+              <div className="h-44 bg-muted relative overflow-hidden">
                 {recipe.image ? (
                   <img
                     src={recipe.image}
@@ -299,14 +299,14 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
-                    <div className="p-3 bg-slate-200 dark:bg-slate-800 rounded-full mb-2">
+                  <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground">
+                    <div className="p-3 bg-card rounded-full mb-2">
                       {getIcon(recipe.category)}
                     </div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">{recipe.category}</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{recipe.category}</span>
                   </div>
                 )}
-                <div className="absolute top-3 right-3 bg-white/90 dark:bg-slate-900/90 p-2 rounded-xl shadow-md text-slate-700 dark:text-slate-200 backdrop-blur-sm border border-white/10">
+                <div className="absolute top-3 right-3 bg-card/90 p-2 rounded-xl shadow-md text-foreground backdrop-blur-sm border border-border">
                   {getIcon(recipe.category)}
                 </div>
                 <div className="absolute bottom-2 left-2">
@@ -317,32 +317,32 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
               </div>
 
               <div className="p-5">
-                <h3 className="font-bold text-base text-white mb-2 group-hover:text-indigo-600 transition-colors">
+                <h3 className="font-bold text-base text-foreground mb-2 group-hover:text-primary transition-colors">
                   {recipe.name}
                 </h3>
 
                 <div className="flex flex-wrap gap-1.5 mb-3">
                   {recipe.glassware && (
-                    <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[10px] font-bold uppercase rounded-md">
+                    <span className="px-2 py-0.5 bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[10px] font-bold uppercase rounded-md">
                       {recipe.glassware}
                     </span>
                   )}
                   {recipe.allergens?.map(a => (
                     <span
                       key={a}
-                      className="px-2 py-0.5 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 text-[10px] font-bold uppercase rounded-md"
+                      className="px-2 py-0.5 bg-red-500/15 text-red-400 border border-red-500/30 text-[10px] font-bold uppercase rounded-md"
                     >
                       {a}
                     </span>
                   ))}
                 </div>
 
-                <div className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                <div className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                   {recipe.ingredients.slice(0, 3).join(', ')}
                   {recipe.ingredients.length > 3 ? ` + ${recipe.ingredients.length - 3} more` : ''}
                 </div>
 
-                <div className="flex items-center justify-between text-xs mt-3 pt-2 border-t border-white/5">
+                <div className="flex items-center justify-between text-xs mt-3 pt-2 border-t border-border">
                   <span className="font-semibold text-emerald-400">
                     Cost: ${recipe.cost ? recipe.cost.toFixed(2) : '0.00'}
                   </span>
@@ -351,24 +351,24 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                       Sell: ${recipe.sellPrice.toFixed(2)} ({recipe.cost ? ((((recipe.sellPrice / 1.15) - recipe.cost) / (recipe.sellPrice / 1.15)) * 100).toFixed(0) : 0}% GP)
                     </span>
                   ) : (
-                    <span className="text-slate-500 text-[11px]">Uncosted</span>
+                    <span className="text-muted-foreground text-[11px]">Uncosted</span>
                   )}
                 </div>
               </div>
             </div>
 
-            <div className="px-5 py-3 bg-slate-950 text-white/60 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-500">
+            <div className="px-5 py-3 bg-muted/40 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
               <span>{recipe.ingredients.length} Ingredients</span>
-              <span className="font-bold text-indigo-600 dark:text-indigo-400 group-hover:underline">View Spec &rarr;</span>
+              <span className="font-bold text-primary group-hover:underline">View Spec &rarr;</span>
             </div>
           </div>
         ))}
 
         {filtered.length === 0 && (
-          <div className="col-span-full p-12 text-center bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-dashed border-white/10">
-            <ChefHat className="w-12 h-12 mx-auto text-slate-400 mb-3 opacity-60" />
-            <h4 className="font-bold text-slate-800 dark:text-slate-200">No Recipes Matching Criteria</h4>
-            <p className="text-xs text-slate-400 mt-1">Create a new recipe specification to populate this category.</p>
+          <div className="col-span-full p-12 text-center bg-card backdrop-blur-xl rounded-2xl border border-dashed border-border">
+            <RiRestaurant2Line className="w-12 h-12 mx-auto text-muted-foreground mb-3 opacity-60" />
+            <h4 className="font-bold text-foreground">No Recipes Matching Criteria</h4>
+            <p className="text-xs text-muted-foreground mt-1">Create a new recipe specification to populate this category.</p>
           </div>
         )}
       </div>
@@ -376,12 +376,12 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
       {/* Recipe Detail Modal */}
       {selectedRecipe && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-in zoom-in-95">
-            <div className="relative h-56 flex-shrink-0 bg-slate-200 dark:bg-slate-900">
+          <div className="bg-card text-card-foreground backdrop-blur-xl border border-border rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-in zoom-in-95">
+            <div className="relative h-56 flex-shrink-0 bg-muted">
               {selectedRecipe.image ? (
                 <img src={selectedRecipe.image} className="w-full h-full object-cover" alt={selectedRecipe.name} />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-indigo-950/40">
+                <div className="w-full h-full flex items-center justify-center bg-primary/15">
                   {getIcon(selectedRecipe.category)}
                 </div>
               )}
@@ -391,7 +391,7 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                 onClick={() => setSelectedRecipe(null)}
                 className="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/80 text-white rounded-full backdrop-blur-md transition-colors"
               >
-                <X className="w-5 h-5" />
+                <RiCloseLine className="w-5 h-5" />
               </button>
 
               <div className="absolute bottom-6 left-6 text-white pr-6">
@@ -412,50 +412,50 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
             <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
-                  <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider mb-3">
+                  <h4 className="text-xs font-black uppercase text-muted-foreground tracking-wider mb-3">
                     Ingredients Specification ({selectedRecipe.ingredients.length})
                   </h4>
                   <ul className="space-y-2.5">
                     {selectedRecipe.ingredients.map((ing, i) => (
                       <li
                         key={i}
-                        className="flex items-center text-sm font-medium text-slate-800 dark:text-slate-200 border-b border-slate-100 dark:border-slate-700/60 pb-2"
+                        className="flex items-center text-sm font-medium text-foreground border-b border-border pb-2"
                       >
-                        <span className="w-2 h-2 rounded-full bg-indigo-500 mr-3 flex-shrink-0"></span>
+                        <span className="w-2 h-2 rounded-full bg-primary mr-3 flex-shrink-0"></span>
                         {ing}
                       </li>
                     ))}
                   </ul>
 
                   {selectedRecipe.garnish && (
-                    <div className="mt-6 p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 rounded-2xl">
-                      <span className="text-[10px] font-black text-amber-700 dark:text-amber-400 uppercase tracking-wider block mb-1">
+                    <div className="mt-6 p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl">
+                      <span className="text-[10px] font-black text-amber-400 uppercase tracking-wider block mb-1">
                         Garnish & Finish
                       </span>
-                      <span className="text-sm text-amber-950 dark:text-amber-100 font-semibold">{selectedRecipe.garnish}</span>
+                      <span className="text-sm text-foreground font-semibold">{selectedRecipe.garnish}</span>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider mb-3">
+                  <h4 className="text-xs font-black uppercase text-muted-foreground tracking-wider mb-3">
                     Standard Preparation Method
                   </h4>
-                  <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap bg-slate-950 text-white/60 p-4 rounded-2xl border border-slate-100 dark:border-slate-700">
+                  <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap bg-muted/50 p-4 rounded-2xl border border-border">
                     {selectedRecipe.method}
                   </p>
 
                   {selectedRecipe.allergens && selectedRecipe.allergens.length > 0 && (
-                    <div className="mt-6 p-4 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/40 rounded-2xl">
-                      <div className="flex items-center text-xs font-black text-red-700 dark:text-red-400 uppercase tracking-wider mb-2">
-                        <AlertCircle className="w-4 h-4 mr-1.5" />
+                    <div className="mt-6 p-4 bg-red-500/10 border border-red-500/30 rounded-2xl">
+                      <div className="flex items-center text-xs font-black text-red-400 uppercase tracking-wider mb-2">
+                        <RiErrorWarningLine className="w-4 h-4 mr-1.5" />
                         Allergen Matrix Flagged
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {selectedRecipe.allergens.map(a => (
                           <span
                             key={a}
-                            className="px-2 py-0.5 bg-slate-900/60 backdrop-blur-xl rounded-md border border-red-200 dark:border-red-800 text-xs font-bold text-red-700 dark:text-red-300 shadow-sm"
+                            className="px-2 py-0.5 bg-card rounded-md border border-red-500/30 text-xs font-bold text-red-400 shadow-sm"
                           >
                             {a}
                           </span>
@@ -467,7 +467,7 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
               </div>
             </div>
 
-            <div className="p-4 bg-slate-950 text-white/80 border-t border-white/10 flex justify-between items-center">
+            <div className="p-4 bg-muted/40 border-t border-border flex justify-between items-center">
               {onDelete && (
                 <button
                   onClick={() => {
@@ -476,17 +476,17 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                       setSelectedRecipe(null);
                     }
                   }}
-                  className="text-xs font-bold text-red-600 hover:text-red-700 flex items-center px-3 py-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                  className="text-xs font-bold text-red-500 hover:text-red-400 flex items-center px-3 py-2 rounded-xl hover:bg-red-500/10 transition-colors"
                 >
-                  <Trash2 className="w-4 h-4 mr-1.5" /> Delete Spec
+                  <RiDeleteBinLine className="w-4 h-4 mr-1.5" /> Delete Spec
                 </button>
               )}
               <div className="flex space-x-3 ml-auto">
                 <button
                   onClick={() => openEditModal(selectedRecipe)}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition-colors shadow-md flex items-center"
+                  className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs rounded-xl transition-colors shadow-md flex items-center"
                 >
-                  <Edit3 className="w-4 h-4 mr-1.5" /> Edit Spec
+                  <RiEdit2Line className="w-4 h-4 mr-1.5" /> Edit Spec
                 </button>
               </div>
             </div>
@@ -497,21 +497,21 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
       {/* Create / Edit Recipe Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-in zoom-in-95">
-            <div className="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
-              <h3 className="font-bold text-lg text-white flex items-center">
-                <ChefHat className="w-5 h-5 mr-2 text-indigo-600" />
+          <div className="bg-card text-card-foreground backdrop-blur-xl border border-border rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-in zoom-in-95">
+            <div className="p-6 border-b border-border flex justify-between items-center">
+              <h3 className="font-bold text-lg text-foreground flex items-center">
+                <RiRestaurant2Line className="w-5 h-5 mr-2 text-primary" />
                 {editingRecipe ? 'Edit Recipe Specification' : 'Add New Recipe Specification'}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
-                <X className="w-5 h-5" />
+              <button onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">
+                <RiCloseLine className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleFormSubmit} className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">
+                  <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
                     Recipe / Spec Name *
                   </label>
                   <input
@@ -520,18 +520,18 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                     placeholder="e.g. Espresso Martini, Crispy Pork Belly..."
                     value={formData.name || ''}
                     onChange={e => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-950 text-white border border-white/10 rounded-xl text-sm font-semibold text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 bg-background text-foreground border border-border rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">
+                  <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
                     Category *
                   </label>
                   <select
                     value={formData.category}
                     onChange={e => setFormData({ ...formData, category: e.target.value as any })}
-                    className="w-full px-3.5 py-2.5 bg-slate-950 text-white border border-white/10 rounded-xl text-sm font-semibold text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 bg-background text-foreground border border-border rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-primary"
                   >
                     <option value="Cocktail">Cocktail</option>
                     <option value="Food">Food / Dish</option>
@@ -541,7 +541,7 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">
+                  <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
                     Glassware / Plate / Vessel
                   </label>
                   <input
@@ -549,12 +549,12 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                     placeholder="e.g. Coupe Glass, 10-inch Coupe Plate, Highball..."
                     value={formData.glassware || ''}
                     onChange={e => setFormData({ ...formData, glassware: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-950 text-white border border-white/10 rounded-xl text-sm font-semibold text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 bg-background text-foreground border border-border rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">
+                  <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
                     Garnish / Presentation
                   </label>
                   <input
@@ -562,18 +562,18 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                     placeholder="e.g. 3 Coffee beans, Dehydrated Orange Wheel..."
                     value={formData.garnish || ''}
                     onChange={e => setFormData({ ...formData, garnish: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-950 text-white border border-white/10 rounded-xl text-sm font-semibold text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3.5 py-2.5 bg-background text-foreground border border-border rounded-xl text-sm font-semibold outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
 
               {/* Stock Inventory Costing & Portion Linking */}
-              <div className="p-4 bg-slate-950/80 rounded-2xl border border-white/10 space-y-4">
+              <div className="p-4 bg-muted/40 rounded-2xl border border-border space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center">
-                    <TrendingUp className="w-4 h-4 mr-1.5" /> Stock Item Portion Costing (LoadedHub Integration)
+                    <RiArrowRightUpLine className="w-4 h-4 mr-1.5" /> Stock Item Portion Costing (LoadedHub Integration)
                   </span>
-                  <span className="text-xs font-bold text-slate-300">
+                  <span className="text-xs font-bold text-foreground">
                     Calculated Dish Cost: <span className="text-emerald-400 font-black text-sm">${(formData.cost || 0).toFixed(2)}</span>
                   </span>
                 </div>
@@ -583,7 +583,7 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                     <select
                       value={selectedStockId}
                       onChange={e => setSelectedStockId(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-900 text-white border border-white/10 rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full px-3 py-2 bg-background text-foreground border border-border rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500"
                     >
                       <option value="">Select Inventory Stock Item...</option>
                       {stockItems.map(s => (
@@ -600,14 +600,14 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                       placeholder="Measure (e.g. 30)"
                       value={stockMeasure}
                       onChange={e => setStockMeasure(parseFloat(e.target.value) || 0)}
-                      className="w-full px-3 py-2 bg-slate-900 text-white border border-white/10 rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full px-3 py-2 bg-background text-foreground border border-border rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
                   <div className="flex gap-2">
                     <select
                       value={stockMeasureUnit}
                       onChange={e => setStockMeasureUnit(e.target.value as any)}
-                      className="w-20 px-2 py-2 bg-slate-900 text-white border border-white/10 rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-20 px-2 py-2 bg-background text-foreground border border-border rounded-xl text-xs outline-none focus:ring-2 focus:ring-emerald-500"
                     >
                       <option value="ml">ml</option>
                       <option value="grams">g</option>
@@ -625,9 +625,9 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                 </div>
 
                 {/* Pricing & GP% Target Matrix */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-white/10">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-border">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Target GP %</label>
+                    <label className="block text-[11px] font-bold text-muted-foreground mb-1">Target GP %</label>
                     <div className="flex items-center space-x-2">
                       <input
                         type="number"
@@ -635,26 +635,26 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                         max="99"
                         value={formData.targetGpPercent || 70}
                         onChange={e => setFormData({ ...formData, targetGpPercent: parseFloat(e.target.value) || 70 })}
-                        className="w-full px-3 py-2 bg-slate-900 text-white border border-white/10 rounded-xl text-xs outline-none"
+                        className="w-full px-3 py-2 bg-background text-foreground border border-border rounded-xl text-xs outline-none"
                       />
-                      <span className="text-xs text-slate-400">%</span>
+                      <span className="text-xs text-muted-foreground">%</span>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Recommended Sell (Incl GST)</label>
-                    <div className="text-sm font-black text-indigo-400 py-2">
+                    <label className="block text-[11px] font-bold text-muted-foreground mb-1">Recommended Sell (Incl GST)</label>
+                    <div className="text-sm font-black text-primary py-2">
                       ${(formData.cost && formData.cost > 0 ? (formData.cost / (1 - (formData.targetGpPercent || 70) / 100)) * 1.15 : 0).toFixed(2)}
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Actual Sell Price ($)</label>
+                    <label className="block text-[11px] font-bold text-muted-foreground mb-1">Actual Sell Price ($)</label>
                     <input
                       type="number"
                       step="0.10"
                       placeholder="Retail Price"
                       value={formData.sellPrice || ''}
                       onChange={e => setFormData({ ...formData, sellPrice: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 bg-slate-900 text-white border border-white/10 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 bg-background text-foreground border border-border rounded-xl text-xs outline-none focus:ring-2 focus:ring-primary"
                     />
                   </div>
                 </div>
@@ -662,7 +662,7 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
 
               {/* Ingredients Builder */}
               <div>
-                <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">
+                <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
                   Ingredients Build List
                 </label>
                 <div className="flex gap-2 mb-2">
@@ -677,42 +677,42 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                         handleAddIngredient();
                       }
                     }}
-                    className="flex-1 px-3.5 py-2 bg-slate-950 text-white border border-white/10 rounded-xl text-sm text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="flex-1 px-3.5 py-2 bg-background text-foreground border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
                   />
                   <button
                     type="button"
                     onClick={handleAddIngredient}
-                    className="px-4 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-100 rounded-xl text-xs font-bold"
+                    className="px-4 py-2 bg-muted hover:bg-muted/80 text-foreground border border-border rounded-xl text-xs font-bold"
                   >
                     Add Line
                   </button>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 bg-slate-950 text-white rounded-xl border border-white/10">
+                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 bg-muted/30 text-foreground rounded-xl border border-border">
                   {(formData.ingredients || []).map((ing, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center px-2.5 py-1 bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-lg text-xs font-medium text-slate-800 dark:text-slate-200 shadow-sm"
+                      className="inline-flex items-center px-2.5 py-1 bg-card border border-border rounded-lg text-xs font-medium text-foreground shadow-sm"
                     >
                       {ing}
                       <button
                         type="button"
                         onClick={() => handleRemoveIngredient(idx)}
-                        className="ml-1.5 text-slate-400 hover:text-red-500"
+                        className="ml-1.5 text-muted-foreground hover:text-red-500"
                       >
-                        <X className="w-3 h-3" />
+                        <RiCloseLine className="w-3 h-3" />
                       </button>
                     </span>
                   ))}
                   {(!formData.ingredients || formData.ingredients.length === 0) && (
-                    <span className="text-xs text-slate-400 italic">No ingredients added yet.</span>
+                    <span className="text-xs text-muted-foreground italic">No ingredients added yet.</span>
                   )}
                 </div>
               </div>
 
               {/* Method */}
               <div>
-                <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">
+                <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
                   Method & Instructions *
                 </label>
                 <textarea
@@ -721,13 +721,13 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                   placeholder="Step-by-step prep or build instructions..."
                   value={formData.method || ''}
                   onChange={e => setFormData({ ...formData, method: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-950 text-white border border-white/10 rounded-xl text-sm text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3.5 py-2.5 bg-background text-foreground border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               {/* Allergens Selector */}
               <div>
-                <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-2">
+                <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-2">
                   Allergen Warnings
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -741,10 +741,10 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
                         className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors flex items-center space-x-1 ${
                           isSelected
                             ? 'bg-red-600 text-white border-red-600 shadow-sm'
-                            : 'bg-slate-950 text-white text-slate-300 border-white/10 hover:bg-slate-100'
+                            : 'bg-background text-muted-foreground border-border hover:bg-muted'
                         }`}
                       >
-                        {isSelected && <Check className="w-3 h-3 mr-0.5" />}
+                        {isSelected && <RiCheckLine className="w-3 h-3 mr-0.5" />}
                         <span>{allergen}</span>
                       </button>
                     );
@@ -754,32 +754,32 @@ const RecipesView: React.FC<RecipesViewProps> = ({ recipes, stockItems = [], onS
 
               {/* Image URL */}
               <div>
-                <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">
+                <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
                   Image URL (Optional)
                 </label>
                 <div className="relative">
-                  <ImageIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <RiImageLine className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="url"
                     placeholder="https://images.unsplash.com/..."
                     value={formData.image || ''}
                     onChange={e => setFormData({ ...formData, image: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2 bg-slate-950 text-white border border-white/10 rounded-xl text-sm text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full pl-10 pr-4 py-2 bg-background text-foreground border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+              <div className="flex justify-end space-x-3 pt-4 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/10 transition-colors rounded-xl transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted transition-colors rounded-xl"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl transition-colors shadow-md shadow-indigo-600/20"
+                  className="px-6 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm rounded-xl transition-colors shadow-md"
                 >
                   Save Specification
                 </button>

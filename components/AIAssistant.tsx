@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Send, Loader2, X } from 'lucide-react';
+import { RiSparklingLine, RiSendPlaneLine, RiLoader4Line, RiCloseLine } from '@remixicon/react';
 
 interface AIAssistantProps {
   onCommand: (cmd: string) => Promise<string>;
@@ -29,52 +29,56 @@ const AIAssistant: React.FC<AIAssistantProps> = ({ onCommand, isProcessing }) =>
     <div className={`fixed bottom-6 right-6 z-40 flex flex-col items-end transition-all duration-300 ${isOpen ? 'w-96' : 'w-auto'}`}>
       
       {isOpen && (
-        <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  rounded-2xl shadow-2xl border border-indigo-100 dark:border-indigo-900/30 overflow-hidden w-full mb-4 animate-in slide-in-from-bottom-5 duration-200">
-          <div className="bg-indigo-600 dark:bg-indigo-700 px-4 py-3 flex justify-between items-center">
-            <div className="flex items-center space-x-2 text-white">
-              <Sparkles className="w-5 h-5" />
+        <div className="bg-card text-card-foreground backdrop-blur-xl rounded-2xl shadow-2xl border border-border overflow-hidden w-full mb-4 animate-in slide-in-from-bottom-5 duration-200">
+          <div className="bg-primary text-primary-foreground px-4 py-3 flex justify-between items-center">
+            <div className="flex items-center space-x-2">
+              <RiSparklingLine className="w-5 h-5" />
               <span className="font-medium">TeamSync AI</span>
             </div>
-            <button onClick={() => setIsOpen(false)} className="text-white/80 hover:text-white">
-              <X className="w-5 h-5" />
+            <button onClick={() => setIsOpen(false)} className="text-primary-foreground/80 hover:text-primary-foreground">
+              <RiCloseLine className="w-5 h-5" />
             </button>
           </div>
           
-          <div className="p-4 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  min-h-[100px] max-h-[300px] overflow-y-auto text-slate-200 ">
+          <div className="p-4 bg-card min-h-[100px] max-h-[300px] overflow-y-auto text-card-foreground">
              {!lastResponse && !isProcessing && (
-                 <p className="text-sm text-slate-400 ">
+                 <p className="text-sm text-muted-foreground">
                     Ask me to schedule meetings, move events, or summarize the team's availability. <br/><br/>
                     <i>"Schedule a 30m sync with Alex and Sarah tomorrow morning."</i>
                  </p>
              )}
              {isProcessing && (
-                 <div className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 text-sm">
-                     <Loader2 className="w-4 h-4 animate-spin" />
-                     <span>Thinking...</span>
+                 <div className="space-y-2.5">
+                     <div className="flex items-center space-x-2 text-primary text-sm">
+                         <RiLoader4Line className="w-4 h-4 animate-spin" />
+                         <span>Thinking...</span>
+                     </div>
+                     <div aria-hidden="true" className="skeleton skeleton--text w-4/5" />
+                     <div aria-hidden="true" className="skeleton skeleton--text-sm w-3/5" />
                  </div>
              )}
              {lastResponse && !isProcessing && (
-                 <div className="text-sm text-slate-100  bg-indigo-50 dark:bg-indigo-900/20 p-3 rounded-lg">
+                 <div className="text-sm text-foreground bg-muted p-3 rounded-lg border border-border">
                     {lastResponse}
                  </div>
              )}
           </div>
 
-          <form onSubmit={handleSubmit} className="p-3 border-t border-white/10  bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm ">
+          <form onSubmit={handleSubmit} className="p-3 border-t border-border bg-card">
             <div className="relative">
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Type your request..."
-                className="w-full pl-4 pr-12 py-3 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  rounded-xl focus:bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm dark:focus:bg-slate-900 text-slate-50  focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all"
+                className="w-full pl-4 pr-12 py-3 bg-background border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary outline-none text-sm transition-all"
               />
               <button 
                 type="submit" 
                 disabled={!input.trim() || isProcessing}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                <Send className="w-4 h-4" />
+                <RiSendPlaneLine className="w-4 h-4" />
               </button>
             </div>
           </form>
@@ -84,9 +88,9 @@ const AIAssistant: React.FC<AIAssistantProps> = ({ onCommand, isProcessing }) =>
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group flex items-center space-x-2 bg-indigo-600 text-white px-4 py-3 rounded-full shadow-lg shadow-indigo-300 dark:shadow-none hover:bg-indigo-700 transition-all hover:-translate-y-1"
+          className="group flex items-center space-x-2 bg-primary text-primary-foreground px-4 py-3 rounded-full shadow-lg hover:bg-primary/90 transition-all hover:-translate-y-1"
         >
-          <Sparkles className="w-5 h-5 group-hover:animate-pulse" />
+          <RiSparklingLine className="w-5 h-5 group-hover:animate-pulse" />
           <span className="font-medium">AI Assistant</span>
         </button>
       )}

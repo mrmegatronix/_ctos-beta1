@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
-import { X, Camera } from 'lucide-react';
+import { RiCloseLine, RiCameraLine } from '@remixicon/react';
 
 interface BarcodeScannerProps {
   onScan: (barcode: string) => void;
@@ -57,29 +57,29 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onScan, onClose 
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4">
-      <div className="bg-slate-900/60 backdrop-blur-xl rounded-2xl w-full max-w-md overflow-hidden relative">
-        <div className="flex justify-between items-center p-4 border-b border-gray-200 dark:border-slate-800">
-          <div className="flex items-center space-x-2 text-slate-100 font-bold">
-            <Camera className="w-5 h-5" />
+      <div className="bg-card text-card-foreground border border-border backdrop-blur-xl rounded-2xl w-full max-w-md overflow-hidden relative">
+        <div className="flex justify-between items-center p-4 border-b border-border">
+          <div className="flex items-center space-x-2 text-foreground font-bold">
+            <RiCameraLine className="w-5 h-5" />
             <span>Scan Barcode</span>
           </div>
           <button 
             onClick={onClose}
-            className="p-2 text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full"
+            className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full transition-colors"
           >
-            <X className="w-5 h-5" />
+            <RiCloseLine className="w-5 h-5" />
           </button>
         </div>
         
         <div className="p-4 bg-black relative">
           <div id="reader" className="w-full min-h-[300px] overflow-hidden rounded-lg"></div>
           {error && (
-            <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-red-500 bg-black/90">
+            <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-destructive bg-black/90">
               {error}
             </div>
           )}
         </div>
-        <div className="p-4 bg-slate-50 dark:bg-slate-800 text-center text-sm text-slate-400">
+        <div className="p-4 bg-muted text-center text-sm text-muted-foreground">
           Position the barcode inside the frame to scan.
         </div>
       </div>

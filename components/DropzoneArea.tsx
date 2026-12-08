@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { UploadCloud, File as FileIcon, X, CheckCircle } from 'lucide-react';
+import { RiUploadCloudLine, RiFileLine, RiCloseLine, RiCheckboxCircleLine } from '@remixicon/react';
 
 interface DropzoneAreaProps {
   onFilesAccepted: (files: File[]) => void;
@@ -56,13 +56,13 @@ const DropzoneArea: React.FC<DropzoneAreaProps> = ({ onFilesAccepted, maxFiles =
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`border-2 border-dashed rounded-2xl p-8 text-center transition-colors ${isDragging ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-900/20' : 'border-white/10  hover:border-gray-400 dark:hover:border-slate-600 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm '}`}
+        className={`border-2 border-dashed rounded-2xl p-8 text-center transition-colors ${isDragging ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50 bg-card text-card-foreground backdrop-blur-xl shadow-sm'}`}
       >
-        <UploadCloud className={`w-12 h-12 mx-auto mb-4 ${isDragging ? 'text-indigo-500' : 'text-gray-400'}`} />
-        <h3 className="text-lg font-semibold text-slate-50  mb-2">Drag & Drop files here</h3>
-        <p className="text-sm text-slate-400  mb-6">or click to browse from your computer</p>
+        <RiUploadCloudLine className={`w-12 h-12 mx-auto mb-4 ${isDragging ? 'text-primary' : 'text-muted-foreground'}`} />
+        <h3 className="text-lg font-semibold text-foreground mb-2">Drag & Drop files here</h3>
+        <p className="text-sm text-muted-foreground mb-6">or click to browse from your computer</p>
         
-        <label className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  text-slate-200  px-6 py-2.5 rounded-lg text-sm font-medium border border-white/10  hover:bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm dark:hover:bg-slate-600 cursor-pointer shadow-lg transition-colors">
+        <label className="bg-muted text-foreground px-6 py-2.5 rounded-lg text-sm font-medium border border-border hover:bg-muted/80 cursor-pointer shadow-sm transition-colors">
             Browse Files
             <input type="file" className="hidden" multiple onChange={handleFileInput} />
         </label>
@@ -70,24 +70,24 @@ const DropzoneArea: React.FC<DropzoneAreaProps> = ({ onFilesAccepted, maxFiles =
 
       {selectedFiles.length > 0 && (
           <div className="mt-6">
-              <h4 className="text-sm font-bold text-slate-200  mb-3 flex items-center justify-between">
+              <h4 className="text-sm font-bold text-foreground mb-3 flex items-center justify-between">
                   <span>Selected Files ({selectedFiles.length})</span>
-                  <button onClick={handleUploadClick} className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded flex items-center gap-1 hover:bg-indigo-700">
-                      <CheckCircle className="w-3 h-3" /> Upload All
+                  <button onClick={handleUploadClick} className="text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded flex items-center gap-1 hover:bg-primary/90">
+                      <RiCheckboxCircleLine className="w-3 h-3" /> Upload All
                   </button>
               </h4>
               <ul className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-2">
                   {selectedFiles.map((file, idx) => (
-                      <li key={idx} className="flex items-center justify-between bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-3 rounded-lg border border-white/5  text-sm shadow-lg hover:shadow transition-shadow">
+                      <li key={idx} className="flex items-center justify-between bg-card text-card-foreground backdrop-blur-xl p-3 rounded-lg border border-border text-sm shadow-sm hover:shadow transition-shadow">
                           <div className="flex items-center space-x-3 overflow-hidden">
-                              <FileIcon className="w-5 h-5 text-indigo-500 shrink-0" />
+                              <RiFileLine className="w-5 h-5 text-primary shrink-0" />
                               <div>
-                                  <p className="font-medium text-slate-50  truncate max-w-[200px] sm:max-w-xs">{file.name}</p>
-                                  <p className="text-xs text-slate-400">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                                  <p className="font-medium text-foreground truncate max-w-[200px] sm:max-w-xs">{file.name}</p>
+                                  <p className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                               </div>
                           </div>
-                          <button onClick={() => removeFile(idx)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-md text-gray-400 hover:text-red-500 transition-colors">
-                              <X className="w-4 h-4" />
+                          <button onClick={() => removeFile(idx)} className="p-1.5 hover:bg-muted rounded-md text-muted-foreground hover:text-destructive transition-colors">
+                              <RiCloseLine className="w-4 h-4" />
                           </button>
                       </li>
                   ))}

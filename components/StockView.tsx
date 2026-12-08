@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { StockItem, Supplier } from '../types';
-import { AlertTriangle, Package, TrendingDown, ArrowUp, ArrowDown, ArrowRightLeft, X, Plus, Edit2, Printer, Edit3, Scan } from 'lucide-react';
+import { RiAlertLine, RiArchiveLine, RiArrowRightDownLine, RiArrowUpLine, RiArrowDownLine, RiArrowLeftRightLine, RiCloseLine, RiAddLine, RiEditLine, RiPrinterLine, RiEdit2Line, RiQrScanLine, RiFileTextLine, RiFileList3Line } from '@remixicon/react';
 import { StockInfoModal } from './StockInfoModal';
-import { FileText, ClipboardList, RefreshCw } from 'lucide-react';
 import { BarcodeScanner } from './BarcodeScanner';
 import TemplateViewerModal from './TemplateViewerModal';
 import LowStockSheet from './templates/LowStockSheet';
@@ -109,7 +108,7 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm overflow-hidden relative print:bg-white print:text-black print:overflow-visible print:h-auto">
+    <div className="flex-1 flex flex-col h-full bg-background text-foreground overflow-hidden relative print:bg-white print:text-black print:overflow-visible print:h-auto">
       {isLowStockPrintModalOpen && (
         <TemplateViewerModal title="Low Stock Report" onClose={() => setIsLowStockPrintModalOpen(false)}>
           <LowStockSheet stock={items} />
@@ -150,33 +149,33 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
 
       {/* Top Stats (Hidden during print) */}
       <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6 print:hidden">
-        <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm rounded-xl p-4 flex items-center space-x-4">
-           <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-600 dark:text-blue-400">
-             <Package className="w-6 h-6" />
+        <div className="bg-card text-card-foreground border border-border shadow-sm rounded-xl p-4 flex items-center space-x-4">
+           <div className="p-3 bg-blue-500/15 rounded-lg text-blue-500">
+             <RiArchiveLine className="w-6 h-6" />
            </div>
            <div>
-             <div className="text-sm text-slate-400">Total Items</div>
-             <div className="text-2xl font-bold text-white">{displayItems.length}</div>
+             <div className="text-sm text-muted-foreground">Total Items</div>
+             <div className="text-2xl font-bold text-foreground">{displayItems.length}</div>
            </div>
         </div>
         
-        <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm rounded-xl p-4 flex items-center space-x-4">
-           <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg text-red-600 dark:text-red-400">
-             <AlertTriangle className="w-6 h-6" />
+        <div className="bg-card text-card-foreground border border-border shadow-sm rounded-xl p-4 flex items-center space-x-4">
+           <div className="p-3 bg-red-500/15 rounded-lg text-red-500">
+             <RiAlertLine className="w-6 h-6" />
            </div>
            <div>
-             <div className="text-sm text-slate-400">Low Stock Alerts</div>
-             <div className="text-2xl font-bold text-white">{lowStockItems.length}</div>
+             <div className="text-sm text-muted-foreground">Low Stock Alerts</div>
+             <div className="text-2xl font-bold text-foreground">{lowStockItems.length}</div>
            </div>
         </div>
 
-        <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm rounded-xl p-4 flex items-center space-x-4">
-           <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-600 dark:text-emerald-400">
-             <TrendingDown className="w-6 h-6" />
+        <div className="bg-card text-card-foreground border border-border shadow-sm rounded-xl p-4 flex items-center space-x-4">
+           <div className="p-3 bg-emerald-500/15 rounded-lg text-emerald-500">
+             <RiArrowRightDownLine className="w-6 h-6" />
            </div>
            <div>
-             <div className="text-sm text-slate-400">Inventory Value</div>
-             <div className="text-2xl font-bold text-white">
+             <div className="text-sm text-muted-foreground">Inventory Value</div>
+             <div className="text-2xl font-bold text-foreground">
                 ${displayItems.reduce((acc, i) => acc + (i.price * i.quantity), 0).toFixed(0)}
              </div>
            </div>
@@ -187,30 +186,30 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
         {/* Action Controls (Hidden during print) */}
         <div className="flex justify-between items-center mb-4 print:hidden">
           <div className="flex items-center space-x-2">
-            <span className="text-xs uppercase font-bold text-slate-400">Active View:</span>
+            <span className="text-xs uppercase font-bold text-muted-foreground">Active View:</span>
             
-            <div className="flex bg-slate-100 dark:bg-slate-700 rounded-lg p-1">
+            <div className="flex bg-muted rounded-lg p-1 border border-border">
               <button 
                 onClick={() => setActiveTab('All')}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${activeTab === 'All' ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}`}
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${activeTab === 'All' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 All ({items.length})
               </button>
               <button 
                 onClick={() => setActiveTab('Food')}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${activeTab === 'Food' ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}`}
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${activeTab === 'Food' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 Food
               </button>
               <button 
                 onClick={() => setActiveTab('Beverage')}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${activeTab === 'Beverage' ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}`}
+                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${activeTab === 'Beverage' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 Beverage
               </button>
             </div>
             {lowStockItems.length > 0 && (
-              <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">
+              <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-500/15 text-red-400">
                 {lowStockItems.length} Low Stock
               </span>
             )}
@@ -218,51 +217,51 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
           <div className="flex items-center space-x-3">
             <button 
               onClick={() => setShowScanner(true)}
-              className="flex items-center space-x-2 px-3.5 py-2 bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 rounded-lg transition-colors font-medium text-sm shadow-sm hover:bg-indigo-200 dark:hover:bg-indigo-800/50"
+              className="flex items-center space-x-2 px-3.5 py-2 bg-primary/15 text-primary rounded-lg transition-colors font-medium text-sm shadow-sm hover:bg-primary/25"
               title="Scan Barcode to Add/Edit"
             >
-              <Scan className="w-4 h-4" />
+              <RiQrScanLine className="w-4 h-4" />
               <span>Scan Item</span>
             </button>
             <button 
               onClick={() => setIsInlineEditMode(!isInlineEditMode)} 
-              className={`flex items-center space-x-2 px-3.5 py-2 rounded-lg transition-colors font-medium text-sm shadow-sm ${isInlineEditMode ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200'}`}
+              className={`flex items-center space-x-2 px-3.5 py-2 rounded-lg transition-colors font-medium text-sm shadow-sm border ${isInlineEditMode ? 'bg-primary/15 text-primary border-primary/40' : 'bg-muted hover:bg-muted/80 text-foreground border-border'}`}
               title="Toggle Quick Edit"
             >
-               <Edit3 className="w-4 h-4" />
+               <RiEdit2Line className="w-4 h-4" />
                <span>{isInlineEditMode ? 'Exit Quick Edit' : 'Quick Edit'}</span>
             </button>
             <button 
               onClick={() => setShowPrintModal(true)} 
-              className="flex items-center space-x-2 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded-lg transition-colors font-medium text-sm shadow-sm"
+              className="flex items-center space-x-2 px-3.5 py-2 bg-muted hover:bg-muted/80 text-foreground border border-border rounded-lg transition-colors font-medium text-sm shadow-sm"
               title="Print Stock Sheets"
             >
-               <Printer className="w-4 h-4 text-slate-300" />
+               <RiPrinterLine className="w-4 h-4 text-muted-foreground" />
                <span>Print</span>
             </button>
             <button 
               onClick={() => setIsLowStockPrintModalOpen(true)}
-              className="flex items-center space-x-2 px-3.5 py-2 bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/50 dark:hover:bg-amber-800/50 text-amber-800 dark:text-amber-200 rounded-lg transition-colors font-medium text-sm shadow-sm"
+              className="flex items-center space-x-2 px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 rounded-lg transition-colors font-medium text-sm shadow-sm"
               title="Print Low Stock Report"
             >
-               <AlertTriangle className="w-4 h-4" />
+               <RiAlertLine className="w-4 h-4" />
                <span className="hidden sm:inline">Low Stock Report</span>
             </button>
             <button 
               onClick={() => handleAdd()} 
-              className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors shadow-lg font-medium text-sm"
+              className="flex items-center space-x-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg transition-colors shadow-lg font-medium text-sm"
             >
-               <Plus className="w-4 h-4" />
+               <RiAddLine className="w-4 h-4" />
                <span>Add Item</span>
             </button>
           </div>
         </div>
 
         {/* Stock Items Table */}
-        <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm rounded-xl overflow-hidden print:border-gray-300 print:shadow-none print:rounded-none overflow-x-auto">
+        <div className="bg-card text-card-foreground border border-border shadow-sm rounded-xl overflow-hidden print:border-gray-300 print:shadow-none print:rounded-none overflow-x-auto">
           <table className="w-full text-left border-collapse print:text-xs min-w-[900px]">
             <thead className="sticky top-0 z-10 shadow-sm">
-              <tr className="bg-gray-50 dark:bg-slate-800 border-b border-white/10 text-xs uppercase text-slate-400 print:bg-gray-100 print:text-gray-900 print:border-b-2 print:border-gray-400">
+              <tr className="bg-muted/60 border-b border-border text-xs uppercase text-muted-foreground print:bg-gray-100 print:text-gray-900 print:border-b-2 print:border-gray-400">
                 <th className="px-4 py-3 font-semibold print:py-1.5 print:px-2 w-[25%] min-w-[250px]">Item Name</th>
                 <th className="px-4 py-3 font-semibold print:py-1.5 print:px-2">Status</th>
                 <th className="px-4 py-3 font-semibold print:py-1.5 print:px-2">Location/Barcode</th>
@@ -272,7 +271,7 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                 <th className="px-4 py-3 font-semibold print:py-1.5 print:px-2">Sell</th>
                 <th className="px-4 py-3 font-semibold text-center print:py-1.5 print:px-2">Stock</th>
                 <th className="px-4 py-3 font-semibold text-center print:py-1.5 print:px-2">Par</th>
-                <th className="px-4 py-3 font-semibold text-center text-blue-600 dark:text-blue-400 print:text-gray-900 print:py-1.5 print:px-2">Order</th>
+                <th className="px-4 py-3 font-semibold text-center text-blue-500 print:text-gray-900 print:py-1.5 print:px-2">Order</th>
                 
                 {/* Physical Count Column for Stocktake Count Sheet Printouts */}
                 <th className="hidden print:table-cell px-3 py-1.5 font-bold text-center border-l border-gray-300">
@@ -282,10 +281,10 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                 <th className="px-4 py-3 font-semibold text-right print:hidden">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-slate-700 print:divide-gray-300">
+            <tbody className="divide-y divide-border print:divide-gray-300">
               {printableItems.length === 0 && (
                  <tr>
-                    <td colSpan={10} className="px-6 py-8 text-center text-slate-400 print:text-gray-600">
+                    <td colSpan={10} className="px-6 py-8 text-center text-muted-foreground print:text-gray-600">
                        No products found for the selected category. Add items to continue.
                     </td>
                  </tr>
@@ -296,12 +295,12 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                 const isLow = item.quantity <= item.minLevel;
                 
                 return (
-                  <tr key={item.id} className={`hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors print:hover:bg-transparent ${item.isDemo ? 'demo-highlight' : ''} ${isLow ? 'bg-red-50/30 dark:bg-red-950/20' : ''}`}>
-                    <td className="px-4 py-3 font-medium text-white print:text-gray-900 print:py-1.5 print:px-2 w-[25%] min-w-[250px]">
+                  <tr key={item.id} className={`hover:bg-muted/40 transition-colors print:hover:bg-transparent ${item.isDemo ? 'demo-highlight' : ''} ${isLow ? 'bg-red-500/10' : ''}`}>
+                    <td className="px-4 py-3 font-medium text-foreground print:text-gray-900 print:py-1.5 print:px-2 w-[25%] min-w-[250px]">
                       {isInlineEditMode ? (
                         <input 
                           type="text" 
-                          className="w-full min-w-[230px] bg-slate-900/60 backdrop-blur-xl border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-indigo-500" 
+                          className="w-full min-w-[230px] bg-background border border-border rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-primary" 
                           value={item.name} 
                           onChange={(e) => handleLocalEdit(item, 'name', e.target.value)} 
                           onBlur={() => handleBlur(item)} 
@@ -309,12 +308,12 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                       ) : (
                         <div className="whitespace-normal break-words max-w-sm">{item.name}</div>
                       )}
-                      {!isInlineEditMode && <div className="text-xs text-slate-500 font-normal">{item.category}</div>}
+                      {!isInlineEditMode && <div className="text-xs text-muted-foreground font-normal">{item.category}</div>}
                     </td>
                     <td className="px-4 py-3 text-sm">
                       {isInlineEditMode ? (
                         <select
-                          className="w-[120px] bg-slate-900/60 backdrop-blur-xl border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="w-[120px] bg-background border border-border rounded px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-primary"
                           value={item.status || 'In Stock'}
                           onChange={(e) => {
                             handleLocalEdit(item, 'status', e.target.value);
@@ -339,24 +338,24 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-400 text-xs print:text-gray-700 print:py-1.5 print:px-2">
+                    <td className="px-4 py-3 text-muted-foreground text-xs print:text-gray-700 print:py-1.5 print:px-2">
                       {item.location && <div className="mb-0.5">Loc: {item.location}</div>}
                       {item.barcode && <div>BC: {item.barcode}</div>}
                       {!item.location && !item.barcode && '-'}
                     </td>
-                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300 print:text-gray-800 print:py-1.5 print:px-2">
+                    <td className="px-4 py-3 text-foreground print:text-gray-800 print:py-1.5 print:px-2">
                       {isInlineEditMode ? (
                         <div className="flex flex-col space-y-1">
                           <input 
                             type="text" 
                             placeholder="Unit (e.g. pcs)"
-                            className="w-full bg-slate-900/60 backdrop-blur-xl border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-indigo-500" 
+                            className="w-full bg-background border border-border rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-primary" 
                             value={item.unit || ''} 
                             onChange={(e) => handleLocalEdit(item, 'unit', e.target.value)} 
                             onBlur={() => handleBlur(item)} 
                           />
                           <select
-                            className="w-[120px] bg-slate-900/60 backdrop-blur-xl border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-indigo-500"
+                            className="w-[120px] bg-background border border-border rounded px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-primary"
                             value={item.volumeMl || ''}
                             onChange={(e) => {
                               handleLocalEdit(item, 'volumeMl', e.target.value ? parseInt(e.target.value) : undefined);
@@ -381,14 +380,14 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                       ) : (
                         <div className="flex flex-col">
                           <span>{item.unit || '-'}</span>
-                          {item.volumeMl && <span className="text-xs text-slate-400">{item.volumeMl}ml</span>}
+                          {item.volumeMl && <span className="text-xs text-muted-foreground">{item.volumeMl}ml</span>}
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300 print:text-gray-800 print:py-1.5 print:px-2">
+                    <td className="px-4 py-3 text-foreground print:text-gray-800 print:py-1.5 print:px-2">
                       {isInlineEditMode ? (
                         <select
-                          className="w-full bg-slate-900/60 backdrop-blur-xl border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="w-full bg-background border border-border rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-primary"
                           value={item.supplierId || ''}
                           onChange={(e) => {
                             handleLocalEdit(item, 'supplierId', e.target.value);
@@ -402,12 +401,12 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                         suppliers.find(s => s.id === item.supplierId)?.name || 'Unknown'
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300 print:text-gray-800 print:py-1.5 print:px-2">
+                    <td className="px-4 py-3 text-foreground print:text-gray-800 print:py-1.5 print:px-2">
                       {isInlineEditMode ? (
                         <input 
                           type="number" 
                           step="0.01"
-                          className="w-20 bg-slate-900/60 backdrop-blur-xl border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-indigo-500" 
+                          className="w-20 bg-background border border-border rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-primary" 
                           value={item.cost || 0} 
                           onChange={(e) => handleLocalEdit(item, 'cost', parseFloat(e.target.value))} 
                           onBlur={() => handleBlur(item)} 
@@ -416,12 +415,12 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                         `$${(item.cost || 0).toFixed(2)}`
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300 print:text-gray-800 print:py-1.5 print:px-2">
+                    <td className="px-4 py-3 text-foreground print:text-gray-800 print:py-1.5 print:px-2">
                       {isInlineEditMode ? (
                         <input 
                           type="number" 
                           step="0.01"
-                          className="w-20 bg-slate-900/60 backdrop-blur-xl border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-indigo-500" 
+                          className="w-20 bg-background border border-border rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-primary" 
                           value={item.price || 0} 
                           onChange={(e) => handleLocalEdit(item, 'price', parseFloat(e.target.value))} 
                           onBlur={() => handleBlur(item)} 
@@ -430,11 +429,11 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                         `$${(item.price || 0).toFixed(2)}`
                       )}
                     </td>
-                    <td className="px-4 py-3 font-bold text-center text-white print:text-gray-900 print:py-1.5 print:px-2">
+                    <td className="px-4 py-3 font-bold text-center text-foreground print:text-gray-900 print:py-1.5 print:px-2">
                       {isInlineEditMode ? (
                         <input 
                           type="number" 
-                          className="w-16 mx-auto bg-slate-900/60 backdrop-blur-xl border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-indigo-500 text-center" 
+                          className="w-16 mx-auto bg-background border border-border rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-primary text-center" 
                           value={item.quantity} 
                           onChange={(e) => handleLocalEdit(item, 'quantity', parseInt(e.target.value) || 0)} 
                           onBlur={() => handleBlur(item)} 
@@ -443,11 +442,11 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                         item.quantity
                       )}
                     </td>
-                    <td className="px-4 py-3 text-center text-slate-700 dark:text-slate-300 print:text-gray-800 print:py-1.5 print:px-2">
+                    <td className="px-4 py-3 text-center text-foreground print:text-gray-800 print:py-1.5 print:px-2">
                       {isInlineEditMode ? (
                         <input 
                           type="number" 
-                          className="w-16 mx-auto bg-slate-900/60 backdrop-blur-xl border border-gray-300 dark:border-slate-600 rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-indigo-500 text-center" 
+                          className="w-16 mx-auto bg-background border border-border rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-primary text-center" 
                           value={item.minLevel} 
                           onChange={(e) => handleLocalEdit(item, 'minLevel', parseInt(e.target.value) || 0)} 
                           onBlur={() => handleBlur(item)} 
@@ -456,7 +455,7 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                         item.minLevel
                       )}
                     </td>
-                    <td className="px-4 py-3 font-bold text-center text-blue-600 dark:text-blue-400 print:text-gray-900 print:py-1.5 print:px-2">
+                    <td className="px-4 py-3 font-bold text-center text-blue-500 print:text-gray-900 print:py-1.5 print:px-2">
                       {orderAmount > 0 ? orderAmount : '-'}
                     </td>
                     
@@ -468,31 +467,31 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                     <td className="px-4 py-3 text-right flex items-center justify-end space-x-2 print:hidden">
                       <button 
                           onClick={() => onUpdateQuantity(item.id, -1)}
-                          className="p-1 rounded hover:bg-gray-200 dark:hover:bg-slate-600 text-slate-400"
+                          className="p-1 rounded hover:bg-muted text-muted-foreground"
                           title="Reduce Stock"
                       >
-                          <ArrowDown className="w-4 h-4" />
+                          <RiArrowDownLine className="w-4 h-4" />
                       </button>
                       <button 
                           onClick={() => onUpdateQuantity(item.id, 1)}
-                          className="p-1 rounded hover:bg-gray-200 dark:hover:bg-slate-600 text-slate-400"
+                          className="p-1 rounded hover:bg-muted text-muted-foreground"
                           title="Add Stock"
                       >
-                          <ArrowUp className="w-4 h-4" />
+                          <RiArrowUpLine className="w-4 h-4" />
                       </button>
                       <button 
                           onClick={() => setTransferItem(rawItem)}
-                          className="p-1 rounded hover:bg-indigo-100 dark:hover:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 ml-2"
+                          className="p-1 rounded hover:bg-primary/15 text-primary ml-2"
                           title="Transfer to other site"
                       >
-                          <ArrowRightLeft className="w-4 h-4" />
+                          <RiArrowLeftRightLine className="w-4 h-4" />
                       </button>
                       <button 
                           onClick={() => setEditingItem(rawItem)}
-                          className="p-1 rounded hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400 ml-2"
+                          className="p-1 rounded hover:bg-blue-500/15 text-blue-500 ml-2"
                           title="Edit Item Info"
                       >
-                          <Edit2 className="w-4 h-4" />
+                          <RiEditLine className="w-4 h-4" />
                       </button>
                     </td>
                   </tr>
@@ -506,33 +505,33 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
       {/* Print Options Modal */}
       {showPrintModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 print:hidden">
-          <div className="bg-slate-900/60 backdrop-blur-xl rounded-2xl w-full max-w-md p-6 shadow-2xl border border-white/10 animate-in zoom-in-95 duration-200">
+          <div className="bg-card text-card-foreground rounded-2xl w-full max-w-md p-6 shadow-2xl border border-border animate-in zoom-in-95 duration-200">
             <div className="flex justify-between items-start mb-4">
               <div className="flex items-center space-x-2.5">
-                <div className="p-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-lg">
-                  <Printer className="w-5 h-5" />
+                <div className="p-2 bg-primary/15 text-primary rounded-lg">
+                  <RiPrinterLine className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Print Stock Sheets</h3>
-                  <p className="text-xs text-slate-400">Choose a printer-friendly layout format</p>
+                  <h3 className="text-lg font-bold text-foreground">Print Stock Sheets</h3>
+                  <p className="text-xs text-muted-foreground">Choose a printer-friendly layout format</p>
                 </div>
               </div>
-              <button onClick={() => setShowPrintModal(false)} className="text-gray-400 hover:text-slate-600 dark:hover:text-slate-300">
-                <X className="w-5 h-5" />
+              <button onClick={() => setShowPrintModal(false)} className="text-muted-foreground hover:text-foreground">
+                <RiCloseLine className="w-5 h-5" />
               </button>
             </div>
 
             <div className="space-y-3 my-5">
               <button
                 onClick={() => triggerPrint('inventory')}
-                className="w-full text-left p-3.5 rounded-xl border border-white/10 hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-indigo-900/20 transition-all flex items-start space-x-3 group"
+                className="w-full text-left p-3.5 rounded-xl border border-border hover:border-primary hover:bg-primary/10 transition-all flex items-start space-x-3 group"
               >
-                <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400 mt-0.5 flex-shrink-0" />
+                <RiFileTextLine className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                 <div>
-                  <div className="font-semibold text-sm text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                  <div className="font-semibold text-sm text-foreground group-hover:text-primary">
                     Full Inventory Stock List
                   </div>
-                  <div className="text-xs text-slate-400 mt-0.5">
+                  <div className="text-xs text-muted-foreground mt-0.5">
                     Complete product listing with cost, sell prices, current stock, par levels, and inventory valuation.
                   </div>
                 </div>
@@ -540,14 +539,14 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
 
               <button
                 onClick={() => triggerPrint('stocktake')}
-                className="w-full text-left p-3.5 rounded-xl border border-white/10 hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-indigo-900/20 transition-all flex items-start space-x-3 group"
+                className="w-full text-left p-3.5 rounded-xl border border-border hover:border-primary hover:bg-primary/10 transition-all flex items-start space-x-3 group"
               >
-                <ClipboardList className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mt-0.5 flex-shrink-0" />
+                <RiFileList3Line className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
                 <div>
-                  <div className="font-semibold text-sm text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+                  <div className="font-semibold text-sm text-foreground group-hover:text-emerald-500">
                     Stocktake Physical Count Sheet
                   </div>
-                  <div className="text-xs text-slate-400 mt-0.5">
+                  <div className="text-xs text-muted-foreground mt-0.5">
                     Includes blank physical count boxes and signature lines for paper clipboard stocktakes.
                   </div>
                 </div>
@@ -555,24 +554,24 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
 
               <button
                 onClick={() => triggerPrint('reorder')}
-                className="w-full text-left p-3.5 rounded-xl border border-white/10 hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-indigo-900/20 transition-all flex items-start space-x-3 group"
+                className="w-full text-left p-3.5 rounded-xl border border-border hover:border-primary hover:bg-primary/10 transition-all flex items-start space-x-3 group"
               >
-                <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                <RiAlertLine className="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0" />
                 <div>
-                  <div className="font-semibold text-sm text-white group-hover:text-amber-600 dark:group-hover:text-amber-400">
+                  <div className="font-semibold text-sm text-foreground group-hover:text-amber-500">
                     Low Stock & Reorder Sheet ({lowStockItems.length} items)
                   </div>
-                  <div className="text-xs text-slate-400 mt-0.5">
+                  <div className="text-xs text-muted-foreground mt-0.5">
                     Filters strictly to items below par level for fast ordering and supplier purchasing.
                   </div>
                 </div>
               </button>
             </div>
 
-            <div className="flex justify-end space-x-2 pt-2 border-t border-white/5 dark:border-slate-700">
+            <div className="flex justify-end space-x-2 pt-2 border-t border-border">
               <button 
                 onClick={() => setShowPrintModal(false)} 
-                className="px-4 py-2 text-sm text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg font-medium"
+                className="px-4 py-2 text-sm text-muted-foreground hover:bg-muted rounded-lg font-medium"
               >
                 Cancel
               </button>
@@ -584,36 +583,36 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
       {/* Transfer Modal */}
       {transferItem && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-              <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  rounded-2xl w-full max-w-md p-6 shadow-xl animate-in zoom-in-95 duration-200">
+              <div className="bg-card text-card-foreground border border-border rounded-2xl w-full max-w-md p-6 shadow-xl animate-in zoom-in-95 duration-200">
                   <div className="flex justify-between items-start mb-4">
-                      <h3 className="text-lg font-bold text-slate-50 ">Transfer Stock</h3>
-                      <button onClick={() => setTransferItem(null)} className="text-gray-400 hover:text-slate-400">
-                          <X className="w-5 h-5" />
+                      <h3 className="text-lg font-bold text-foreground">Transfer Stock</h3>
+                      <button onClick={() => setTransferItem(null)} className="text-muted-foreground hover:text-foreground">
+                          <RiCloseLine className="w-5 h-5" />
                       </button>
                   </div>
                   
-                  <div className="mb-4 p-3 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm rounded-lg">
-                      <div className="text-sm text-slate-400 ">Item</div>
-                      <div className="font-semibold text-slate-50 ">{transferItem.name}</div>
-                      <div className="text-xs text-slate-400 mt-1">Current Stock: {transferItem.quantity} {transferItem.unit}</div>
+                  <div className="mb-4 p-3 bg-muted/50 border border-border rounded-lg">
+                      <div className="text-sm text-muted-foreground">Item</div>
+                      <div className="font-semibold text-foreground">{transferItem.name}</div>
+                      <div className="text-xs text-muted-foreground mt-1">Current Stock: {transferItem.quantity} {transferItem.unit}</div>
                   </div>
 
                   <div className="space-y-4">
                       <div>
-                          <label className="block text-sm font-medium text-slate-200  mb-1">Transfer Quantity</label>
+                          <label className="block text-sm font-medium text-foreground mb-1">Transfer Quantity</label>
                           <input 
                             type="number" 
                             min="1"
                             max={transferItem.quantity}
-                            className="w-full px-3 py-2 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  rounded-lg outline-none"
+                            className="w-full px-3 py-2 bg-background border border-border rounded-lg outline-none text-foreground"
                             value={transferQty}
                             onChange={(e) => setTransferQty(parseInt(e.target.value) || 0)}
                           />
                       </div>
                       <div>
-                          <label className="block text-sm font-medium text-slate-200  mb-1">Destination Site</label>
+                          <label className="block text-sm font-medium text-foreground mb-1">Destination Site</label>
                           <select 
-                            className="w-full px-3 py-2 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  rounded-lg outline-none"
+                            className="w-full px-3 py-2 bg-background border border-border rounded-lg outline-none text-foreground"
                             value={transferDest}
                             onChange={(e) => setTransferDest(e.target.value)}
                           >
@@ -626,10 +625,10 @@ const StockView: React.FC<StockViewProps> = ({ items, suppliers, onUpdateQuantit
                   </div>
 
                   <div className="flex justify-end space-x-3 pt-6">
-                      <button onClick={() => setTransferItem(null)} className="px-4 py-2 text-slate-300  hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg">Cancel</button>
+                      <button onClick={() => setTransferItem(null)} className="px-4 py-2 text-muted-foreground hover:bg-muted rounded-lg">Cancel</button>
                       <button 
                         onClick={handleTransfer}
-                        className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                        className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90"
                         disabled={transferQty > transferItem.quantity || transferQty <= 0}
                       >
                           Confirm Transfer

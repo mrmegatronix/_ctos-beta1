@@ -1,13 +1,36 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { 
-  ChevronLeft, ChevronRight, ChevronDown, Calendar as CalendarIcon, 
-  Menu, Bell, Settings, Search, Plus, Moon, Sun, Download, LogIn, LogOut,
-  Users, ClipboardList, Utensils, Boxes, Share2, LayoutGrid, Truck, Wrench,
-  Music, PartyPopper, DollarSign, Globe, Monitor, FileText, FolderOpen, Home,
-  BookOpen, ShieldAlert, Umbrella, Tv, Loader2, Clock as ClockIcon, TrendingUp,
-  Smartphone, Sliders, Crown, Shield, UploadCloud, Database, ShoppingCart
-} from 'lucide-react';
+import {
+  RiArrowDownSLine as ChevronDown,
+  RiCalendarLine as CalendarIcon,
+  RiMenuLine as Menu,
+  RiSettings3Line as Settings,
+  RiMoonLine as Moon,
+  RiSunLine as Sun,
+  RiLogoutBoxLine as LogOut,
+  RiGroupLine as Users,
+  RiClipboardLine as ClipboardList,
+  RiRestaurantLine as Utensils,
+  RiArchiveLine as Boxes,
+  RiTruckLine as Truck,
+  RiToolsLine as Wrench,
+  RiMusic2Line as Music,
+  RiGlobalLine as Globe,
+  RiComputerLine as Monitor,
+  RiHomeLine as Home,
+  RiBookOpenLine as BookOpen,
+  RiAlertLine as ShieldAlert,
+  RiUmbrellaLine as Umbrella,
+  RiTvLine as Tv,
+  RiTimeLine as ClockIcon,
+  RiVipCrownLine as Crown,
+  RiUploadCloudLine as UploadCloud,
+  RiDatabase2Line as Database,
+  RiShoppingCartLine as ShoppingCart,
+} from '@remixicon/react';
+import SkeletonScreen from './components/SkeletonScreen';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { TeamMember, CalendarEvent, ViewMode, UserProfile, AppModule, AppMode, RosterShift, StockItem, Booking, Supplier, MaintenanceTask, EntertainmentEvent, FunctionBooking, CashUpRecord, FileItem, LeaveRequest, Recipe, IncidentReport, LostItem, TVScheduleItem, MediaSlide, TimesheetEntry, isMasterAdmin, isAdminOrAbove, Invoice, canAccessOffice, isSupervisorOrAbove, isAdmin, isSuperAdmin, WastageRecord } from './types';
 import MediaView from './components/MediaView';
 import TimesheetsView from './components/TimesheetsView';
@@ -139,6 +162,14 @@ const App: React.FC = () => {
   const [googleUser, setGoogleUser] = useState<UserProfile | null>(null);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [isViewLoading, setIsViewLoading] = useState(false);
+
+  // Sync data-mode attribute for FOH / BOH / Office theme tokens
+  useEffect(() => {
+    const modeAttr = appMode.toLowerCase();
+    document.documentElement.setAttribute('data-mode', modeAttr);
+    localStorage.setItem('ctos_mode', modeAttr);
+  }, [appMode]);
 
   // Clock effect
   useEffect(() => {
@@ -383,7 +414,15 @@ const App: React.FC = () => {
   const themeLightBg = getThemeLightBg(appMode);
 
   // --- Handlers ---
+  const triggerViewSkeleton = () => {
+    setIsViewLoading(true);
+    setTimeout(() => setIsViewLoading(false), 220);
+  };
+
   const navigateModule = (mod: AppModule) => {
+    if (mod !== currentModule) {
+      triggerViewSkeleton();
+    }
     setCurrentModule(mod);
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       setIsSidebarOpen(false);
@@ -404,6 +443,7 @@ const App: React.FC = () => {
            }
        }
        setAppMode(mode);
+       triggerViewSkeleton();
        showNotification(`Switched to ${mode} Mode`, 'success');
        setIsSidebarOpen(true);
        setCurrentModule('dashboard');
@@ -816,78 +856,66 @@ const App: React.FC = () => {
 
 
 
-  // Determine dynamic container classes
-    // Determine dynamic container classes
-  let bgClass = "bg-gray-50 dark:bg-[#0B0F19]";
-  if (appMode === 'FOH') bgClass = "bg-slate-100 dark:bg-[#071312]";
-  if (appMode === 'BOH') bgClass = "bg-slate-100 dark:bg-emerald-950/30";
-  const containerClasses = `flex h-screen print:h-auto flex-col transition-colors duration-300 relative overflow-hidden ${bgClass} text-gray-900 dark:text-white`;
+  const containerClasses = `flex h-screen print:h-auto flex-col transition-colors duration-300 relative overflow-hidden bg-background text-foreground font-sans`;
 
   return (
     <div className={`${containerClasses}`}>
 
 
       {notification && (
-        <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-lg text-sm font-medium animate-in fade-in slide-in-from-top-4 ${notification.type === 'success' ? 'bg-gray-900 text-white dark:bg-white dark:text-slate-900' : 'bg-red-500 text-white'}`}>
+        <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-lg text-sm font-medium animate-in fade-in slide-in-from-top-4 ${notification.type === 'success' ? 'bg-primary text-primary-foreground' : 'bg-destructive text-white'}`}>
           {notification.message}
         </div>
       )}
 
       {/* Header */}
-      <header className={`flex items-center justify-between border-b border-gray-200 dark:border-white/5 bg-white/80 dark:bg-[#0B0F19]/80 backdrop-blur-xl px-3 sm:px-6 py-2.5 sm:py-3 sticky top-0 z-30 overflow-x-auto custom-scrollbar flex-shrink-0 print:hidden shadow-sm gap-2`}>
+      <header className="flex items-center justify-between border-b border-border bg-card/85 backdrop-blur-xl px-3 sm:px-6 py-2.5 sm:py-3 sticky top-0 z-30 overflow-x-auto custom-scrollbar flex-shrink-0 print:hidden shadow-sm gap-2">
         <div className="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
-          <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-600 dark:text-gray-400">
-            <Menu className="w-6 h-6" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="rounded-md text-muted-foreground hover:text-foreground">
+            <Menu className="w-5 h-5" />
+          </Button>
           
           <div className="flex items-center space-x-2 sm:space-x-3">
-             <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 ${
-                 appMode === "OFFICE" ? "border-indigo-500" : appMode === "FOH" ? "border-emerald-500" : "border-amber-500"
-             } shadow-sm bg-black flex items-center justify-center flex-shrink-0`}>
+             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border-2 border-primary shadow-sm bg-black flex items-center justify-center flex-shrink-0">
                <img src="https://placehold.co/400x400/000000/D4AF37?text=CT" alt="Logo" className="w-full h-full object-cover" />
              </div>
              <div className="hidden md:block">
                 <div className="flex items-center space-x-2">
-                    <h1 className="text-xl font-bold text-gray-900 dark:text-white leading-tight whitespace-nowrap">CTOS</h1>
-                    <div className={`flex items-center space-x-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${isOnline ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                        <div className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-green-500' : 'bg-red-500'} animate-pulse`}></div>
+                    <h1 className="font-heading text-xl font-bold text-foreground leading-tight whitespace-nowrap">CTOS</h1>
+                    <Badge variant={isOnline ? 'secondary' : 'destructive'} className="gap-1.5 text-[10px] font-bold uppercase rounded-full px-2 py-0.5">
+                        <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-destructive'} animate-pulse`} />
                         <span>{isOnline ? 'Online' : 'Offline'}</span>
-                    </div>
+                    </Badge>
                 </div>
              </div>
           </div>
 
-          <div className="h-6 w-px bg-gray-200 dark:bg-slate-700 mx-1 sm:mx-2 hidden md:block"></div>
+          <div className="h-6 w-px bg-border mx-1 sm:mx-2 hidden md:block"></div>
           
           {/* Mode Selection Buttons */}
-          <div className="flex bg-gray-100 dark:bg-slate-800 p-1 rounded-lg flex-shrink-0">
-              <button 
-                  onClick={() => setExplicitMode('OFFICE')}
-                  className={`px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap ${appMode === 'OFFICE' ? 'bg-indigo-500 text-white shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-slate-700'}`}
-              >
-                  OFFICE
-              </button>
-              <button 
-                  onClick={() => setExplicitMode('FOH')}
-                  className={`px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap ${appMode === 'FOH' ? 'bg-emerald-500 text-white shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-slate-700'}`}
-              >
-                  FOH
-              </button>
-              <button 
-                  onClick={() => setExplicitMode('BOH')}
-                  className={`px-2 sm:px-3 py-1.5 rounded-md text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap ${appMode === 'BOH' ? 'bg-amber-500 text-white shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-slate-700'}`}
-              >
-                  BOH
-              </button>
+          <div className="flex bg-muted p-1 rounded-md flex-shrink-0 gap-1">
+              {(['OFFICE', 'FOH', 'BOH'] as AppMode[]).map((m) => (
+                <button
+                  key={m}
+                  onClick={() => setExplicitMode(m)}
+                  className={`px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap ${
+                    appMode === m
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
           </div>
 
-          <div className="h-6 w-px bg-gray-200 dark:bg-slate-700 mx-2 hidden lg:block"></div>
+          <div className="h-6 w-px bg-border mx-2 hidden lg:block"></div>
           
-          <div className="hidden lg:flex items-center space-x-2 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-             <CalendarIcon className="w-5 h-5" />
-             <span className="font-medium">{formatDate(currentDate)}</span>
+          <div className="hidden lg:flex items-center space-x-2 text-muted-foreground whitespace-nowrap">
+             <CalendarIcon className="w-4 h-4" />
+             <span className="font-medium text-sm">{formatDate(currentDate)}</span>
           </div>
-           <div className="hidden sm:flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 font-mono whitespace-nowrap">
+           <div className="hidden sm:flex items-center space-x-2 text-primary font-mono whitespace-nowrap">
              <ClockIcon className="w-4 h-4 sm:w-5 sm:h-5" />
              <span className="font-bold text-sm sm:text-base">
                {currentTime.getHours().toString().padStart(2, '0')}
@@ -899,10 +927,10 @@ const App: React.FC = () => {
            </div>
         </div>
 
-        <div className="flex items-center space-x-4">
-          <button onClick={() => setIsDarkMode(!isDarkMode)} className="p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full" title="Toggle Dark Mode">
+        <div className="flex items-center space-x-3">
+          <Button variant="ghost" size="icon" onClick={() => setIsDarkMode(!isDarkMode)} className="rounded-full text-muted-foreground hover:text-foreground" title="Toggle Dark Mode">
             {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-          </button>
+          </Button>
           
           <div className="flex items-center space-x-3">
              <div className="relative">
@@ -946,91 +974,91 @@ const App: React.FC = () => {
         )}
 
         {/* Module Sidebar */}
-        <aside className={`fixed md:relative inset-y-0 left-0 z-40 md:z-20 ${isSidebarOpen ? 'w-72 md:w-64 translate-x-0' : '-translate-x-full md:translate-x-0 md:w-0'} flex-shrink-0 transition-all duration-300 ease-in-out bg-slate-900 md:bg-white md:dark:bg-[#111827]/80 backdrop-blur-xl border-r border-gray-200 dark:border-white/5 shadow-2xl md:shadow-none overflow-y-auto custom-scrollbar print:hidden`}>
+        <aside className={`fixed md:relative inset-y-0 left-0 z-40 md:z-20 ${isSidebarOpen ? 'w-72 md:w-64 translate-x-0' : '-translate-x-full md:translate-x-0 md:w-0'} flex-shrink-0 transition-all duration-300 ease-in-out bg-sidebar text-sidebar-foreground backdrop-blur-xl border-r border-sidebar-border shadow-2xl md:shadow-none overflow-y-auto custom-scrollbar print:hidden`}>
     <div className="p-4 space-y-2">
         {isFohMode ? (
             <div className="space-y-1.5 pb-8">
-                <div className="text-[10px] font-bold text-emerald-400/80 uppercase tracking-widest mb-2 px-3 mt-3 whitespace-nowrap">Floor Operations</div>
-                <button onClick={() => navigateModule("dashboard")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "dashboard" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <div className="text-[10px] font-bold text-primary uppercase tracking-widest mb-2 px-3 mt-3 whitespace-nowrap">Floor Operations</div>
+                <button onClick={() => navigateModule("dashboard")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "dashboard" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <Home className="w-5 h-5 flex-shrink-0" /><span className="truncate">Service Hub</span>
                 </button>
-                <button onClick={() => navigateModule("bookings")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "bookings" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("bookings")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "bookings" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <Utensils className="w-5 h-5 flex-shrink-0" /><span className="truncate">Table Reservations</span>
                 </button>
-                <button onClick={() => navigateModule("menus")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "menus" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("menus")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "menus" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <BookOpen className="w-5 h-5 flex-shrink-0" /><span className="truncate">Menus & Allergens</span>
                 </button>
-                <button onClick={() => navigateModule("pos")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "pos" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("pos")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "pos" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <Monitor className="w-5 h-5 flex-shrink-0" /><span className="truncate">POS System</span>
                 </button>
 
                 <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2 px-3 mt-5 whitespace-nowrap">Guest & Venue</div>
-                <button onClick={() => navigateModule("tvschedule")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "tvschedule" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("tvschedule")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "tvschedule" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <Tv className="w-5 h-5 flex-shrink-0" /><span className="truncate">TV Guide</span>
                 </button>
-                <button onClick={() => navigateModule("entertainment")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "entertainment" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("entertainment")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "entertainment" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <Music className="w-5 h-5 flex-shrink-0" /><span className="truncate">Entertainment</span>
                 </button>
-                <button onClick={() => navigateModule("venueinfo")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "venueinfo" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("venueinfo")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "venueinfo" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <Globe className="w-5 h-5 flex-shrink-0" /><span className="truncate">Venue Info</span>
                 </button>
-                <button onClick={() => navigateModule("transport")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "transport" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("transport")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "transport" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <Truck className="w-5 h-5 flex-shrink-0" /><span className="truncate">Local Transport</span>
                 </button>
 
                 <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2 px-3 mt-5 whitespace-nowrap">Shift & Compliance</div>
-                <button onClick={() => navigateModule("timeclock")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "timeclock" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("timeclock")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "timeclock" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <ClockIcon className="w-5 h-5 flex-shrink-0" /><span className="truncate">Timeclock</span>
                 </button>
-                <button onClick={() => navigateModule("roster")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "roster" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("roster")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "roster" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <Users className="w-5 h-5 flex-shrink-0" /><span className="truncate">Staff Roster</span>
                 </button>
-                <button onClick={() => navigateModule("incidents")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "incidents" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("incidents")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "incidents" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <ShieldAlert className="w-5 h-5 flex-shrink-0" /><span className="truncate">Incident Log</span>
                 </button>
-                <button onClick={() => navigateModule("lostfound")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "lostfound" ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("lostfound")} className={`w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${currentModule === "lostfound" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-300 md:text-slate-700 md:dark:text-slate-300 hover:bg-slate-800 md:hover:bg-slate-100 md:dark:hover:bg-slate-800"}`}>
                     <Umbrella className="w-5 h-5 flex-shrink-0" /><span className="truncate">Lost & Found</span>
                 </button>
             </div>
         ) : appMode === "BOH" ? (
             <div className="space-y-2">
                 <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3 px-3 mt-4">Back of House</div>
-                <button onClick={() => navigateModule("dashboard")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "dashboard" ? "bg-amber-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("dashboard")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "dashboard" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                     <Home className="w-5 h-5" /><span>Kitchen Hub</span>
                 </button>
-                <button onClick={() => navigateModule("recipes")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "recipes" ? "bg-amber-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("recipes")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "recipes" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                     <BookOpen className="w-5 h-5" /><span>Recipes</span>
                 </button>
-                <button onClick={() => navigateModule("menus")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "menus" ? "bg-amber-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("menus")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "menus" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                     <BookOpen className="w-5 h-5" /><span>Menus & Allergens</span>
                 </button>
-                <button onClick={() => navigateModule("maintenance")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "maintenance" ? "bg-amber-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("maintenance")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "maintenance" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                     <Wrench className="w-5 h-5" /><span>Maintenance</span>
                 </button>
-                <button onClick={() => navigateModule("timeclock")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "timeclock" ? "bg-amber-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("timeclock")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "timeclock" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                     <ClockIcon className="w-5 h-5" /><span>Timeclock</span>
                 </button>
 
                 <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3 px-3 mt-6">Inventory Hub</div>
-                <button onClick={() => navigateModule("stock")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "stock" ? "bg-amber-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("stock")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "stock" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                     <Boxes className="w-5 h-5" /><span>Products & Stock</span>
                 </button>
-                <button onClick={() => navigateModule("stocktake")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "stocktake" ? "bg-amber-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("stocktake")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "stocktake" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                     <ClipboardList className="w-5 h-5" /><span>Stocktaking</span>
                 </button>
-                <button onClick={() => navigateModule("ordering")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "ordering" ? "bg-amber-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("ordering")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "ordering" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                     <ShoppingCart className="w-5 h-5" /><span>Purchase Orders</span>
                 </button>
             </div>
         ) : (
             <div className="space-y-2 pb-10">
                 <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3 px-3 mt-4">Management</div>
-                <button onClick={() => navigateModule("dashboard")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "dashboard" ? "bg-indigo-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                <button onClick={() => navigateModule("dashboard")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "dashboard" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                     <Home className="w-5 h-5" /><span>Dashboard</span>
                 </button>
                 {/* Events & Bookings */}
                 <div className="mb-2">
-                    <button onClick={() => setOpenAccordion(openAccordion === "events" ? null : "events")} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${openAccordion === "events" ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                    <button onClick={() => setOpenAccordion(openAccordion === "events" ? null : "events")} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${openAccordion === "events" ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                         <div className="flex items-center space-x-3">
                             <CalendarIcon className="w-5 h-5" /><span>Events & Bookings</span>
                         </div>
@@ -1039,7 +1067,7 @@ const App: React.FC = () => {
                     {openAccordion === "events" && (
                         <div className="pl-12 pr-4 py-2 space-y-1">
                             {[{ id: "calendar", label: "Venue Calendar" }, { id: "bookings", label: "Table Reservations" }, { id: "functions", label: "Private Functions" }, { id: "entertainment", label: "Entertainment" }].map(link => (
-                                <button key={link.id} onClick={() => navigateModule(link.id)} className={`w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${currentModule === link.id ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
+                                <button key={link.id} onClick={() => navigateModule(link.id)} className={`w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${currentModule === link.id ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
                                     <span>{link.label}</span>
                                 </button>
                             ))}
@@ -1049,7 +1077,7 @@ const App: React.FC = () => {
 
                 {/* Staff & Labour */}
                 <div className="mb-2">
-                    <button onClick={() => setOpenAccordion(openAccordion === "staff" ? null : "staff")} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${openAccordion === "staff" ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                    <button onClick={() => setOpenAccordion(openAccordion === "staff" ? null : "staff")} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${openAccordion === "staff" ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                         <div className="flex items-center space-x-3">
                             <Users className="w-5 h-5" /><span>Staff & Labour</span>
                         </div>
@@ -1058,7 +1086,7 @@ const App: React.FC = () => {
                     {openAccordion === "staff" && (
                         <div className="pl-12 pr-4 py-2 space-y-1">
                             {[{ id: "staff", label: "Team Directory" }, { id: "roster", label: "Rostering" }, { id: "timeclock", label: "Timeclock" }, { id: "timesheets", label: "Timesheets" }].map(link => (
-                                <button key={link.id} onClick={() => navigateModule(link.id)} className={`w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${currentModule === link.id ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
+                                <button key={link.id} onClick={() => navigateModule(link.id)} className={`w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${currentModule === link.id ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
                                     <span>{link.label}</span>
                                 </button>
                             ))}
@@ -1068,7 +1096,7 @@ const App: React.FC = () => {
 
                 {/* Inventory */}
                 <div className="mb-2">
-                    <button onClick={() => setOpenAccordion(openAccordion === "inventory" ? null : "inventory")} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${openAccordion === "inventory" ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                    <button onClick={() => setOpenAccordion(openAccordion === "inventory" ? null : "inventory")} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${openAccordion === "inventory" ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                         <div className="flex items-center space-x-3">
                             <Boxes className="w-5 h-5" /><span>Inventory</span>
                         </div>
@@ -1077,7 +1105,7 @@ const App: React.FC = () => {
                     {openAccordion === "inventory" && (
                         <div className="pl-12 pr-4 py-2 space-y-1">
                             {[{ id: "stock", label: "Products & Stock" }, { id: "menus", label: "Menus & Allergens" }, { id: "ordering", label: "Purchase Orders" }, { id: "stocktake", label: "Stocktaking" }, { id: "suppliers", label: "Suppliers" }, { id: "recipes", label: "Recipes" }].map(link => (
-                                <button key={link.id} onClick={() => navigateModule(link.id)} className={`w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${currentModule === link.id ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
+                                <button key={link.id} onClick={() => navigateModule(link.id)} className={`w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${currentModule === link.id ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
                                     <span>{link.label}</span>
                                 </button>
                             ))}
@@ -1087,7 +1115,7 @@ const App: React.FC = () => {
                 
                 {/* Integrations & Screens */}
                 <div className="mb-2">
-                    <button onClick={() => setOpenAccordion(openAccordion === "integrations" ? null : "integrations")} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${openAccordion === "integrations" ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                    <button onClick={() => setOpenAccordion(openAccordion === "integrations" ? null : "integrations")} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${openAccordion === "integrations" ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                         <div className="flex items-center space-x-3">
                             <Monitor className="w-5 h-5" /><span>Integrations & Screens</span>
                         </div>
@@ -1096,7 +1124,7 @@ const App: React.FC = () => {
                     {openAccordion === "integrations" && (
                         <div className="pl-12 pr-4 py-2 space-y-1">
                             {[{ id: "media", label: "Adverts & Media" }, { id: "ctmatrix", label: "CT Matrix" }, { id: "ctsc", label: "CTSC Console" }].map(link => (
-                                <button key={link.id} onClick={() => navigateModule(link.id)} className={`w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${currentModule === link.id ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
+                                <button key={link.id} onClick={() => navigateModule(link.id)} className={`w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${currentModule === link.id ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
                                     <span>{link.label}</span>
                                 </button>
                             ))}
@@ -1106,7 +1134,7 @@ const App: React.FC = () => {
 
                 {/* Operations */}
                 <div className="mb-2">
-                    <button onClick={() => setOpenAccordion(openAccordion === "ops" ? null : "ops")} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${openAccordion === "ops" ? "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-400" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                    <button onClick={() => setOpenAccordion(openAccordion === "ops" ? null : "ops")} className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-colors ${openAccordion === "ops" ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                         <div className="flex items-center space-x-3">
                             <Wrench className="w-5 h-5" /><span>Operations</span>
                         </div>
@@ -1115,7 +1143,7 @@ const App: React.FC = () => {
                     {openAccordion === "ops" && (
                         <div className="pl-12 pr-4 py-2 space-y-1">
                             {[{ id: "tvschedule", label: "TV Guide" }, { id: "incidents", label: "Incident Log" }, { id: "maintenance", label: "Maintenance" }, { id: "lostfound", label: "Lost & Found" }, { id: "documents", label: "Documents" }, { id: "venueinfo", label: "Venue Info" }, { id: "transport", label: "Local Transport" }].map(link => (
-                                <button key={link.id} onClick={() => navigateModule(link.id)} className={`w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${currentModule === link.id ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
+                                <button key={link.id} onClick={() => navigateModule(link.id)} className={`w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${currentModule === link.id ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50"}`}>
                                     <span>{link.label}</span>
                                 </button>
                             ))}
@@ -1129,10 +1157,10 @@ const App: React.FC = () => {
                       <Crown className="w-3.5 h-3.5" />
                       <span>Master Admin</span>
                     </div>
-                    <button onClick={() => navigateModule("settings")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "settings" ? "bg-amber-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                    <button onClick={() => navigateModule("settings")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "settings" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                         <Settings className="w-5 h-5" /><span>System & Permissions</span>
                     </button>
-                    <button onClick={() => navigateModule("masterdata")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "masterdata" ? "bg-amber-600 text-white shadow-md" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
+                    <button onClick={() => navigateModule("masterdata")} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${currentModule === "masterdata" ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"}`}>
                         <Database className="w-5 h-5" /><span>Master Data Editor</span>
                     </button>
                     <button onClick={() => setIsPublicUploadOpen(true)} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-xs font-bold text-amber-600 dark:text-amber-300 hover:bg-amber-500/10 border border-amber-500/20 transition-all mt-1">
@@ -1148,6 +1176,11 @@ const App: React.FC = () => {
 
         {/* Main Content Area */}
         <main className="flex-1 flex flex-col overflow-hidden print:h-auto print:overflow-visible relative">
+          {isViewLoading && (
+            <div className="absolute inset-0 z-40 overflow-y-auto p-6 bg-background/95 backdrop-blur-sm">
+              <SkeletonScreen variant={currentModule === 'timeclock' ? 'clock' : currentModule === 'dashboard' ? 'dashboard' : 'full'} />
+            </div>
+          )}
           
           {currentModule === 'category-hub' && currentCategoryHub && (
             <CategoryHubView 
@@ -1208,6 +1241,7 @@ const App: React.FC = () => {
               <CTClockView
                   staff={teamMembers}
                   currentUser={currentUser}
+                  mode={appMode}
                   onPunchSuccess={(entry) => {
                       if (entry && entry.clockIn) {
                           const newEntry: TimesheetEntry = {

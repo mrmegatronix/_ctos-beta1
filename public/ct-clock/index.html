@@ -1,18 +1,74 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark" data-mode="office">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coasters Tavern - Shift Clock-In & PAYE Portal</title>
-    <!-- Outfit Font for Modern Premium Feel -->
+    <!-- Inter Font (shadcn/ui b1a1fzrXn) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <!-- Lucide Icons for Clean Modern UI -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Remix Icon CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
 </head>
 <body>
+    <!-- Skeleton Loading Overlay -->
+    <div id="skeleton-overlay" class="skeleton-overlay is-visible no-print" role="status" aria-busy="true" aria-label="Loading view">
+        <div class="skeleton-shell">
+            <!-- Pattern 1: Profile Header -->
+            <div class="skeleton-profile-header">
+                <div class="skeleton skeleton--circle" aria-hidden="true"></div>
+                <div class="skeleton-profile-meta">
+                    <div class="skeleton skeleton--text" style="width: 55%;" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text-sm" style="width: 38%;" aria-hidden="true"></div>
+                </div>
+            </div>
+            <!-- Pattern 2: 3-col Card Grid -->
+            <div class="skeleton-card-grid">
+                <div class="skeleton-card-item">
+                    <div class="skeleton skeleton--image" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text" style="width: 75%;" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text-sm" style="width: 50%;" aria-hidden="true"></div>
+                </div>
+                <div class="skeleton-card-item">
+                    <div class="skeleton skeleton--image" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text" style="width: 80%;" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text-sm" style="width: 45%;" aria-hidden="true"></div>
+                </div>
+                <div class="skeleton-card-item">
+                    <div class="skeleton skeleton--image" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text" style="width: 70%;" aria-hidden="true"></div>
+                    <div class="skeleton skeleton--text-sm" style="width: 55%;" aria-hidden="true"></div>
+                </div>
+            </div>
+            <!-- Pattern 3: Content List -->
+            <div class="skeleton-content-list">
+                <div class="skeleton-list-row">
+                    <div class="skeleton skeleton--circle" aria-hidden="true"></div>
+                    <div class="skeleton-list-lines">
+                        <div class="skeleton skeleton--text" style="width: 45%;" aria-hidden="true"></div>
+                        <div class="skeleton skeleton--text-sm" style="width: 28%;" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <div class="skeleton-list-row">
+                    <div class="skeleton skeleton--circle" aria-hidden="true"></div>
+                    <div class="skeleton-list-lines">
+                        <div class="skeleton skeleton--text" style="width: 52%;" aria-hidden="true"></div>
+                        <div class="skeleton skeleton--text-sm" style="width: 34%;" aria-hidden="true"></div>
+                    </div>
+                </div>
+                <div class="skeleton-list-row">
+                    <div class="skeleton skeleton--circle" aria-hidden="true"></div>
+                    <div class="skeleton-list-lines">
+                        <div class="skeleton skeleton--text" style="width: 40%;" aria-hidden="true"></div>
+                        <div class="skeleton skeleton--text-sm" style="width: 25%;" aria-hidden="true"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <header class="app-header no-print">
         <div class="header-logo">
             <img src="logo.png" alt="Coasters Tavern Logo" class="header-logo-img">
@@ -23,25 +79,35 @@
         </div>
         <nav class="app-nav">
             <button class="nav-btn active" id="nav-btn-terminal" onclick="switchView('terminal')">
-                <i data-lucide="tablet"></i> Venue PIN Terminal
+                <i class="ri-tablet-line"></i> Venue PIN Terminal
             </button>
             <button class="nav-btn" id="nav-btn-admin" onclick="checkAdminAccess()">
-                <i data-lucide="shield-check"></i> Manager / PAYE Portal
+                <i class="ri-shield-check-line"></i> Manager / PAYE Portal
             </button>
             <a class="nav-btn" href="mobile.html" style="text-decoration:none; font-size:0.82rem;">
-                <i data-lucide="smartphone"></i> Staff Mobile App
+                <i class="ri-smartphone-line"></i> Staff Mobile App
             </a>
         </nav>
-        <div class="header-share">
-            <button class="nav-btn btn-outline" id="share-btn" onclick="toggleShareQR(event)">
-                <i data-lucide="qr-code"></i> Share QR
+        <div class="header-controls">
+            <div class="mode-switcher" role="group" aria-label="Operational Mode">
+                <button type="button" class="mode-pill" data-mode-btn="foh" onclick="setAppMode('foh')" title="Front of House (Emerald)">FOH</button>
+                <button type="button" class="mode-pill" data-mode-btn="boh" onclick="setAppMode('boh')" title="Back of House (Amber)">BOH</button>
+                <button type="button" class="mode-pill active" data-mode-btn="office" onclick="setAppMode('office')" title="Office / Admin (Sky)">Office</button>
+            </div>
+            <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleColorTheme()" title="Toggle Light/Dark Mode" aria-label="Toggle Light or Dark Mode">
+                <i class="ri-sun-line" id="theme-toggle-icon"></i>
             </button>
-            <div class="qr-dropdown card" id="share-qr-dropdown" style="display: none;">
-                <h4>Portal QR Link</h4>
-                <div class="qr-code-img-wrapper">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://mrmegatronix.github.io/_ct-CLOCK/" alt="App QR Code">
+            <div class="header-share">
+                <button class="nav-btn btn-outline" id="share-btn" onclick="toggleShareQR(event)">
+                    <i class="ri-qr-code-line"></i> Share QR
+                </button>
+                <div class="qr-dropdown card" id="share-qr-dropdown" style="display: none;">
+                    <h4>Portal QR Link</h4>
+                    <div class="qr-code-img-wrapper">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://mrmegatronix.github.io/_ct-CLOCK/" alt="App QR Code">
+                    </div>
+                    <p>Scan to open portal on your mobile phone</p>
                 </div>
-                <p>Scan to open portal on your mobile phone</p>
             </div>
         </div>
     </header>
@@ -52,14 +118,14 @@
             <div class="terminal-container card">
                 <div class="terminal-header">
                     <div class="terminal-logo">
-                        <i data-lucide="tablet"></i>
+                        <i class="ri-tablet-line"></i>
                         <div>
                             <h2>Coasters Tavern</h2>
                             <span>Wall Terminal Clock-In</span>
                         </div>
                     </div>
-                    <div class="terminal-status" style="display:flex; align-items:center; gap:14px;"><span id="live-time" style="font-family:monospace; font-size:1.35rem; font-weight:700; color:var(--color-primary); letter-spacing:1px; white-space:nowrap;">00:00:00</span>
-                        <span class="badge badge-success"><i data-lucide="check-circle-2"></i> Fixed Geofence Verified</span>
+                    <div class="terminal-status" style="display:flex; align-items:center; gap:14px;"><span id="live-time" style="font-family:monospace; font-size:1.35rem; font-weight:700; color:var(--color-primary); letter-spacing:1px; white-space:nowrap;">00<span class="clock-colon">:</span>00<span class="clock-colon">:</span>00</span>
+                        <span class="badge badge-success"><i class="ri-checkbox-circle-line"></i> Fixed Geofence Verified</span>
                     </div>
                 </div>
 
@@ -81,14 +147,14 @@
                             <button class="key-btn" onclick="appendPin('9')">9</button>
                             <button class="key-btn danger" onclick="clearPin()">C</button>
                             <button class="key-btn" onclick="appendPin('0')">0</button>
-                            <button class="key-btn success" onclick="submitPin()"><i data-lucide="arrow-right"></i></button>
+                            <button class="key-btn success" onclick="submitPin()"><i class="ri-arrow-right-line"></i></button>
                         </div>
                     </div>
 
                     <!-- Right Side: Active Terminal Status / Roster -->
                     <div class="terminal-info">
                         <h3>Terminal Status & Activity</h3>
-                        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 15px; box-sizing: border-box;">
+                        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: var(--border-radius-md); padding: 15px; font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 15px; box-sizing: border-box;">
                             <p style="margin-bottom: 10px; display: flex; align-items: center; gap: 6px; color: #4ade80;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; box-shadow: 0 0 8px #4ade80;"></span> Active Terminal Status</p>
                             <p style="margin-bottom: 8px;"><strong>Location:</strong> 1 Daniels Road Redwood</p>
                             <p><strong>Geofence check:</strong> Enabled (Within boundary)</p>
@@ -106,21 +172,21 @@
             <!-- Summary Stats (No Print) -->
             <div class="stats-row no-print">
                 <div class="stat-card card">
-                    <div class="stat-icon info"><i data-lucide="users"></i></div>
+                    <div class="stat-icon info"><i class="ri-group-line"></i></div>
                     <div class="stat-content">
                         <span class="stat-label">On Shift Now</span>
                         <h2 id="stat-on-shift">0</h2>
                     </div>
                 </div>
                 <div class="stat-card card text-danger">
-                    <div class="stat-icon warning" id="stat-flagged-icon"><i data-lucide="alert-triangle"></i></div>
+                    <div class="stat-icon warning" id="stat-flagged-icon"><i class="ri-alert-line"></i></div>
                     <div class="stat-content">
                         <span class="stat-label">Red Flagged Shifts</span>
                         <h2 id="stat-flagged">0</h2>
                     </div>
                 </div>
                 <div class="stat-card card">
-                    <div class="stat-icon success"><i data-lucide="calendar"></i></div>
+                    <div class="stat-icon success"><i class="ri-calendar-line"></i></div>
                     <div class="stat-content">
                         <span class="stat-label">Pending Holidays</span>
                         <h2 id="stat-holidays">0</h2>
@@ -131,12 +197,12 @@
             <!-- Tabbed Panel in Admin -->
             <div class="admin-tabs-container card">
                 <div class="admin-tabs no-print">
-                    <button class="admin-tab-btn active" id="tab-paye" onclick="switchAdminTab('paye')"><i data-lucide="dollar-sign"></i> PAYE Weekly Summary</button>
-                    <button class="admin-tab-btn" id="tab-logs" onclick="switchAdminTab('logs')"><i data-lucide="history"></i> Geofence Clock-In Logs</button>
-                    <button class="admin-tab-btn" id="tab-roster" onclick="switchAdminTab('roster')"><i data-lucide="calendar"></i> Roster Planner</button>
-                    <button class="admin-tab-btn" id="tab-approvals" onclick="switchAdminTab('approvals')"><i data-lucide="check-square"></i> Shift Approvals</button>
-                    <button class="admin-tab-btn" id="tab-holidays" onclick="switchAdminTab('holidays')"><i data-lucide="calendar"></i> Holiday Approvals</button>
-                    <button class="admin-tab-btn" id="tab-pins" onclick="switchAdminTab('pins')"><i data-lucide="key"></i> Employee PINs</button>
+                    <button class="admin-tab-btn active" id="tab-paye" onclick="switchAdminTab('paye')"><i class="ri-money-dollar-circle-line"></i> PAYE Weekly Summary</button>
+                    <button class="admin-tab-btn" id="tab-logs" onclick="switchAdminTab('logs')"><i class="ri-history-line"></i> Geofence Clock-In Logs</button>
+                    <button class="admin-tab-btn" id="tab-roster" onclick="switchAdminTab('roster')"><i class="ri-calendar-line"></i> Roster Planner</button>
+                    <button class="admin-tab-btn" id="tab-approvals" onclick="switchAdminTab('approvals')"><i class="ri-checkbox-line"></i> Shift Approvals</button>
+                    <button class="admin-tab-btn" id="tab-holidays" onclick="switchAdminTab('holidays')"><i class="ri-calendar-line"></i> Holiday Approvals</button>
+                    <button class="admin-tab-btn" id="tab-pins" onclick="switchAdminTab('pins')"><i class="ri-key-2-line"></i> Employee PINs</button>
                 </div>
 
                 <!-- Admin Tab Content 1: PAYE Summary (Printable) -->
@@ -147,8 +213,8 @@
                             <p>End of week report showing aggregated regular and overtime hours, gross earnings, and PAYE tax deductions.</p>
                         </div>
                         <div class="actions">
-                            <button class="btn btn-outline" onclick="window.print()"><i data-lucide="printer"></i> PDF Summary</button>
-                            <button class="btn btn-primary" onclick="exportToCSV()"><i data-lucide="download"></i> Export CSV</button>
+                            <button class="btn btn-outline" onclick="window.print()"><i class="ri-printer-line"></i> PDF Summary</button>
+                            <button class="btn btn-primary" onclick="exportToCSV()"><i class="ri-download-2-line"></i> Export CSV</button>
                         </div>
                     </div>
 
@@ -269,7 +335,7 @@
                                     <input type="time" id="roster-end" required value="17:00" style="width:100%; padding:8px; background-color:rgba(0,0,0,0.3)">
                                 </div>
                             </div>
-                            <button type="submit" class="btn btn-primary" style="margin-top:12px;"><i data-lucide="plus"></i> Add Scheduled Shift</button>
+                            <button type="submit" class="btn btn-primary" style="margin-top:12px;"><i class="ri-add-line"></i> Add Scheduled Shift</button>
                         </form>
                     </div>
                     <div class="table-responsive">

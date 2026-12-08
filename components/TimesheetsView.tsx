@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Save, CheckCircle, AlertCircle, Calendar as CalendarIcon, Users, Clock, Table, DollarSign, Lock } from 'lucide-react';
+import { RiFileTextLine, RiSaveLine, RiCheckboxCircleLine, RiErrorWarningLine, RiCalendarLine, RiGroupLine, RiTimeLine, RiTableLine } from '@remixicon/react';
 import { TeamMember, TimesheetEntry, RosterShift, canViewWageRates } from '../types';
 import { formatTime } from '../utils';
 import { exportToGoogleSheets } from '../services/googleService';
@@ -60,28 +60,28 @@ const TimesheetsView: React.FC<TimesheetsViewProps> = ({ staff, shifts, currentU
   };
 
   return (
-    <div className="flex h-full flex-col p-6 space-y-6 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm /50 overflow-y-auto">
+    <div className="flex h-full flex-col p-6 space-y-6 bg-background text-foreground overflow-y-auto">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-slate-50 ">Staff Timesheets</h2>
-          <p className="text-sm text-slate-400">Verify worked hours against the rostered schedule</p>
+          <h2 className="text-2xl font-bold text-foreground">Staff Timesheets</h2>
+          <p className="text-sm text-muted-foreground">Verify worked hours against the rostered schedule</p>
         </div>
         <div className="flex space-x-3">
             <button 
               onClick={handleExportSheets}
               disabled={isExporting}
-              className="flex items-center space-x-2 px-4 py-2 bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900/40 dark:hover:bg-emerald-800/60 text-emerald-700 dark:text-emerald-400 rounded-lg font-medium transition-colors text-sm disabled:opacity-50"
+              className="flex items-center space-x-2 px-4 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 rounded-lg font-medium transition-colors text-sm disabled:opacity-50 border border-emerald-500/30"
             >
-              <Table className={`w-4 h-4 ${isExporting ? 'animate-pulse' : ''}`} />
+              <RiTableLine className={`w-4 h-4 ${isExporting ? 'animate-pulse' : ''}`} />
               <span>{isExporting ? 'Exporting...' : 'Export to Sheets'}</span>
             </button>
             <div className="relative">
-                <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <RiCalendarLine className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input 
                     type="date" 
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
-                    className="pl-10 pr-4 py-2 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                    className="pl-10 pr-4 py-2 bg-card text-card-foreground border border-border rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none"
                 />
             </div>
             <button 
@@ -108,27 +108,27 @@ const TimesheetsView: React.FC<TimesheetsViewProps> = ({ staff, shifts, currentU
                 }
               }}
             >
-                <Save className="w-4 h-4" />
+                <RiSaveLine className="w-4 h-4" />
                 <span>Save All Entries</span>
             </button>
         </div>
       </div>
 
-      <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  rounded-xl shadow-lg border border-white/5  overflow-hidden">
+      <div className="bg-card text-card-foreground rounded-xl shadow-lg border border-border overflow-hidden">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm /80 border-b border-white/5 ">
-              <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Staff Member</th>
-              <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Rostered Shift</th>
-              <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider text-center">Rostered Hrs</th>
-              <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider text-center">Actual Hours</th>
-              <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider text-center">Rate</th>
-              <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider text-center">Wage Cost</th>
-              <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-4 text-xs font-semibold text-gray-400 uppercase tracking-wider text-right">Action</th>
+            <tr className="bg-muted/50 border-b border-border">
+              <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Staff Member</th>
+              <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Rostered Shift</th>
+              <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-center">Rostered Hrs</th>
+              <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-center">Actual Hours</th>
+              <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-center">Rate</th>
+              <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-center">Wage Cost</th>
+              <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
+              <th className="px-6 py-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
+          <tbody className="divide-y divide-border">
             {staff.filter(s => s.visible).map(member => {
               const shift = shiftsForDay.find(s => s.staffId === member.id);
               const rosteredHrs = shift ? calculateRosteredHours(shift.start, shift.end) : 0;
@@ -140,33 +140,33 @@ const TimesheetsView: React.FC<TimesheetsViewProps> = ({ staff, shifts, currentU
               const wageCost = paidHrs * rate;
               
               return (
-                <tr key={member.id} className="hover:bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm dark:hover:bg-slate-700/30 transition-colors">
+                <tr key={member.id} className="hover:bg-muted/40 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center space-x-3">
                       <div className={`w-8 h-8 rounded-full bg-${member.color}-100 flex items-center justify-center`}>
                         <img src={member.avatar} alt={member.name} className="w-6 h-6 rounded-full" />
                       </div>
                       <div>
-                        <div className="text-sm font-bold text-slate-50  flex items-center">
+                        <div className="text-sm font-bold text-foreground flex items-center">
                             {member.name}
                             {member.isDemo && <span className="ml-2 text-[8px] bg-lime-300 text-lime-900 px-1 py-0.5 rounded font-black uppercase">Demo</span>}
                         </div>
-                        <div className="text-xs text-slate-400">{member.role}</div>
+                        <div className="text-xs text-muted-foreground">{member.role}</div>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4">
                     {shift ? (
-                      <div className="text-sm text-slate-300  flex items-center space-x-2">
-                        <Clock className="w-3.5 h-3.5 opacity-50" />
+                      <div className="text-sm text-foreground flex items-center space-x-2">
+                        <RiTimeLine className="w-3.5 h-3.5 opacity-50" />
                         <span>{formatTime(shift.start)} - {formatTime(shift.end)}</span>
                       </div>
                     ) : (
-                      <span className="text-xs text-gray-400 italic">No shift rostered</span>
+                      <span className="text-xs text-muted-foreground italic">No shift rostered</span>
                     )}
                   </td>
                   <td className="px-6 py-4 text-center">
-                    <span className="text-sm font-medium text-slate-400">{rosteredHrs || '-'}</span>
+                    <span className="text-sm font-medium text-muted-foreground">{rosteredHrs || '-'}</span>
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex justify-center">
@@ -174,12 +174,12 @@ const TimesheetsView: React.FC<TimesheetsViewProps> = ({ staff, shifts, currentU
                             type="number" 
                             step="0.5"
                             placeholder="0.0"
-                            className="w-20 px-3 py-1 text-center bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  rounded-md text-sm font-bold focus:ring-2 focus:ring-indigo-500 outline-none"
+                            className="w-20 px-3 py-1 text-center bg-background text-foreground border border-border rounded-md text-sm font-bold focus:ring-2 focus:ring-primary outline-none"
                             onChange={(e) => handleHourChange(member.id, e.target.value)}
                         />
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-center text-xs font-semibold text-slate-300">
+                  <td className="px-6 py-4 text-center text-xs font-semibold text-foreground">
                     {canSeeWages ? `$${rate.toFixed(2)}` : '••••'}
                   </td>
                   <td className="px-6 py-4 text-center text-xs font-bold text-emerald-400">
@@ -188,16 +188,16 @@ const TimesheetsView: React.FC<TimesheetsViewProps> = ({ staff, shifts, currentU
                   <td className="px-6 py-4">
                     {actualHrs > 0 ? (
                         <div className={`flex items-center space-x-1 text-xs font-bold ${Math.abs(variance) < 0.1 ? 'text-emerald-500' : 'text-amber-500'}`}>
-                            {Math.abs(variance) < 0.1 ? <CheckCircle className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
+                            {Math.abs(variance) < 0.1 ? <RiCheckboxCircleLine className="w-3 h-3" /> : <RiErrorWarningLine className="w-3 h-3" />}
                             <span>{Math.abs(variance) < 0.1 ? 'Matched' : `${variance > 0 ? '+' : ''}${variance}h variance`}</span>
                         </div>
                     ) : (
-                        <span className="text-[10px] text-gray-400 uppercase font-semibold">Pending Entry</span>
+                        <span className="text-[10px] text-muted-foreground uppercase font-semibold">Pending Entry</span>
                     )}
                   </td>
                   <td className="px-6 py-4 text-right">
                     <button 
-                        className="text-indigo-600 hover:text-indigo-700 text-xs font-bold uppercase tracking-wider"
+                        className="text-primary hover:text-primary/80 text-xs font-bold uppercase tracking-wider"
                         onClick={() => actualHrs > 0 && onSave({
                             id: `ts-${Date.now()}-${member.id}`,
                             staffId: member.id,
@@ -224,35 +224,35 @@ const TimesheetsView: React.FC<TimesheetsViewProps> = ({ staff, shifts, currentU
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-4 rounded-xl border border-white/5  flex items-center space-x-4">
-            <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <Users className="w-6 h-6 text-blue-600" />
+        <div className="bg-card text-card-foreground p-4 rounded-xl border border-border flex items-center space-x-4">
+            <div className="p-3 bg-blue-500/15 rounded-lg">
+                <RiGroupLine className="w-6 h-6 text-blue-500" />
             </div>
             <div>
-                <div className="text-2xl font-bold ">{staff.length}</div>
-                <div className="text-xs text-slate-400 uppercase font-bold tracking-tight">Total Staff</div>
+                <div className="text-2xl font-bold">{staff.length}</div>
+                <div className="text-xs text-muted-foreground uppercase font-bold tracking-tight">Total Staff</div>
             </div>
         </div>
-        <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-4 rounded-xl border border-white/5  flex items-center space-x-4">
-            <div className="p-3 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
-                <Clock className="w-6 h-6 text-emerald-600" />
+        <div className="bg-card text-card-foreground p-4 rounded-xl border border-border flex items-center space-x-4">
+            <div className="p-3 bg-emerald-500/15 rounded-lg">
+                <RiTimeLine className="w-6 h-6 text-emerald-500" />
             </div>
             <div>
-                <div className="text-2xl font-bold ">
+                <div className="text-2xl font-bold">
                     {(Object.values(entries) as number[]).reduce((sum: number, val: number) => sum + val, 0).toFixed(1)}
                 </div>
-                <div className="text-xs text-slate-400 uppercase font-bold tracking-tight">Total Hours Today</div>
+                <div className="text-xs text-muted-foreground uppercase font-bold tracking-tight">Total Hours Today</div>
             </div>
         </div>
-        <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-4 rounded-xl border border-white/5  flex items-center space-x-4">
-            <div className="p-3 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
-                <FileText className="w-6 h-6 text-indigo-600" />
+        <div className="bg-card text-card-foreground p-4 rounded-xl border border-border flex items-center space-x-4">
+            <div className="p-3 bg-primary/15 rounded-lg">
+                <RiFileTextLine className="w-6 h-6 text-primary" />
             </div>
             <div>
-                <div className="text-2xl font-bold ">
+                <div className="text-2xl font-bold">
                     {shiftsForDay.length}
                 </div>
-                <div className="text-xs text-slate-400 uppercase font-bold tracking-tight">Rostered Shifts</div>
+                <div className="text-xs text-muted-foreground uppercase font-bold tracking-tight">Rostered Shifts</div>
             </div>
         </div>
       </div>

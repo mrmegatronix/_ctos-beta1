@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import {
-  Smartphone,
-  Send,
-  Beer,
-  BellRing,
-  UtensilsCrossed,
-  CheckCircle2,
-  AlertTriangle,
-  Radio,
-  Plus,
-  RefreshCw,
-  Clock,
-  Sparkles
-} from 'lucide-react';
+  RiSmartphoneLine,
+  RiSendPlaneLine,
+  RiBeerLine,
+  RiNotification3Line,
+  RiRestaurantLine,
+  RiCheckboxCircleLine,
+  RiAlertLine,
+  RiRadioLine,
+  RiAddLine,
+  RiRefreshLine,
+  RiTimeLine,
+  RiSparklingLine
+} from '@remixicon/react';
 
 interface TableAlert {
   id: string;
@@ -128,7 +128,7 @@ const CTSCAppView: React.FC = () => {
   const pendingAlertCount = alerts.filter(a => a.status === 'pending').length;
 
   return (
-    <div className="flex h-full flex-col p-6 space-y-6 bg-slate-950 text-white overflow-y-auto relative custom-scrollbar">
+    <div className="flex h-full flex-col p-6 space-y-6 bg-background text-white overflow-y-auto relative custom-scrollbar">
       <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 blur-[100px] rounded-full mix-blend-screen z-0 pointer-events-none"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-500/10 blur-[100px] rounded-full mix-blend-screen z-0 pointer-events-none"></div>
       {/* Header */}
@@ -136,7 +136,7 @@ const CTSCAppView: React.FC = () => {
         <div>
           <div className="flex items-center space-x-3">
             <h2 className="text-2xl font-bold text-white flex items-center">
-              <Smartphone className="w-7 h-7 mr-3 text-indigo-600 dark:text-indigo-400" />
+              <RiSmartphoneLine className="w-7 h-7 mr-3 text-indigo-600 dark:text-indigo-400" />
               CT Smart Connect (CTSC) Staff Companion
             </h2>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 flex items-center">
@@ -144,22 +144,22 @@ const CTSCAppView: React.FC = () => {
               Cellar & POS Sync Active
             </span>
           </div>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Floor service buzzer alerts, cellar tap diagnostics, staff walkie broadcasts & mobile POS companion.
           </p>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center bg-slate-900/60 backdrop-blur-xl p-1.5 rounded-2xl border border-white/10 shadow-sm">
+        <div className="flex items-center bg-card backdrop-blur-xl p-1.5 rounded-2xl border border-border shadow-sm">
           <button
             onClick={() => setActiveTab('alerts')}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all relative ${
               activeTab === 'alerts'
                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                : 'text-slate-300 hover:bg-white/10 transition-colors'
+                : 'text-muted-foreground hover:bg-white/10 transition-colors'
             }`}
           >
-            <BellRing className="w-3.5 h-3.5" />
+            <RiNotification3Line className="w-3.5 h-3.5" />
             <span>Table Alerts</span>
             {pendingAlertCount > 0 && (
               <span className="ml-1 px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[10px] font-black">
@@ -172,10 +172,10 @@ const CTSCAppView: React.FC = () => {
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all ${
               activeTab === 'kegs'
                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                : 'text-slate-300 hover:bg-white/10 transition-colors'
+                : 'text-muted-foreground hover:bg-white/10 transition-colors'
             }`}
           >
-            <Beer className="w-3.5 h-3.5" />
+            <RiBeerLine className="w-3.5 h-3.5" />
             <span>Cellar Kegs ({kegs.length})</span>
           </button>
           <button
@@ -183,10 +183,10 @@ const CTSCAppView: React.FC = () => {
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all ${
               activeTab === 'broadcast'
                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                : 'text-slate-300 hover:bg-white/10 transition-colors'
+                : 'text-muted-foreground hover:bg-white/10 transition-colors'
             }`}
           >
-            <Radio className="w-3.5 h-3.5" />
+            <RiRadioLine className="w-3.5 h-3.5" />
             <span>Staff Broadcast</span>
           </button>
           <button
@@ -194,10 +194,10 @@ const CTSCAppView: React.FC = () => {
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-2 transition-all ${
               activeTab === 'quickpos'
                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                : 'text-slate-300 hover:bg-white/10 transition-colors'
+                : 'text-muted-foreground hover:bg-white/10 transition-colors'
             }`}
           >
-            <UtensilsCrossed className="w-3.5 h-3.5" />
+            <RiRestaurantLine className="w-3.5 h-3.5" />
             <span>Quick POS Companion</span>
           </button>
         </div>
@@ -207,8 +207,8 @@ const CTSCAppView: React.FC = () => {
       {activeTab === 'alerts' && (
         <div className="space-y-4">
           <div className="flex justify-between items-center mb-2">
-            <h3 className="text-sm font-black uppercase tracking-wider text-slate-300 flex items-center">
-              <BellRing className="w-4 h-4 mr-2 text-indigo-500" />
+            <h3 className="text-sm font-black uppercase tracking-wider text-muted-foreground flex items-center">
+              <RiNotification3Line className="w-4 h-4 mr-2 text-indigo-500" />
               Live Table Calls & Service Requests
             </h3>
             <button
@@ -229,7 +229,7 @@ const CTSCAppView: React.FC = () => {
               }}
               className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center space-x-1"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <RiAddLine className="w-3.5 h-3.5" />
               <span>Simulate Customer Table Buzzer</span>
             </button>
           </div>
@@ -238,20 +238,20 @@ const CTSCAppView: React.FC = () => {
             {alerts.map(alt => (
               <div
                 key={alt.id}
-                className={`bg-slate-900/60 backdrop-blur-xl border rounded-3xl p-5 shadow-sm transition-all flex flex-col justify-between ${
+                className={`bg-card backdrop-blur-xl border rounded-3xl p-5 shadow-sm transition-all flex flex-col justify-between ${
                   alt.status === 'pending'
                     ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20'
                     : alt.status === 'acknowledged'
                     ? 'border-amber-300 dark:border-amber-700/60'
-                    : 'border-white/10 opacity-60'
+                    : 'border-border opacity-60'
                 }`}
               >
                 <div>
                   <div className="flex justify-between items-start mb-3">
                     <div>
                       <h4 className="text-lg font-black text-white">{alt.tableNumber}</h4>
-                      <span className="text-xs text-slate-400 flex items-center mt-0.5">
-                        <Clock className="w-3 h-3 mr-1" /> {alt.time}
+                      <span className="text-xs text-muted-foreground flex items-center mt-0.5">
+                        <RiTimeLine className="w-3 h-3 mr-1" /> {alt.time}
                       </span>
                     </div>
                     <span
@@ -269,7 +269,7 @@ const CTSCAppView: React.FC = () => {
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-300 mb-4">
+                  <p className="text-xs text-muted-foreground mb-4">
                     {alt.type === 'bill' && 'Customer requested the final bill / EFTPOS terminal.'}
                     {alt.type === 'server' && 'Customer pressed table call button for general server assistance.'}
                     {alt.type === 'order' && 'Table is ready to order drinks / mains.'}
@@ -277,7 +277,7 @@ const CTSCAppView: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex items-center space-x-2 pt-3 border-t border-slate-100 dark:border-slate-700">
+                <div className="flex items-center space-x-2 pt-3 border-t border-slate-100 dark:border-border">
                   {alt.status === 'pending' && (
                     <>
                       <button
@@ -299,13 +299,13 @@ const CTSCAppView: React.FC = () => {
                       onClick={() => handleResolveAlert(alt.id)}
                       className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm flex items-center justify-center space-x-1.5"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <RiCheckboxCircleLine className="w-3.5 h-3.5" />
                       <span>Complete & Dismiss</span>
                     </button>
                   )}
                   {alt.status === 'resolved' && (
                     <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center">
-                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Resolved
+                      <RiCheckboxCircleLine className="w-3.5 h-3.5 mr-1" /> Resolved
                     </span>
                   )}
                 </div>
@@ -320,11 +320,11 @@ const CTSCAppView: React.FC = () => {
         <div className="space-y-6">
           <div className="flex justify-between items-center mb-2">
             <div>
-              <h3 className="text-sm font-black uppercase tracking-wider text-slate-300 flex items-center">
-                <Beer className="w-4 h-4 mr-2 text-indigo-500" />
+              <h3 className="text-sm font-black uppercase tracking-wider text-muted-foreground flex items-center">
+                <RiBeerLine className="w-4 h-4 mr-2 text-indigo-500" />
                 Live Cellar Flowmeter & Tap Telemetry
               </h3>
-              <p className="text-xs text-slate-400">Automated cellar pressure and temperature monitoring.</p>
+              <p className="text-xs text-muted-foreground">Automated cellar pressure and temperature monitoring.</p>
             </div>
             <button
               onClick={() => {
@@ -336,9 +336,9 @@ const CTSCAppView: React.FC = () => {
                   }))
                 );
               }}
-              className="px-3 py-1.5 rounded-xl border border-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-white/10 transition-colors transition-colors flex items-center space-x-1"
+              className="px-3 py-1.5 rounded-xl border border-border text-xs font-bold text-slate-700 dark:text-muted-foreground hover:bg-white/10 transition-colors transition-colors flex items-center space-x-1"
             >
-              <RefreshCw className="w-3 h-3 mr-1" />
+              <RiRefreshLine className="w-3 h-3 mr-1" />
               <span>Refresh Sensors</span>
             </button>
           </div>
@@ -347,13 +347,13 @@ const CTSCAppView: React.FC = () => {
             {kegs.map(keg => (
               <div
                 key={keg.id}
-                className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-sm flex flex-col justify-between"
+                className="bg-card backdrop-blur-xl border border-border rounded-3xl p-6 shadow-sm flex flex-col justify-between"
               >
                 <div>
                   <div className="flex justify-between items-start mb-4">
                     <div>
                       <h4 className="font-black text-base text-white">{keg.name}</h4>
-                      <span className="text-xs text-slate-400 font-semibold">{keg.type}</span>
+                      <span className="text-xs text-muted-foreground font-semibold">{keg.type}</span>
                     </div>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
@@ -371,10 +371,10 @@ const CTSCAppView: React.FC = () => {
                   {/* Level Bar */}
                   <div className="space-y-1.5 mb-5">
                     <div className="flex justify-between text-xs font-bold">
-                      <span className="text-slate-400">Volume Remaining</span>
-                      <span className="text-slate-900 dark:text-slate-100">{keg.percentRemaining}%</span>
+                      <span className="text-muted-foreground">Volume Remaining</span>
+                      <span className="text-slate-900 dark:text-foreground">{keg.percentRemaining}%</span>
                     </div>
-                    <div className="w-full h-3 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div className="w-full h-3 bg-slate-100 dark:bg-muted rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${
                           keg.percentRemaining > 30
@@ -389,23 +389,23 @@ const CTSCAppView: React.FC = () => {
                   </div>
 
                   {/* Sensor Stats */}
-                  <div className="grid grid-cols-2 gap-3 p-3 bg-slate-950 text-white rounded-2xl border border-slate-100 dark:border-slate-700 text-xs">
+                  <div className="grid grid-cols-2 gap-3 p-3 bg-background text-white rounded-2xl border border-slate-100 dark:border-border text-xs">
                     <div>
-                      <span className="text-slate-400 block text-[10px] uppercase font-bold">Line Temp</span>
-                      <span className="font-black text-slate-100">{keg.tempCelsius}°C</span>
+                      <span className="text-muted-foreground block text-[10px] uppercase font-bold">Line Temp</span>
+                      <span className="font-black text-foreground">{keg.tempCelsius}°C</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block text-[10px] uppercase font-bold">CO2 Pressure</span>
-                      <span className="font-black text-slate-100">{keg.psi} PSI</span>
+                      <span className="text-muted-foreground block text-[10px] uppercase font-bold">CO2 Pressure</span>
+                      <span className="font-black text-foreground">{keg.psi} PSI</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center">
-                  <span className="text-xs text-slate-400">Cellar Line #{keg.id.replace('keg-', '')}</span>
+                <div className="mt-5 pt-4 border-t border-slate-100 dark:border-border flex justify-between items-center">
+                  <span className="text-xs text-muted-foreground">Cellar Line #{keg.id.replace('keg-', '')}</span>
                   {keg.percentRemaining <= 20 && (
                     <span className="text-xs font-bold text-red-500 flex items-center">
-                      <AlertTriangle className="w-3.5 h-3.5 mr-1" />
+                      <RiAlertLine className="w-3.5 h-3.5 mr-1" />
                       Swap Backup
                     </span>
                   )}
@@ -421,17 +421,17 @@ const CTSCAppView: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Dispatch Box (Left) */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-sm">
+            <div className="bg-card backdrop-blur-xl border border-border rounded-3xl p-6 shadow-sm">
               <h3 className="text-base font-bold text-white mb-1">
                 Dispatch Staff Broadcast
               </h3>
-              <p className="text-xs text-slate-400 mb-4">
+              <p className="text-xs text-muted-foreground mb-4">
                 Instantly notifies all active floor staff headsets & POS terminals.
               </p>
 
               <form onSubmit={handleSendBroadcast} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">
+                  <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground mb-1">
                     Announcement Message
                   </label>
                   <textarea
@@ -440,11 +440,11 @@ const CTSCAppView: React.FC = () => {
                     placeholder="e.g. 86 on burger buns, table 12 spill in garden bar, all hands for shift change..."
                     value={newMessage}
                     onChange={e => setNewMessage(e.target.value)}
-                    className="w-full p-3.5 bg-slate-950 text-white border border-white/10 rounded-2xl text-xs text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full p-3.5 bg-background text-white border border-border rounded-2xl text-xs text-foreground outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
 
-                <div className="flex items-center space-x-2 p-3 bg-slate-950 text-white rounded-xl border border-white/10">
+                <div className="flex items-center space-x-2 p-3 bg-background text-white rounded-xl border border-border">
                   <input
                     type="checkbox"
                     id="urgentCheck"
@@ -452,7 +452,7 @@ const CTSCAppView: React.FC = () => {
                     onChange={e => setIsUrgent(e.target.checked)}
                     className="w-4 h-4 rounded text-red-600"
                   />
-                  <label htmlFor="urgentCheck" className="text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <label htmlFor="urgentCheck" className="text-xs font-bold text-slate-700 dark:text-muted-foreground cursor-pointer">
                     High Priority (Emergency / Audio Chime)
                   </label>
                 </div>
@@ -461,7 +461,7 @@ const CTSCAppView: React.FC = () => {
                   type="submit"
                   className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-colors shadow-lg shadow-indigo-600/20 flex items-center justify-center space-x-2"
                 >
-                  <Send className="w-4 h-4" />
+                  <RiSendPlaneLine className="w-4 h-4" />
                   <span>Send Broadcast Pager</span>
                 </button>
               </form>
@@ -470,8 +470,8 @@ const CTSCAppView: React.FC = () => {
 
           {/* Broadcast History (Right) */}
           <div className="lg:col-span-7 space-y-4">
-            <h3 className="text-sm font-black uppercase tracking-wider text-slate-300 flex items-center">
-              <Radio className="w-4 h-4 mr-2 text-indigo-500" />
+            <h3 className="text-sm font-black uppercase tracking-wider text-muted-foreground flex items-center">
+              <RiRadioLine className="w-4 h-4 mr-2 text-indigo-500" />
               Broadcast Feed ({broadcasts.length})
             </h3>
 
@@ -482,7 +482,7 @@ const CTSCAppView: React.FC = () => {
                   className={`p-4 rounded-2xl border transition-all ${
                     bc.priority === 'urgent'
                       ? 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800/80'
-                      : 'bg-slate-900/60 backdrop-blur-xl border-white/10'
+                      : 'bg-card backdrop-blur-xl border-border'
                   }`}
                 >
                   <div className="flex justify-between items-start mb-2">
@@ -494,9 +494,9 @@ const CTSCAppView: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] font-semibold text-slate-400">{bc.timestamp}</span>
+                    <span className="text-[10px] font-semibold text-muted-foreground">{bc.timestamp}</span>
                   </div>
-                  <p className="text-xs text-slate-700 dark:text-slate-300">{bc.message}</p>
+                  <p className="text-xs text-slate-700 dark:text-muted-foreground">{bc.message}</p>
                 </div>
               ))}
             </div>
@@ -510,15 +510,15 @@ const CTSCAppView: React.FC = () => {
           {/* Quick Menu Items (Left) */}
           <div className="lg:col-span-8 space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="text-sm font-black uppercase tracking-wider text-slate-300">
+              <h3 className="text-sm font-black uppercase tracking-wider text-muted-foreground">
                 Speed Punch Items
               </h3>
               <div className="flex items-center space-x-2">
-                <label className="text-xs font-bold text-slate-400">Target Table:</label>
+                <label className="text-xs font-bold text-muted-foreground">Target Table:</label>
                 <select
                   value={selectedTable}
                   onChange={e => setSelectedTable(e.target.value)}
-                  className="px-3 py-1.5 bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-xl text-xs font-bold text-slate-100 outline-none"
+                  className="px-3 py-1.5 bg-card backdrop-blur-xl border border-border rounded-xl text-xs font-bold text-foreground outline-none"
                 >
                   {Array.from({ length: 24 }).map((_, i) => (
                     <option key={i} value={`Table ${i + 1}`}>
@@ -536,15 +536,15 @@ const CTSCAppView: React.FC = () => {
                 <button
                   key={item.name}
                   onClick={() => handleAddToCart(item.name)}
-                  className="p-4 bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl text-left hover:border-indigo-500 hover:shadow-md transition-all flex flex-col justify-between min-h-[90px]"
+                  className="p-4 bg-card backdrop-blur-xl border border-border rounded-2xl text-left hover:border-indigo-500 hover:shadow-md transition-all flex flex-col justify-between min-h-[90px]"
                 >
                   <div>
                     <span className="text-[10px] font-black uppercase text-indigo-500">{item.category}</span>
-                    <h5 className="font-bold text-xs text-slate-900 dark:text-slate-100 mt-0.5 line-clamp-2">
+                    <h5 className="font-bold text-xs text-slate-900 dark:text-foreground mt-0.5 line-clamp-2">
                       {item.name}
                     </h5>
                   </div>
-                  <div className="text-xs font-black text-slate-700 dark:text-slate-300 mt-2">
+                  <div className="text-xs font-black text-slate-700 dark:text-muted-foreground mt-2">
                     ${item.price.toFixed(2)}
                   </div>
                 </button>
@@ -554,16 +554,16 @@ const CTSCAppView: React.FC = () => {
 
           {/* Active Quick Order Cart (Right) */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-sm flex flex-col justify-between min-h-[380px]">
+            <div className="bg-card backdrop-blur-xl border border-border rounded-3xl p-6 shadow-sm flex flex-col justify-between min-h-[380px]">
               <div>
-                <div className="flex justify-between items-center mb-4 pb-3 border-b border-slate-100 dark:border-slate-700">
+                <div className="flex justify-between items-center mb-4 pb-3 border-b border-slate-100 dark:border-border">
                   <div>
                     <h4 className="font-black text-sm text-white">Quick Cart</h4>
                     <span className="text-xs text-indigo-600 dark:text-indigo-400 font-bold">{selectedTable}</span>
                   </div>
                   <button
                     onClick={handleClearCart}
-                    className="text-xs text-slate-400 hover:text-red-500 font-semibold"
+                    className="text-xs text-muted-foreground hover:text-red-500 font-semibold"
                   >
                     Clear
                   </button>
@@ -571,8 +571,8 @@ const CTSCAppView: React.FC = () => {
 
                 <div className="space-y-2 max-h-56 overflow-auto custom-scrollbar">
                   {Object.entries(quickCart).map(([name, qty]) => (
-                    <div key={name} className="flex justify-between items-center text-xs p-2 rounded-xl bg-slate-950 text-white">
-                      <span className="font-bold text-slate-800 dark:text-slate-200 truncate flex-1 mr-2">{name}</span>
+                    <div key={name} className="flex justify-between items-center text-xs p-2 rounded-xl bg-background text-white">
+                      <span className="font-bold text-slate-800 dark:text-foreground truncate flex-1 mr-2">{name}</span>
                       <span className="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-black">
                         x{qty}
                       </span>
@@ -580,14 +580,14 @@ const CTSCAppView: React.FC = () => {
                   ))}
 
                   {Object.keys(quickCart).length === 0 && (
-                    <div className="text-center py-10 text-slate-400 text-xs">
+                    <div className="text-center py-10 text-muted-foreground text-xs">
                       Tap items on the left to punch orders.
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-700">
+              <div className="pt-4 border-t border-slate-100 dark:border-border">
                 <button
                   disabled={Object.keys(quickCart).length === 0}
                   onClick={() => {
@@ -596,7 +596,7 @@ const CTSCAppView: React.FC = () => {
                   }}
                   className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-colors shadow-lg shadow-emerald-600/20 disabled:opacity-50 flex items-center justify-center space-x-2"
                 >
-                  <Sparkles className="w-4 h-4" />
+                  <RiSparklingLine className="w-4 h-4" />
                   <span>Send To Kitchen / Bar</span>
                 </button>
               </div>

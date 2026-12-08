@@ -4,7 +4,7 @@ import CashUpView from "./CashUpView";
 import { CashUpRecord, TeamMember, Invoice } from '../types';
 import { formatDate, generateId } from '../utils';
 import { db } from '../services/database';
-import { DollarSign, CreditCard, Wallet, TrendingUp, AlertTriangle, Calculator, FileText, Camera, Upload, X, Check, Table } from 'lucide-react';
+import { RiMoneyDollarCircleLine, RiBankCardLine, RiWallet3Line, RiLineChartLine, RiAlertLine, RiCalculatorLine, RiFileTextLine, RiCameraLine, RiUploadCloudLine, RiCloseLine, RiCheckLine, RiTableLine } from '@remixicon/react';
 import { exportToGoogleSheets } from '../services/googleService';
 
 interface FinanceViewProps {
@@ -144,28 +144,28 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
   };
 
   return (
-    <div className="flex-1 p-8 overflow-auto custom-scrollbar bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm ">
+    <div className="flex-1 p-8 overflow-auto custom-scrollbar bg-card backdrop-blur-xl border-border shadow-sm ">
        <div className="flex justify-between items-center mb-8">
         <div>
-          <h2 className="text-2xl font-bold text-slate-50 ">Finance & Cash Up</h2>
-          <p className="text-slate-400 ">Daily takings, reconciliation, and invoices.</p>
+          <h2 className="text-2xl font-bold text-foreground ">Finance & Cash Up</h2>
+          <p className="text-muted-foreground ">Daily takings, reconciliation, and invoices.</p>
         </div>
         <div className="flex bg-gray-100  rounded-lg p-1">
             <button 
               onClick={() => setActiveTab('history')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeTab === 'history' ? 'bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  shadow-lg text-slate-50 ' : 'text-slate-400 '}`}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeTab === 'history' ? 'bg-card backdrop-blur-xl border-border shadow-sm  shadow-lg text-foreground ' : 'text-muted-foreground '}`}
             >
               History
             </button>
             <button 
               onClick={() => setActiveTab('entry')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeTab === 'entry' ? 'bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  shadow-lg text-slate-50 ' : 'text-slate-400 '}`}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeTab === 'entry' ? 'bg-card backdrop-blur-xl border-border shadow-sm  shadow-lg text-foreground ' : 'text-muted-foreground '}`}
             >
               New Entry
             </button>
             <button 
               onClick={() => setActiveTab('invoices')}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeTab === 'invoices' ? 'bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  shadow-lg text-slate-50 ' : 'text-slate-400 '}`}
+              className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${activeTab === 'invoices' ? 'bg-card backdrop-blur-xl border-border shadow-sm  shadow-lg text-foreground ' : 'text-muted-foreground '}`}
             >
               Invoices & Delivery
             </button>
@@ -175,43 +175,43 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
       {activeTab === 'history' && (
         <div className="space-y-6">
            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-6 rounded-xl border border-white/10  shadow-lg">
+              <div className="bg-card backdrop-blur-xl border-border shadow-sm  p-6 rounded-xl border border-border  shadow-lg">
                  <div className="flex items-center space-x-3 mb-2">
-                    <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-lg"><DollarSign className="w-5 h-5"/></div>
-                    <span className="text-sm text-slate-400">Total Cash</span>
+                    <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-lg"><RiMoneyDollarCircleLine className="w-5 h-5"/></div>
+                    <span className="text-sm text-muted-foreground">Total Cash</span>
                  </div>
-                 <div className="text-2xl font-bold text-slate-50 ">${weeklyCash.toFixed(2)}</div>
+                 <div className="text-2xl font-bold text-foreground ">${weeklyCash.toFixed(2)}</div>
               </div>
-              <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-6 rounded-xl border border-white/10  shadow-lg">
+              <div className="bg-card backdrop-blur-xl border-border shadow-sm  p-6 rounded-xl border border-border  shadow-lg">
                  <div className="flex items-center space-x-3 mb-2">
-                    <div className="p-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-lg"><CreditCard className="w-5 h-5"/></div>
-                    <span className="text-sm text-slate-400">Total Eftpos</span>
+                    <div className="p-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-lg"><RiBankCardLine className="w-5 h-5"/></div>
+                    <span className="text-sm text-muted-foreground">Total Eftpos</span>
                  </div>
-                 <div className="text-2xl font-bold text-slate-50 ">${weeklyEftpos.toFixed(2)}</div>
+                 <div className="text-2xl font-bold text-foreground ">${weeklyEftpos.toFixed(2)}</div>
               </div>
-              <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-6 rounded-xl border border-white/10  shadow-lg">
+              <div className="bg-card backdrop-blur-xl border-border shadow-sm  p-6 rounded-xl border border-border  shadow-lg">
                  <div className="flex items-center space-x-3 mb-2">
-                    <div className="p-2 bg-purple-100 dark:bg-purple-900/30 text-purple-600 rounded-lg"><TrendingUp className="w-5 h-5"/></div>
-                    <span className="text-sm text-slate-400">Total Takings</span>
+                    <div className="p-2 bg-purple-100 dark:bg-purple-900/30 text-purple-600 rounded-lg"><RiLineChartLine className="w-5 h-5"/></div>
+                    <span className="text-sm text-muted-foreground">Total Takings</span>
                  </div>
-                 <div className="text-2xl font-bold text-slate-50 ">${totalTakings.toFixed(2)}</div>
+                 <div className="text-2xl font-bold text-foreground ">${totalTakings.toFixed(2)}</div>
               </div>
            </div>
 
-           <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  rounded-xl border border-white/10  overflow-hidden">
-             <div className="p-6 border-b border-white/10  flex justify-between items-center bg-gray-50 dark:bg-slate-800/50">
-                 <h3 className="text-lg font-bold text-slate-50 ">Recent Cash Ups</h3>
+           <div className="bg-card backdrop-blur-xl border-border shadow-sm  rounded-xl border border-border  overflow-hidden">
+             <div className="p-6 border-b border-border  flex justify-between items-center bg-gray-50 dark:bg-muted">
+                 <h3 className="text-lg font-bold text-foreground ">Recent Cash Ups</h3>
                  <button 
                    onClick={handleExportSheets}
                    disabled={isExporting}
                    className="flex items-center space-x-2 text-sm font-bold text-emerald-600 hover:text-emerald-700 disabled:opacity-50"
                  >
-                   <Table className={`w-4 h-4 ${isExporting ? 'animate-pulse' : ''}`} />
+                   <RiTableLine className={`w-4 h-4 ${isExporting ? 'animate-pulse' : ''}`} />
                    <span>{isExporting ? 'Exporting...' : 'Export to Sheets'}</span>
                  </button>
              </div>
              <table className="w-full text-left">
-                <thead className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm text-xs uppercase text-slate-400  border-b border-white/10 ">
+                <thead className="bg-card backdrop-blur-xl border-border shadow-sm text-xs uppercase text-muted-foreground  border-b border-border ">
                     <tr>
                         <th className="px-6 py-4">Date</th>
                         <th className="px-6 py-4">Staff</th>
@@ -223,14 +223,14 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
                     {records.map(rec => (
-                        <tr key={rec.id} className="hover:bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm dark:hover:bg-slate-700/30 transition-colors">
-                            <td className="px-6 py-4 text-sm font-medium text-slate-50 ">{formatDate(rec.date)}</td>
-                            <td className="px-6 py-4 text-sm text-slate-400  flex items-center">
+                        <tr key={rec.id} className="hover:bg-card backdrop-blur-xl border-border shadow-sm dark:hover:bg-muted transition-colors">
+                            <td className="px-6 py-4 text-sm font-medium text-foreground ">{formatDate(rec.date)}</td>
+                            <td className="px-6 py-4 text-sm text-muted-foreground  flex items-center">
                                 <span className="w-6 h-6 rounded-full bg-gray-200  flex items-center justify-center text-xs mr-2 font-bold">{getStaffName(rec.staffId).charAt(0)}</span>
                                 {getStaffName(rec.staffId)}
                             </td>
-                            <td className="px-6 py-4 text-sm text-slate-50 ">${rec.eftposTotal.toFixed(2)}</td>
-                            <td className="px-6 py-4 text-sm text-slate-50 ">${rec.cashTotal.toFixed(2)}</td>
+                            <td className="px-6 py-4 text-sm text-foreground ">${rec.eftposTotal.toFixed(2)}</td>
+                            <td className="px-6 py-4 text-sm text-foreground ">${rec.cashTotal.toFixed(2)}</td>
                             <td className={`px-6 py-4 text-sm font-bold ${rec.variance === 0 ? 'text-green-500' : rec.variance < 0 ? 'text-red-500' : 'text-blue-500'}`}>
                                 {rec.variance === 0 ? '-' : `$${rec.variance.toFixed(2)}`}
                             </td>
@@ -239,7 +239,7 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
                                     <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">Balanced</span>
                                 ) : (
                                     <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
-                                        <AlertTriangle className="w-3 h-3 mr-1" /> Review
+                                        <RiAlertLine className="w-3 h-3 mr-1" /> Review
                                     </span>
                                 )}
                             </td>
@@ -259,8 +259,8 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
           <div className="space-y-8">
               {/* Scan / Upload Section */}
               <div className="bg-indigo-50  border border-indigo-100  rounded-xl p-6">
-                  <h3 className="text-lg font-bold text-slate-50  mb-4 flex items-center">
-                      <Camera className="w-5 h-5 mr-2 text-indigo-500" /> Scan or Upload Invoice
+                  <h3 className="text-lg font-bold text-foreground  mb-4 flex items-center">
+                      <RiCameraLine className="w-5 h-5 mr-2 text-indigo-500" /> Scan or Upload Invoice
                   </h3>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -273,14 +273,14 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
                                   <img src={capturedImage} alt="Captured" className="w-full h-full object-contain" />
                               ) : (
                                   <div className="text-center p-6">
-                                      <Camera className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                                      <p className="text-slate-400 text-sm">Camera inactive</p>
+                                      <RiCameraLine className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                                      <p className="text-muted-foreground text-sm">Camera inactive</p>
                                   </div>
                               )}
                               
                               {capturedImage && (
                                   <button onClick={() => setCapturedImage(null)} className="absolute top-2 right-2 p-1 bg-black/50 rounded-full text-white hover:bg-black/70">
-                                      <X className="w-4 h-4" />
+                                      <RiCloseLine className="w-4 h-4" />
                                   </button>
                               )}
                           </div>
@@ -289,17 +289,17 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
                               {!isCameraOpen ? (
                                   <>
                                     <button onClick={startCamera} className="flex-1 flex items-center justify-center space-x-2 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
-                                        <Camera className="w-4 h-4" /> <span>Use Camera</span>
+                                        <RiCameraLine className="w-4 h-4" /> <span>Use Camera</span>
                                     </button>
-                                    <label className="flex-1 flex items-center justify-center space-x-2 py-2.5 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  text-slate-200  rounded-lg hover:bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm dark:hover:bg-slate-600 transition-colors cursor-pointer">
-                                        <Upload className="w-4 h-4" /> <span>Upload File</span>
+                                    <label className="flex-1 flex items-center justify-center space-x-2 py-2.5 bg-card backdrop-blur-xl border-border shadow-sm  border border-border  text-foreground  rounded-lg hover:bg-card backdrop-blur-xl border-border shadow-sm dark:hover:bg-slate-600 transition-colors cursor-pointer">
+                                        <RiUploadCloudLine className="w-4 h-4" /> <span>Upload File</span>
                                         <input type="file" className="hidden" accept="image/*,.pdf" onChange={handleFileUpload} />
                                     </label>
                                   </>
                               ) : (
                                   <>
                                     <button onClick={captureImage} className="flex-1 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium">Capture</button>
-                                    <button onClick={stopCamera} className="px-4 py-2.5 bg-gray-200  text-slate-200  rounded-lg">Cancel</button>
+                                    <button onClick={stopCamera} className="px-4 py-2.5 bg-gray-200  text-foreground  rounded-lg">Cancel</button>
                                   </>
                               )}
                           </div>
@@ -307,13 +307,13 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
 
                       {/* Right: Details Form */}
                       <div className="space-y-4">
-                          <h4 className="font-semibold text-slate-200  border-b border-white/10  pb-2">Document Details</h4>
+                          <h4 className="font-semibold text-foreground  border-b border-border  pb-2">Document Details</h4>
                           
                           <div className="grid grid-cols-2 gap-4">
                               <div>
-                                  <label className="block text-xs font-medium text-slate-400 mb-1">Document Type</label>
+                                  <label className="block text-xs font-medium text-muted-foreground mb-1">Document Type</label>
                                   <select 
-                                    className="w-full px-3 py-2 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  rounded-lg text-sm outline-none"
+                                    className="w-full px-3 py-2 bg-card backdrop-blur-xl border-border shadow-sm  border border-border  rounded-lg text-sm outline-none"
                                     value={newInvoice.type}
                                     onChange={e => setNewInvoice({...newInvoice, type: e.target.value as any})}
                                   >
@@ -322,10 +322,10 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
                                   </select>
                               </div>
                               <div>
-                                  <label className="block text-xs font-medium text-slate-400 mb-1">Date</label>
+                                  <label className="block text-xs font-medium text-muted-foreground mb-1">Date</label>
                                   <input 
                                     type="date" 
-                                    className="w-full px-3 py-2 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  rounded-lg text-sm outline-none"
+                                    className="w-full px-3 py-2 bg-card backdrop-blur-xl border-border shadow-sm  border border-border  rounded-lg text-sm outline-none"
                                     value={newInvoice.date ? newInvoice.date.toISOString().substr(0,10) : ''}
                                     onChange={e => setNewInvoice({...newInvoice, date: new Date(e.target.value)})}
                                   />
@@ -333,10 +333,10 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
                           </div>
 
                           <div>
-                              <label className="block text-xs font-medium text-slate-400 mb-1">Supplier Name</label>
+                              <label className="block text-xs font-medium text-muted-foreground mb-1">Supplier Name</label>
                               <input 
                                 type="text" 
-                                className="w-full px-3 py-2 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  rounded-lg text-sm outline-none"
+                                className="w-full px-3 py-2 bg-card backdrop-blur-xl border-border shadow-sm  border border-border  rounded-lg text-sm outline-none"
                                 placeholder="e.g. Gourmet Foods"
                                 value={newInvoice.supplierName || ''}
                                 onChange={e => setNewInvoice({...newInvoice, supplierName: e.target.value})}
@@ -345,20 +345,20 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
 
                           <div className="grid grid-cols-2 gap-4">
                               <div>
-                                  <label className="block text-xs font-medium text-slate-400 mb-1">Reference No.</label>
+                                  <label className="block text-xs font-medium text-muted-foreground mb-1">Reference No.</label>
                                   <input 
                                     type="text" 
-                                    className="w-full px-3 py-2 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  rounded-lg text-sm outline-none"
+                                    className="w-full px-3 py-2 bg-card backdrop-blur-xl border-border shadow-sm  border border-border  rounded-lg text-sm outline-none"
                                     placeholder="INV-..."
                                     value={newInvoice.reference || ''}
                                     onChange={e => setNewInvoice({...newInvoice, reference: e.target.value})}
                                   />
                               </div>
                               <div>
-                                  <label className="block text-xs font-medium text-slate-400 mb-1">Total Amount ($)</label>
+                                  <label className="block text-xs font-medium text-muted-foreground mb-1">Total Amount ($)</label>
                                   <input 
                                     type="number" 
-                                    className="w-full px-3 py-2 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  border border-white/10  rounded-lg text-sm outline-none"
+                                    className="w-full px-3 py-2 bg-card backdrop-blur-xl border-border shadow-sm  border border-border  rounded-lg text-sm outline-none"
                                     placeholder="0.00"
                                     value={newInvoice.amount || ''}
                                     onChange={e => setNewInvoice({...newInvoice, amount: parseFloat(e.target.value)})}
@@ -371,20 +371,20 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
                             disabled={!capturedImage && !newInvoice.amount}
                             className="w-full py-2.5 bg-indigo-600 disabled:bg-gray-300 disabled: text-white rounded-lg font-medium hover:bg-indigo-700 transition-colors flex items-center justify-center"
                           >
-                              <Check className="w-4 h-4 mr-2" /> Save Record
+                              <RiCheckLine className="w-4 h-4 mr-2" /> Save Record
                           </button>
                       </div>
                   </div>
               </div>
 
               {/* Invoices List */}
-              <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  rounded-xl border border-white/10  overflow-hidden shadow-lg">
-                  <div className="px-6 py-4 border-b border-white/10  flex justify-between items-center">
-                      <h3 className="font-bold text-slate-50 ">Recent Uploads</h3>
+              <div className="bg-card backdrop-blur-xl border-border shadow-sm  rounded-xl border border-border  overflow-hidden shadow-lg">
+                  <div className="px-6 py-4 border-b border-border  flex justify-between items-center">
+                      <h3 className="font-bold text-foreground ">Recent Uploads</h3>
                       <button className="text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400">View All</button>
                   </div>
                   <table className="w-full text-left">
-                      <thead className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm text-xs uppercase text-slate-400 ">
+                      <thead className="bg-card backdrop-blur-xl border-border shadow-sm text-xs uppercase text-muted-foreground ">
                           <tr>
                               <th className="px-6 py-3">Date</th>
                               <th className="px-6 py-3">Type</th>
@@ -396,16 +396,16 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
                       </thead>
                       <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
                           {invoices.map(inv => (
-                              <tr key={inv.id} className="hover:bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm dark:hover:bg-slate-700/30">
-                                  <td className="px-6 py-3 text-sm text-slate-300 ">{formatDate(new Date(inv.date))}</td>
+                              <tr key={inv.id} className="hover:bg-card backdrop-blur-xl border-border shadow-sm dark:hover:bg-muted">
+                                  <td className="px-6 py-3 text-sm text-muted-foreground ">{formatDate(new Date(inv.date))}</td>
                                   <td className="px-6 py-3">
                                       <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold ${inv.type === 'invoice' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'}`}>
                                           {inv.type}
                                       </span>
                                   </td>
-                                  <td className="px-6 py-3 text-sm font-medium text-slate-50 ">{inv.supplierName}</td>
-                                  <td className="px-6 py-3 text-sm text-slate-400  font-mono">{inv.reference}</td>
-                                  <td className="px-6 py-3 text-sm text-right font-medium text-slate-50 ">${inv.amount.toFixed(2)}</td>
+                                  <td className="px-6 py-3 text-sm font-medium text-foreground ">{inv.supplierName}</td>
+                                  <td className="px-6 py-3 text-sm text-muted-foreground  font-mono">{inv.reference}</td>
+                                  <td className="px-6 py-3 text-sm text-right font-medium text-foreground ">${inv.amount.toFixed(2)}</td>
                                   <td className="px-6 py-3 text-right">
                                       <span className={`text-xs font-semibold ${inv.status === 'paid' ? 'text-green-600' : 'text-amber-600'}`}>
                                           {inv.status.toUpperCase()}
@@ -414,7 +414,7 @@ const FinanceView: React.FC<FinanceViewProps> = ({ records, staff }) => {
                               </tr>
                           ))}
                           {invoices.length === 0 && (
-                              <tr><td colSpan={6} className="px-6 py-8 text-center text-slate-400">No invoices scanned yet.</td></tr>
+                              <tr><td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">No invoices scanned yet.</td></tr>
                           )}
                       </tbody>
                   </table>

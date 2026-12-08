@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FileItem, StockItem, Supplier } from '../types';
-import { Folder, FileText, FileSpreadsheet, Image, File as FileIconLucide, ChevronRight, Home, ArrowUp, Download, MoreVertical, Plus } from 'lucide-react';
+import { RiFolderLine, RiFileTextLine, RiFileExcel2Line, RiImageLine, RiFileLine, RiArrowRightSLine, RiHomeLine, RiArrowUpLine, RiDownloadLine, RiMore2Line, RiAddLine } from '@remixicon/react';
 import { formatDate } from '../utils';
 import DropzoneArea from './DropzoneArea';
 import TemplateViewerModal from './TemplateViewerModal';
@@ -115,12 +115,12 @@ const DocumentsView: React.FC<DocumentsViewProps> = ({ files = [], stock = [], s
 
   const getIcon = (type: FileItem['type']) => {
     switch (type) {
-        case 'folder': return <Folder className="w-12 h-12 text-indigo-400 fill-indigo-100 dark:fill-indigo-900/30" />;
-        case 'pdf': return <FileText className="w-12 h-12 text-red-500" />;
-        case 'doc': return <FileText className="w-12 h-12 text-blue-500" />;
-        case 'sheet': return <FileSpreadsheet className="w-12 h-12 text-green-500" />;
-        case 'image': return <Image className="w-12 h-12 text-purple-500" />;
-        default: return <FileIconLucide className="w-12 h-12 text-gray-400" />;
+        case 'folder': return <RiFolderLine className="w-12 h-12 text-indigo-400 fill-indigo-100 dark:fill-indigo-900/30" />;
+        case 'pdf': return <RiFileTextLine className="w-12 h-12 text-red-500" />;
+        case 'doc': return <RiFileTextLine className="w-12 h-12 text-blue-500" />;
+        case 'sheet': return <RiFileExcel2Line className="w-12 h-12 text-green-500" />;
+        case 'image': return <RiImageLine className="w-12 h-12 text-purple-500" />;
+        default: return <RiFileLine className="w-12 h-12 text-gray-400" />;
     }
   };
 
@@ -135,45 +135,45 @@ const DocumentsView: React.FC<DocumentsViewProps> = ({ files = [], stock = [], s
   }
 
   return (
-    <div className="flex-1 p-6 overflow-hidden flex flex-col bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm relative">
+    <div className="flex-1 p-6 overflow-hidden flex flex-col bg-card backdrop-blur-xl border-border shadow-sm relative">
        <div className="flex items-center justify-between mb-6 shrink-0">
-           <h2 className="text-2xl font-bold text-slate-50 ">Filing Cabinet</h2>
+           <h2 className="text-2xl font-bold text-foreground ">Filing Cabinet</h2>
            <div className="flex space-x-2">
-             <button onClick={handleCreateFolder} className="flex items-center space-x-2 bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-600 transition-colors shadow-lg">
-               <Folder className="w-4 h-4" /> <span>New Folder</span>
+             <button onClick={handleCreateFolder} className="flex items-center space-x-2 bg-muted text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-600 transition-colors shadow-lg">
+               <RiFolderLine className="w-4 h-4" /> <span>New Folder</span>
              </button>
              <button onClick={() => setShowUpload(!showUpload)} className="flex items-center space-x-2 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors shadow-lg">
-               <Plus className="w-4 h-4" /> <span>Upload File</span>
+               <RiAddLine className="w-4 h-4" /> <span>Upload File</span>
              </button>
            </div>
        </div>
 
        {/* Breadcrumbs & Navigation */}
-       <div className="bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-3 rounded-xl border border-white/10  flex items-center space-x-2 mb-6">
-           <button onClick={() => setCurrentFolderId(null)} className="p-1 hover:bg-gray-200 dark:hover:bg-slate-700 rounded-md">
-               <Home className="w-4 h-4 text-slate-300 " />
+       <div className="bg-card backdrop-blur-xl border-border shadow-sm  p-3 rounded-xl border border-border  flex items-center space-x-2 mb-6">
+           <button onClick={() => setCurrentFolderId(null)} className="p-1 hover:bg-gray-200 dark:hover:bg-muted rounded-md">
+               <RiHomeLine className="w-4 h-4 text-muted-foreground " />
            </button>
            {getBreadcrumbs().slice(1).map(crumb => (
                <div key={crumb.id || 'root'} className="flex items-center space-x-2">
-                   <ChevronRight className="w-4 h-4 text-gray-400" />
-                   <span className="text-sm font-medium text-slate-50 ">{crumb.name}</span>
+                   <RiArrowRightSLine className="w-4 h-4 text-gray-400" />
+                   <span className="text-sm font-medium text-foreground ">{crumb.name}</span>
                </div>
            ))}
            
            {currentFolderId && (
                <div className="flex-1 flex justify-end">
                    <button onClick={handleUpLevel} className="flex items-center space-x-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                       <ArrowUp className="w-4 h-4" /> <span>Up Level</span>
+                       <RiArrowUpLine className="w-4 h-4" /> <span>Up Level</span>
                    </button>
                </div>
            )}
        </div>
 
        {showUpload && (
-           <div className="mb-6 bg-slate-900/60 backdrop-blur-xl border-white/10 shadow-sm  p-6 rounded-xl border border-white/10  max-w-2xl">
+           <div className="mb-6 bg-card backdrop-blur-xl border-border shadow-sm  p-6 rounded-xl border border-border  max-w-2xl">
                <div className="flex justify-between items-center mb-4">
-                   <h3 className="font-bold text-slate-50 ">Upload Documents</h3>
-                   <button onClick={() => setShowUpload(false)} className="text-gray-400 hover:text-slate-300 dark:hover:text-gray-200">Cancel</button>
+                   <h3 className="font-bold text-foreground ">Upload Documents</h3>
+                   <button onClick={() => setShowUpload(false)} className="text-gray-400 hover:text-muted-foreground dark:hover:text-gray-200">Cancel</button>
                </div>
                <DropzoneArea onFilesAccepted={handleFilesAccepted} />
            </div>
@@ -183,7 +183,7 @@ const DocumentsView: React.FC<DocumentsViewProps> = ({ files = [], stock = [], s
        <div className="flex-1 overflow-auto custom-scrollbar">
            {currentItems.length === 0 ? (
                <div className="flex flex-col items-center justify-center h-64 text-gray-400">
-                   <Folder className="w-16 h-16 mb-4 opacity-20" />
+                   <RiFolderLine className="w-16 h-16 mb-4 opacity-20" />
                    <p>This folder is empty.</p>
                </div>
            ) : (
@@ -198,16 +198,16 @@ const DocumentsView: React.FC<DocumentsViewProps> = ({ files = [], stock = [], s
                              setActiveTemplate(item.id);
                            }
                          }}
-                         className={`group relative bg-slate-900/60 backdrop-blur-xl shadow-sm rounded-xl p-4 flex flex-col items-center text-center transition-all cursor-pointer ${
+                         className={`group relative bg-card backdrop-blur-xl shadow-sm rounded-xl p-4 flex flex-col items-center text-center transition-all cursor-pointer ${
                            item.id === 'templates-folder' 
                              ? 'border-2 border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:border-indigo-600' 
-                             : 'border border-white/10 hover:bg-gray-50 dark:hover:bg-slate-700/50 hover:border-indigo-300 dark:hover:border-indigo-700'
+                             : 'border border-border hover:bg-gray-50 dark:hover:bg-muted hover:border-indigo-300 dark:hover:border-indigo-700'
                          }`}
                        >
                            <div className={`mb-3 transition-transform group-hover:scale-105 ${item.id === 'templates-folder' ? 'animate-pulse group-hover:animate-none' : ''}`}>
                                {getIcon(item.type)}
                            </div>
-                           <span className="text-sm font-medium text-slate-200  break-words w-full line-clamp-2">
+                           <span className="text-sm font-medium text-foreground  break-words w-full line-clamp-2">
                                {item.name}
                            </span>
                            {item.size && (
@@ -216,7 +216,7 @@ const DocumentsView: React.FC<DocumentsViewProps> = ({ files = [], stock = [], s
                            
                            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                <button className="p-1 hover:bg-gray-200 dark:hover:bg-slate-600 rounded">
-                                   <MoreVertical className="w-4 h-4 text-slate-400" />
+                                   <RiMore2Line className="w-4 h-4 text-muted-foreground" />
                                 </button>
                            </div>
                        </div>
