@@ -8,9 +8,10 @@ import { Badge } from '@/components/ui/badge';
 interface LoginScreenProps {
   staff: TeamMember[];
   onLogin: (member: TeamMember) => void;
+  resumeLabel?: string;
 }
 
-const LoginScreen: React.FC<LoginScreenProps> = ({ staff, onLogin }) => {
+const LoginScreen: React.FC<LoginScreenProps> = ({ staff, onLogin, resumeLabel }) => {
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
   const [matchedUser, setMatchedUser] = useState<TeamMember | null>(null);
@@ -73,7 +74,9 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ staff, onLogin }) => {
             <RiVipCrownLine className="w-7 h-7 text-primary" />
           </div>
           <h1 className="font-heading text-xl font-bold text-foreground tracking-wide">CTOS</h1>
-          <p className="text-muted-foreground text-xs font-medium">Venue OS & Access Control</p>
+          <p className="text-muted-foreground text-xs font-medium">
+            {resumeLabel ? `Session Locked — Unlock to resume ${resumeLabel}` : 'Venue OS & Access Control'}
+          </p>
         </CardHeader>
 
         <CardContent className="p-6 flex-1 flex flex-col items-center">

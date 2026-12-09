@@ -32,6 +32,7 @@ import {
   RiPlayList2Line,
   RiCloseLine,
   RiSmartphoneLine,
+  RiLock2Line,
 } from '@remixicon/react';
 import SkeletonScreen from './components/SkeletonScreen';
 import { Button } from '@/components/ui/button';
@@ -107,6 +108,7 @@ import CTMatrixControlView from './components/CTMatrixControlView';
 import BrowserView from './components/BrowserView';
 import DocumentsView from './components/DocumentsView';
 import LoginScreen from './components/LoginScreen';
+import AmbientScreensaver from './components/AmbientScreensaver';
 import ActionToolbar from './components/ActionToolbar';
 import WeatherView from './components/WeatherView';
 import CalendarView from './components/CalendarView';
@@ -257,6 +259,56 @@ const App: React.FC = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isViewLoading, setIsViewLoading] = useState(false);
+  const [isAmbientActive, setIsAmbientActive] = useState(() => urlParams.get('screensaver') === '1');
+  const [isSessionLocked, setIsSessionLocked] = useState(false);
+
+  // 2-minute inactivity timer -> Ambient Screensaver
+  useEffect(() => {
+    if (!currentUser || isAmbientActive || isSessionLocked || isMobileDirect) return;
+
+    const IDLE_TIMEOUT_MS = 2 * 60 * 1000;
+    let idleTimer = window.setTimeout(() => {
+      setIsAmbientActive(true);
+    }, IDLE_TIMEOUT_MS);
+
+    const resetIdleTimer = () => {
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        setIsAmbientActive(true);
+      }, IDLE_TIMEOUT_MS);
+    };
+
+    const activityEvents: (keyof WindowEventMap)[] = [
+      'mousemove',
+      'mousedown',
+      'keydown',
+      'touchstart',
+      'wheel',
+      'scroll',
+    ];
+
+    activityEvents.forEach((ev) => window.addEventListener(ev, resetIdleTimer, { passive: true }));
+    return () => {
+      window.clearTimeout(idleTimer);
+      activityEvents.forEach((ev) => window.removeEventListener(ev, resetIdleTimer));
+    };
+  }, [currentUser, isAmbientActive, isSessionLocked, isMobileDirect]);
+
+  const handleWakeFromAmbient = () => {
+    setIsAmbientActive(false);
+    setIsSessionLocked(true);
+  };
+
+  const handleUnlockFromPin = (member: TeamMember) => {
+    setCurrentUser(member);
+    if (appMode === 'OFFICE' && !canAccessOffice(member)) {
+      const fallbackMode: AppMode = ['Head Chef', 'Chef', 'Kitchen Hand'].includes(member.role) ? 'BOH' : 'FOH';
+      setAppMode(fallbackMode);
+    }
+    setIsSessionLocked(false);
+    setIsAmbientActive(false);
+    showNotification(`Unlocked as ${member.name}`, 'success');
+  };
 
   // Sync data-mode attribute for FOH / BOH / Office theme tokens
   useEffect(() => {
@@ -1038,11 +1090,36 @@ const App: React.FC = () => {
     );
   }
 
+  const activeMeta = MODULE_META[currentModule] || { title: currentModule, section: 'CTOS' };
+
+  if (isAmbientActive) {
+    return (
+      <AmbientScreensaver
+        events={events}
+        entertainmentEvents={entertainmentEvents}
+        tasks={maintenanceTasks}
+        lowStock={(stockItems || []).filter((i) => i.quantity <= i.minLevel)}
+        incidents={incidents}
+        leaveRequests={leaveRequests}
+        bookings={bookings}
+        onWake={handleWakeFromAmbient}
+      />
+    );
+  }
+
   if (!currentUser) {
     return <LoginScreen staff={teamMembers} onLogin={handleLogin} />;
   }
 
-  const activeMeta = MODULE_META[currentModule] || { title: currentModule, section: 'CTOS' };
+  if (isSessionLocked) {
+    return (
+      <LoginScreen
+        staff={teamMembers}
+        onLogin={handleUnlockFromPin}
+        resumeLabel={activeMeta.title}
+      />
+    );
+  }
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-sans print:h-auto print:overflow-visible">
@@ -1301,6 +1378,18 @@ const App: React.FC = () => {
                 {currentTime.getSeconds().toString().padStart(2, '0')}
               </span>
             </div>
+
+            {/* Ambient Standby / Lock Trigger */}
+            {!isMobileDirect && (
+              <button
+                onClick={() => setIsAmbientActive(true)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 text-xs font-semibold transition-colors whitespace-nowrap"
+                title="Ambient Screensaver & Lock"
+              >
+                <RiLock2Line className="w-3.5 h-3.5" />
+                <span>Standby</span>
+              </button>
+            )}
 
             {/* Theme Toggle */}
             <Button
