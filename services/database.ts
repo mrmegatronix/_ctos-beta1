@@ -23,7 +23,7 @@ import {
 // 2. Non-destructive Firestore cloud sync
 // 3. High-speed zero-latency localStorage cache and offline queue
 
-const DB_VERSION = '2.6';
+const DB_VERSION = '2.7';
 
 // Collection identifiers across Firestore and LAN API
 const COLLECTIONS = {

@@ -85,13 +85,7 @@ export const CTClockView: React.FC<CTClockViewProps> = ({
         if (storedLogs) {
           setRecentLogs(JSON.parse(storedLogs));
         } else {
-          // Initialize sample initial logs
-          const initial = [
-            { id: '1', name: 'Robert', role: 'Duty Manager', type: 'Clock-In', time: '11:30 AM', dept: 'Management' },
-            { id: '2', name: 'Bianca', role: 'Duty Manager', type: 'Clock-In', time: '12:00 PM', dept: 'Bar' },
-            { id: '3', name: 'Carma', role: 'Front of House', type: 'Clock-In', time: '12:15 PM', dept: 'Front of House' }
-          ];
-          setRecentLogs(initial);
+          setRecentLogs([]);
         }
       } catch (err) {
         console.error('Error loading clock data:', err);

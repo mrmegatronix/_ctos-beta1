@@ -78,13 +78,133 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Front of House',
     pinCode: '1008',
   },
+  {
+    id: 'foh-jodie',
+    name: 'Jodie',
+    avatar: '',
+    color: '#06B6D4',
+    visible: true,
+    role: 'Front of House',
+    pinCode: '1009',
+  },
+  {
+    id: 'foh-jayda',
+    name: 'Jayda',
+    avatar: '',
+    color: '#A855F7',
+    visible: true,
+    role: 'Front of House',
+    pinCode: '1010',
+  },
+  {
+    id: 'foh-zack',
+    name: 'Zack',
+    avatar: '',
+    color: '#3B82F6',
+    visible: true,
+    role: 'Front of House',
+    pinCode: '1011',
+  },
 ];
 
-// --- ROSTER GENERATION ---
-const today = new Date();
-const currentWeekStart = getStartOfWeek(today); // Returns Monday
+// --- ROSTER GENERATION (2026 Coasters Tavern FOH Roster: WE 06/12/26 & WE 13/12/26) ---
+const mkShift = (id: string, staffId: string, y: number, m: number, d: number, sh: number, sm: number, eh: number, em: number, role: string): RosterShift => {
+  const start = new Date(y, m - 1, d, sh, sm, 0, 0);
+  const end = new Date(y, m - 1, d, eh, em, 0, 0);
+  if (eh === 0 && em === 0) end.setDate(end.getDate() + 1);
+  return { id, staffId, start, end, role };
+};
 
-export const INITIAL_SHIFTS: RosterShift[] = [];
+export const INITIAL_SHIFTS: RosterShift[] = [
+  // Week 1 — Week Ending 06/12/26 (Mon 30/11/26 – Sun 06/12/26)
+  mkShift('ros-2612-w1-rob-tue', 'foh-robert', 2026, 12, 1, 12, 0, 17, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-rob-wed', 'foh-robert', 2026, 12, 2, 12, 0, 23, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-rob-thu', 'foh-robert', 2026, 12, 3, 13, 0, 23, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-rob-fri', 'foh-robert', 2026, 12, 4, 12, 0, 17, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-rob-sat', 'foh-robert', 2026, 12, 5, 12, 0, 20, 0, 'Duty Manager'),
+
+  mkShift('ros-2612-w1-bia-mon', 'foh-bianca', 2026, 11, 30, 8, 30, 15, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-bia-tue', 'foh-bianca', 2026, 12, 1, 17, 0, 22, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-bia-wed', 'foh-bianca', 2026, 12, 2, 8, 30, 14, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-bia-thu', 'foh-bianca', 2026, 12, 3, 8, 30, 16, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-bia-fri', 'foh-bianca', 2026, 12, 4, 8, 30, 16, 0, 'Duty Manager'),
+
+  mkShift('ros-2612-w1-nic-mon', 'foh-nicole', 2026, 11, 30, 15, 0, 21, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-nic-tue', 'foh-nicole', 2026, 12, 1, 8, 30, 14, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-nic-wed', 'foh-nicole', 2026, 12, 2, 16, 0, 23, 0, 'Duty Manager'),
+  mkShift('ros-2612-w1-nic-sat', 'foh-nicole', 2026, 12, 5, 8, 30, 17, 30, 'Duty Manager'),
+  mkShift('ros-2612-w1-nic-sun', 'foh-nicole', 2026, 12, 6, 8, 30, 17, 30, 'Duty Manager'),
+
+  mkShift('ros-2612-w1-nik-wed', 'admin-nikko', 2026, 12, 2, 16, 0, 23, 0, 'Admin'),
+  mkShift('ros-2612-w1-nik-thu', 'admin-nikko', 2026, 12, 3, 16, 0, 23, 0, 'Admin'),
+  mkShift('ros-2612-w1-nik-fri', 'admin-nikko', 2026, 12, 4, 16, 0, 21, 0, 'Admin'),
+  mkShift('ros-2612-w1-nik-sat', 'admin-nikko', 2026, 12, 5, 16, 0, 0, 0, 'Admin'),
+  mkShift('ros-2612-w1-nik-sun', 'admin-nikko', 2026, 12, 6, 16, 30, 22, 0, 'Admin'),
+
+  mkShift('ros-2612-w1-car-tue', 'foh-carma', 2026, 12, 1, 16, 30, 22, 0, 'Front of House'),
+  mkShift('ros-2612-w1-car-wed', 'foh-carma', 2026, 12, 2, 16, 30, 22, 0, 'Front of House'),
+  mkShift('ros-2612-w1-car-thu', 'foh-carma', 2026, 12, 3, 16, 30, 21, 30, 'Front of House'),
+  mkShift('ros-2612-w1-car-fri', 'foh-carma', 2026, 12, 4, 16, 30, 23, 0, 'Front of House'),
+  mkShift('ros-2612-w1-car-sat', 'foh-carma', 2026, 12, 5, 16, 30, 21, 30, 'Front of House'),
+
+  mkShift('ros-2612-w1-jes-thu', 'foh-jess', 2026, 12, 3, 17, 0, 21, 0, 'Front of House'),
+  mkShift('ros-2612-w1-jes-sun', 'foh-jess', 2026, 12, 6, 17, 0, 21, 0, 'Front of House'),
+
+  mkShift('ros-2612-w1-rac-sun', 'foh-racheal', 2026, 12, 6, 12, 0, 16, 30, 'Front of House'),
+  mkShift('ros-2612-w1-jod-thu', 'foh-jodie', 2026, 12, 3, 17, 0, 21, 30, 'Front of House'),
+  mkShift('ros-2612-w1-jay-thu', 'foh-jayda', 2026, 12, 3, 17, 0, 21, 30, 'Front of House'),
+
+  mkShift('ros-2612-w1-zac-mon', 'foh-zack', 2026, 11, 30, 16, 30, 21, 0, 'Front of House'),
+  mkShift('ros-2612-w1-zac-thu', 'foh-zack', 2026, 12, 3, 16, 30, 22, 0, 'Front of House (R)'),
+  mkShift('ros-2612-w1-zac-fri', 'foh-zack', 2026, 12, 4, 16, 30, 23, 0, 'Front of House'),
+  mkShift('ros-2612-w1-zac-sat', 'foh-zack', 2026, 12, 5, 16, 30, 0, 0, 'Front of House'),
+  mkShift('ros-2612-w1-zac-sun', 'foh-zack', 2026, 12, 6, 16, 30, 22, 0, 'Front of House'),
+
+  // Week 2 — Week Ending 13/12/26 (Mon 07/12/26 – Sun 13/12/26)
+  mkShift('ros-2612-w2-rob-tue', 'foh-robert', 2026, 12, 8, 12, 0, 17, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-rob-wed', 'foh-robert', 2026, 12, 9, 12, 0, 23, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-rob-thu', 'foh-robert', 2026, 12, 10, 13, 0, 23, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-rob-fri', 'foh-robert', 2026, 12, 11, 13, 0, 23, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-rob-sat', 'foh-robert', 2026, 12, 12, 12, 0, 20, 0, 'Duty Manager'),
+
+  mkShift('ros-2612-w2-bia-mon', 'foh-bianca', 2026, 12, 7, 8, 30, 15, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-bia-tue', 'foh-bianca', 2026, 12, 8, 17, 0, 22, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-bia-wed', 'foh-bianca', 2026, 12, 9, 8, 30, 14, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-bia-thu', 'foh-bianca', 2026, 12, 10, 8, 30, 16, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-bia-fri', 'foh-bianca', 2026, 12, 11, 8, 30, 16, 0, 'Duty Manager'),
+
+  mkShift('ros-2612-w2-nic-mon', 'foh-nicole', 2026, 12, 7, 15, 0, 21, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-nic-tue', 'foh-nicole', 2026, 12, 8, 8, 30, 14, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-nic-wed', 'foh-nicole', 2026, 12, 9, 16, 0, 23, 0, 'Duty Manager'),
+  mkShift('ros-2612-w2-nic-sat', 'foh-nicole', 2026, 12, 12, 8, 30, 17, 30, 'Duty Manager'),
+  mkShift('ros-2612-w2-nic-sun', 'foh-nicole', 2026, 12, 13, 8, 30, 17, 30, 'Duty Manager'),
+
+  mkShift('ros-2612-w2-nik-wed', 'admin-nikko', 2026, 12, 9, 16, 0, 23, 0, 'Admin'),
+  mkShift('ros-2612-w2-nik-thu', 'admin-nikko', 2026, 12, 10, 16, 0, 23, 0, 'Admin'),
+  mkShift('ros-2612-w2-nik-fri', 'admin-nikko', 2026, 12, 11, 16, 0, 23, 0, 'Admin'),
+  mkShift('ros-2612-w2-nik-sat', 'admin-nikko', 2026, 12, 12, 16, 0, 0, 0, 'Admin'),
+  mkShift('ros-2612-w2-nik-sun', 'admin-nikko', 2026, 12, 13, 16, 30, 22, 0, 'Admin'),
+
+  mkShift('ros-2612-w2-car-tue', 'foh-carma', 2026, 12, 8, 16, 30, 22, 0, 'Front of House'),
+  mkShift('ros-2612-w2-car-wed', 'foh-carma', 2026, 12, 9, 16, 30, 22, 0, 'Front of House'),
+
+  mkShift('ros-2612-w2-jes-thu', 'foh-jess', 2026, 12, 10, 17, 0, 21, 0, 'Front of House'),
+  mkShift('ros-2612-w2-jes-sat', 'foh-jess', 2026, 12, 12, 16, 30, 21, 0, 'Front of House'),
+  mkShift('ros-2612-w2-jes-sun', 'foh-jess', 2026, 12, 13, 17, 0, 21, 0, 'Front of House'),
+
+  mkShift('ros-2612-w2-rac-sun', 'foh-racheal', 2026, 12, 13, 12, 0, 16, 0, 'Front of House'),
+
+  mkShift('ros-2612-w2-jod-thu', 'foh-jodie', 2026, 12, 10, 16, 30, 21, 0, 'Front of House'),
+  mkShift('ros-2612-w2-jod-fri', 'foh-jodie', 2026, 12, 11, 16, 30, 21, 0, 'Front of House'),
+
+  mkShift('ros-2612-w2-jay-thu', 'foh-jayda', 2026, 12, 10, 17, 0, 23, 0, 'Front of House'),
+
+  mkShift('ros-2612-w2-zac-mon', 'foh-zack', 2026, 12, 7, 16, 30, 21, 0, 'Front of House'),
+  mkShift('ros-2612-w2-zac-thu', 'foh-zack', 2026, 12, 10, 16, 30, 22, 0, 'Front of House (R)'),
+  mkShift('ros-2612-w2-zac-fri', 'foh-zack', 2026, 12, 11, 16, 30, 23, 0, 'Front of House'),
+  mkShift('ros-2612-w2-zac-sat', 'foh-zack', 2026, 12, 12, 16, 30, 0, 0, 'Front of House'),
+  mkShift('ros-2612-w2-zac-sun', 'foh-zack', 2026, 12, 13, 16, 0, 22, 0, 'Front of House'),
+];
 export const INITIAL_LEAVE: LeaveRequest[] = [];
 
 // --- OTHER INITIAL DATA ---

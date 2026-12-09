@@ -10,125 +10,119 @@ const GEOFENCE_LIMIT = 20; // Green boundary (metres)
 const WARNING_LIMIT = 50;  // Orange boundary (metres)
 
 const EMPLOYEES = {
-    "1111": { id: "1111", name: "Test User", role: "Bar Staff", rate: 25.00 },
-    "1001": { id: "1001", name: "Robert", role: "Bar Staff", rate: 25.00 },
-    "1002": { id: "1002", name: "Bianca", role: "Bar Staff", rate: 25.00 },
-    "1003": { id: "1003", name: "Nicole", role: "Bar Staff", rate: 25.00 },
-    "1004": { id: "1004", name: "Nikko", role: "Bar Staff", rate: 25.00 },
+    "1001": { id: "1001", name: "Robert", role: "Duty Manager", rate: 30.00 },
+    "1002": { id: "1002", name: "Bianca", role: "Duty Manager", rate: 30.00 },
+    "1003": { id: "1003", name: "Nicole", role: "Duty Manager", rate: 30.00 },
+    "1004": { id: "1004", name: "Nikko", role: "Admin", rate: 32.00 },
     "1005": { id: "1005", name: "Carma", role: "Bar Staff", rate: 25.00 },
     "1006": { id: "1006", name: "Jess", role: "Bar Staff", rate: 25.00 },
     "1007": { id: "1007", name: "Racheal", role: "Bar Staff", rate: 25.00 },
     "1008": { id: "1008", name: "Harsh", role: "Bar Staff", rate: 25.00 },
-    "2222": { id: "2222", name: "Jane Smith", role: "Kitchen Staff", rate: 26.50 },
-    "3333": { id: "3333", name: "Bob Johnson", role: "Duty Manager", rate: 32.00 },
-    "4444": { id: "4444", name: "Alice Green", role: "Duty Manager", rate: 32.00 }
+    "1009": { id: "1009", name: "Jodie", role: "Bar Staff", rate: 25.00 },
+    "1010": { id: "1010", name: "Jayda", role: "Bar Staff", rate: 25.00 },
+    "1011": { id: "1011", name: "Zack", role: "Bar Staff", rate: 25.00 }
 };
 
-// Initial demonstration data
-const SEED_LOGS = [
-    // Test User shifts
-    { id: 1, employeeId: "1111", employeeName: "Test User", role: "Bar Staff", timestamp: "2026-07-06T08:00:00Z", event: "Clock-In", method: "GPS Mobile", distance: 12, coordinates: "-43.4840, 172.6106", status: "Green Pass" },
-    { id: 2, employeeId: "1111", employeeName: "Test User", role: "Bar Staff", timestamp: "2026-07-06T16:30:00Z", event: "Clock-Out", method: "GPS Mobile", distance: 15, coordinates: "-43.4841, 172.6107", status: "Green Pass" },
-    { id: 3, employeeId: "1111", employeeName: "Test User", role: "Bar Staff", timestamp: "2026-07-07T08:15:00Z", event: "Clock-In", method: "GPS Mobile", distance: 125, coordinates: "-43.4851, 172.6120", status: "Red Flagged" }, // out of bounds
-    { id: 4, employeeId: "1111", employeeName: "Test User", role: "Bar Staff", timestamp: "2026-07-07T17:15:00Z", event: "Clock-Out", method: "GPS Mobile", distance: 10, coordinates: "-43.4839, 172.6105", status: "Green Pass" },
-    
-    // Jane Smith shifts (PIN terminal)
-    { id: 5, employeeId: "2222", employeeName: "Jane Smith", role: "Kitchen Staff", timestamp: "2026-07-08T09:00:00Z", event: "Clock-In", method: "PIN Terminal", distance: 0, coordinates: "-43.4839, 172.6105", status: "Green Pass" },
-    { id: 6, employeeId: "2222", employeeName: "Jane Smith", role: "Kitchen Staff", timestamp: "2026-07-08T18:00:00Z", event: "Clock-Out", method: "PIN Terminal", distance: 0, coordinates: "-43.4839, 172.6105", status: "Green Pass" }, // 9 hours (1 hour overtime)
-    
-    // Bob Johnson shifts
-    { id: 7, employeeId: "3333", employeeName: "Bob Johnson", role: "Duty Manager", timestamp: "2026-07-09T10:00:00Z", event: "Clock-In", method: "QR Code Bypass", distance: 42, coordinates: "-43.4842, 172.6110", status: "Green Pass" }, // out of bounds but scanned QR
-    { id: 8, employeeId: "3333", employeeName: "Bob Johnson", role: "Duty Manager", timestamp: "2026-07-09T18:00:00Z", event: "Clock-Out", method: "GPS Mobile", distance: 14, coordinates: "-43.4840, 172.6106", status: "Green Pass" }
-];
-
-// Initial holiday data
-const SEED_HOLIDAYS = [
-    { id: 1, submitDate: "2026-07-08", employeeId: "1111", employeeName: "Test User", role: "Bar Staff", type: "Annual Leave", startDate: "2026-07-20", endDate: "2026-07-24", totalDays: 5, reason: "Family holiday in Queenstown", status: "Pending" },
-    { id: 2, submitDate: "2026-07-05", employeeId: "2222", employeeName: "Jane Smith", role: "Kitchen Staff", type: "Sick Leave", startDate: "2026-07-06", endDate: "2026-07-06", totalDays: 1, reason: "Dental checkup", status: "Approved" }
-];
+const SEED_LOGS = [];
+const SEED_HOLIDAYS = [];
 // State variables
 let logs = [];
 let holidayRequests = [];
 let activeShifts = {}; // keyed by employeeId: { clockInTime, coordinates, distance, status, qrBypassed }
 let simulatedDistance = 10; // default 10 metres
 let qrBypassed = false;
-let currentUser = EMPLOYEES["1111"]; // Test User as default mobile user
+let currentUser = EMPLOYEES["1004"];
 
 // Roster state variables
 let rosterShifts = [];
 let approvalStates = {};
 
 const SEED_ROSTER = [
-    // --- Week 1 (Week Ending 02/08/26) ---
-    { id: "r1_1", employeeId: "1001", employeeName: "Robert", role: "Bar Staff", date: "2026-07-28", start: "12:00", end: "17:00" },
-    { id: "r1_2", employeeId: "1001", employeeName: "Robert", role: "Bar Staff", date: "2026-07-29", start: "12:00", end: "23:00" },
-    { id: "r1_3", employeeId: "1001", employeeName: "Robert", role: "Bar Staff", date: "2026-07-30", start: "13:00", end: "23:00" },
-    { id: "r1_4", employeeId: "1002", employeeName: "Bianca", role: "Bar Staff", date: "2026-07-27", start: "08:30", end: "15:00" },
-    { id: "r1_5", employeeId: "1002", employeeName: "Bianca", role: "Bar Staff", date: "2026-07-28", start: "17:00", end: "22:00" },
-    { id: "r1_6", employeeId: "1002", employeeName: "Bianca", role: "Bar Staff", date: "2026-07-29", start: "08:30", end: "14:00" },
-    { id: "r1_7", employeeId: "1002", employeeName: "Bianca", role: "Bar Staff", date: "2026-07-30", start: "08:30", end: "16:00" },
-    { id: "r1_8", employeeId: "1002", employeeName: "Bianca", role: "Bar Staff", date: "2026-07-31", start: "08:30", end: "16:00" },
-    { id: "r1_9", employeeId: "1003", employeeName: "Nicole", role: "Bar Staff", date: "2026-07-27", start: "15:00", end: "21:00" },
-    { id: "r1_10", employeeId: "1003", employeeName: "Nicole", role: "Bar Staff", date: "2026-07-28", start: "08:30", end: "14:00" },
-    { id: "r1_11", employeeId: "1003", employeeName: "Nicole", role: "Bar Staff", date: "2026-07-29", start: "16:00", end: "23:00" },
-    { id: "r1_12", employeeId: "1003", employeeName: "Nicole", role: "Bar Staff", date: "2026-08-01", start: "08:30", end: "17:30" },
-    { id: "r1_13", employeeId: "1003", employeeName: "Nicole", role: "Bar Staff", date: "2026-08-02", start: "08:30", end: "22:00" },
-    { id: "r1_14", employeeId: "1004", employeeName: "Nikko", role: "Bar Staff", date: "2026-07-29", start: "17:00", end: "23:00" },
-    { id: "r1_15", employeeId: "1004", employeeName: "Nikko", role: "Bar Staff", date: "2026-07-30", start: "16:00", end: "23:00" },
-    { id: "r1_16", employeeId: "1004", employeeName: "Nikko", role: "Bar Staff", date: "2026-07-31", start: "16:00", end: "Close" },
-    { id: "r1_17", employeeId: "1004", employeeName: "Nikko", role: "Bar Staff", date: "2026-08-01", start: "16:00", end: "24:00" },
-    { id: "r1_18", employeeId: "1004", employeeName: "Nikko", role: "Bar Staff", date: "2026-08-02", start: "15:00", end: "22:00" },
-    { id: "r1_19", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-07-28", start: "16:30", end: "Close" },
-    { id: "r1_20", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-07-29", start: "16:30", end: "21:30" },
-    { id: "r1_21", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-07-30", start: "16:00", end: "Close" },
-    { id: "r1_22", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-07-31", start: "16:00", end: "Close" },
-    { id: "r1_23", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-08-01", start: "16:00", end: "Close" },
-    { id: "r1_24", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-07-30", start: "17:30", end: "20:30" },
-    { id: "r1_25", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-07-31", start: "13:00", end: "20:00" },
-    { id: "r1_26", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-08-01", start: "12:00", end: "20:00" },
-    { id: "r1_27", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-08-02", start: "On Call", end: "On Call" },
-    { id: "r1_28", employeeId: "1007", employeeName: "Racheal", role: "Bar Staff", date: "2026-07-30", start: "17:30", end: "20:30" },
-    { id: "r1_29", employeeId: "1007", employeeName: "Racheal", role: "Bar Staff", date: "2026-08-02", start: "12:00", end: "16:30" },
-    { id: "r1_30", employeeId: "1008", employeeName: "Harsh", role: "Bar Staff", date: "2026-07-27", start: "16:30", end: "21:00" },
-    { id: "r1_31", employeeId: "1008", employeeName: "Harsh", role: "Bar Staff", date: "2026-07-30", start: "16:30", end: "Close" },
-    { id: "r1_32", employeeId: "1008", employeeName: "Harsh", role: "Bar Staff", date: "2026-07-31", start: "16:00", end: "Close" },
-    { id: "r1_33", employeeId: "1008", employeeName: "Harsh", role: "Bar Staff", date: "2026-08-01", start: "16:00", end: "Close" },
-    { id: "r1_34", employeeId: "1008", employeeName: "Harsh", role: "Bar Staff", date: "2026-08-02", start: "16:00", end: "Close" },
+    // --- Week 1 (Week Ending 06/12/26) ---
+    { id: "r1_rob_1", employeeId: "1001", employeeName: "Robert", role: "Duty Manager", date: "2026-12-01", start: "12:00", end: "17:00" },
+    { id: "r1_rob_2", employeeId: "1001", employeeName: "Robert", role: "Duty Manager", date: "2026-12-02", start: "12:00", end: "23:00" },
+    { id: "r1_rob_3", employeeId: "1001", employeeName: "Robert", role: "Duty Manager", date: "2026-12-03", start: "13:00", end: "23:00" },
+    { id: "r1_rob_4", employeeId: "1001", employeeName: "Robert", role: "Duty Manager", date: "2026-12-04", start: "12:00", end: "17:00" },
+    { id: "r1_rob_5", employeeId: "1001", employeeName: "Robert", role: "Duty Manager", date: "2026-12-05", start: "12:00", end: "20:00" },
 
-    // --- Week 2 (Week Ending 09/08/26) ---
-    { id: "r2_1", employeeId: "1001", employeeName: "Robert", role: "Bar Staff", date: "2026-08-04", start: "12:00", end: "17:00" },
-    { id: "r2_2", employeeId: "1001", employeeName: "Robert", role: "Bar Staff", date: "2026-08-05", start: "12:00", end: "23:00" },
-    { id: "r2_3", employeeId: "1001", employeeName: "Robert", role: "Bar Staff", date: "2026-08-06", start: "13:00", end: "23:00" },
-    { id: "r2_4", employeeId: "1001", employeeName: "Robert", role: "Bar Staff", date: "2026-08-07", start: "13:00", end: "23:00" },
-    { id: "r2_5", employeeId: "1001", employeeName: "Robert", role: "Bar Staff", date: "2026-08-08", start: "12:00", end: "20:00" },
-    { id: "r2_6", employeeId: "1002", employeeName: "Bianca", role: "Bar Staff", date: "2026-08-03", start: "08:30", end: "15:00" },
-    { id: "r2_7", employeeId: "1002", employeeName: "Bianca", role: "Bar Staff", date: "2026-08-04", start: "17:00", end: "22:00" },
-    { id: "r2_8", employeeId: "1002", employeeName: "Bianca", role: "Bar Staff", date: "2026-08-05", start: "08:30", end: "14:00" },
-    { id: "r2_9", employeeId: "1002", employeeName: "Bianca", role: "Bar Staff", date: "2026-08-06", start: "08:30", end: "16:00" },
-    { id: "r2_10", employeeId: "1002", employeeName: "Bianca", role: "Bar Staff", date: "2026-08-07", start: "08:30", end: "16:00" },
-    { id: "r2_11", employeeId: "1003", employeeName: "Nicole", role: "Bar Staff", date: "2026-08-03", start: "15:00", end: "21:00" },
-    { id: "r2_12", employeeId: "1003", employeeName: "Nicole", role: "Bar Staff", date: "2026-08-04", start: "08:30", end: "14:00" },
-    { id: "r2_13", employeeId: "1003", employeeName: "Nicole", role: "Bar Staff", date: "2026-08-05", start: "16:00", end: "23:00" },
-    { id: "r2_14", employeeId: "1003", employeeName: "Nicole", role: "Bar Staff", date: "2026-08-08", start: "08:30", end: "17:30" },
-    { id: "r2_15", employeeId: "1003", employeeName: "Nicole", role: "Bar Staff", date: "2026-08-09", start: "08:30", end: "22:00" },
-    { id: "r2_16", employeeId: "1004", employeeName: "Nikko", role: "Bar Staff", date: "2026-08-05", start: "17:00", end: "23:00" },
-    { id: "r2_17", employeeId: "1004", employeeName: "Nikko", role: "Bar Staff", date: "2026-08-06", start: "16:00", end: "23:00" },
-    { id: "r2_18", employeeId: "1004", employeeName: "Nikko", role: "Bar Staff", date: "2026-08-07", start: "16:00", end: "21:00" },
-    { id: "r2_19", employeeId: "1004", employeeName: "Nikko", role: "Bar Staff", date: "2026-08-08", start: "16:00", end: "00:00" },
-    { id: "r2_20", employeeId: "1004", employeeName: "Nikko", role: "Bar Staff", date: "2026-08-09", start: "15:00", end: "20:30" },
-    { id: "r2_21", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-08-04", start: "16:30", end: "Close" },
-    { id: "r2_22", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-08-05", start: "16:30", end: "Close" },
-    { id: "r2_23", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-08-06", start: "16:00", end: "Close" },
-    { id: "r2_24", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-08-07", start: "16:00", end: "Close" },
-    { id: "r2_25", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-08-08", start: "16:00", end: "Close" },
-    { id: "r2_26", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-08-06", start: "17:30", end: "20:30" },
-    { id: "r2_27", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-08-09", start: "On Call", end: "On Call" },
-    { id: "r2_28", employeeId: "1007", employeeName: "Racheal", role: "Bar Staff", date: "2026-08-09", start: "12:00", end: "16:30" },
-    { id: "r2_29", employeeId: "1008", employeeName: "Harsh", role: "Bar Staff", date: "2026-08-03", start: "16:30", end: "21:00" },
-    { id: "r2_30", employeeId: "1008", employeeName: "Harsh", role: "Bar Staff", date: "2026-08-06", start: "16:30", end: "Close" },
-    { id: "r2_31", employeeId: "1008", employeeName: "Harsh", role: "Bar Staff", date: "2026-08-07", start: "16:00", end: "Close" },
-    { id: "r2_32", employeeId: "1008", employeeName: "Harsh", role: "Bar Staff", date: "2026-08-08", start: "16:00", end: "Close" },
-    { id: "r2_33", employeeId: "1008", employeeName: "Harsh", role: "Bar Staff", date: "2026-08-09", start: "16:00", end: "Close" }
+    { id: "r1_bia_1", employeeId: "1002", employeeName: "Bianca", role: "Duty Manager", date: "2026-11-30", start: "08:30", end: "15:00" },
+    { id: "r1_bia_2", employeeId: "1002", employeeName: "Bianca", role: "Duty Manager", date: "2026-12-01", start: "17:00", end: "22:00" },
+    { id: "r1_bia_3", employeeId: "1002", employeeName: "Bianca", role: "Duty Manager", date: "2026-12-02", start: "08:30", end: "14:00" },
+    { id: "r1_bia_4", employeeId: "1002", employeeName: "Bianca", role: "Duty Manager", date: "2026-12-03", start: "08:30", end: "16:00" },
+    { id: "r1_bia_5", employeeId: "1002", employeeName: "Bianca", role: "Duty Manager", date: "2026-12-04", start: "08:30", end: "16:00" },
+
+    { id: "r1_nic_1", employeeId: "1003", employeeName: "Nicole", role: "Duty Manager", date: "2026-11-30", start: "15:00", end: "21:00" },
+    { id: "r1_nic_2", employeeId: "1003", employeeName: "Nicole", role: "Duty Manager", date: "2026-12-01", start: "08:30", end: "14:00" },
+    { id: "r1_nic_3", employeeId: "1003", employeeName: "Nicole", role: "Duty Manager", date: "2026-12-02", start: "16:00", end: "23:00" },
+    { id: "r1_nic_4", employeeId: "1003", employeeName: "Nicole", role: "Duty Manager", date: "2026-12-05", start: "08:30", end: "17:30" },
+    { id: "r1_nic_5", employeeId: "1003", employeeName: "Nicole", role: "Duty Manager", date: "2026-12-06", start: "08:30", end: "17:30" },
+
+    { id: "r1_nik_1", employeeId: "1004", employeeName: "Nikko", role: "Admin", date: "2026-12-02", start: "16:00", end: "23:00" },
+    { id: "r1_nik_2", employeeId: "1004", employeeName: "Nikko", role: "Admin", date: "2026-12-03", start: "16:00", end: "23:00" },
+    { id: "r1_nik_3", employeeId: "1004", employeeName: "Nikko", role: "Admin", date: "2026-12-04", start: "16:00", end: "21:00" },
+    { id: "r1_nik_4", employeeId: "1004", employeeName: "Nikko", role: "Admin", date: "2026-12-05", start: "16:00", end: "00:00" },
+    { id: "r1_nik_5", employeeId: "1004", employeeName: "Nikko", role: "Admin", date: "2026-12-06", start: "16:30", end: "22:00" },
+
+    { id: "r1_car_1", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-12-01", start: "16:30", end: "22:00" },
+    { id: "r1_car_2", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-12-02", start: "16:30", end: "22:00" },
+    { id: "r1_car_3", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-12-03", start: "16:30", end: "21:30" },
+    { id: "r1_car_4", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-12-04", start: "16:30", end: "23:00" },
+    { id: "r1_car_5", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-12-05", start: "16:30", end: "21:30" },
+
+    { id: "r1_jes_1", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-12-03", start: "17:00", end: "21:00" },
+    { id: "r1_jes_2", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-12-06", start: "17:00", end: "21:00" },
+    { id: "r1_rac_1", employeeId: "1007", employeeName: "Racheal", role: "Bar Staff", date: "2026-12-06", start: "12:00", end: "16:30" },
+    { id: "r1_jod_1", employeeId: "1009", employeeName: "Jodie", role: "Bar Staff", date: "2026-12-03", start: "17:00", end: "21:30" },
+    { id: "r1_jay_1", employeeId: "1010", employeeName: "Jayda", role: "Bar Staff", date: "2026-12-03", start: "17:00", end: "21:30" },
+
+    { id: "r1_zac_1", employeeId: "1011", employeeName: "Zack", role: "Bar Staff", date: "2026-11-30", start: "16:30", end: "21:00" },
+    { id: "r1_zac_2", employeeId: "1011", employeeName: "Zack", role: "Bar Staff", date: "2026-12-03", start: "16:30", end: "R" },
+    { id: "r1_zac_3", employeeId: "1011", employeeName: "Zack", role: "Bar Staff", date: "2026-12-04", start: "16:30", end: "23:00" },
+    { id: "r1_zac_4", employeeId: "1011", employeeName: "Zack", role: "Bar Staff", date: "2026-12-05", start: "16:30", end: "00:00" },
+    { id: "r1_zac_5", employeeId: "1011", employeeName: "Zack", role: "Bar Staff", date: "2026-12-06", start: "16:30", end: "22:00" },
+
+    // --- Week 2 (Week Ending 13/12/26) ---
+    { id: "r2_rob_1", employeeId: "1001", employeeName: "Robert", role: "Duty Manager", date: "2026-12-08", start: "12:00", end: "17:00" },
+    { id: "r2_rob_2", employeeId: "1001", employeeName: "Robert", role: "Duty Manager", date: "2026-12-09", start: "12:00", end: "23:00" },
+    { id: "r2_rob_3", employeeId: "1001", employeeName: "Robert", role: "Duty Manager", date: "2026-12-10", start: "13:00", end: "23:00" },
+    { id: "r2_rob_4", employeeId: "1001", employeeName: "Robert", role: "Duty Manager", date: "2026-12-11", start: "13:00", end: "23:00" },
+    { id: "r2_rob_5", employeeId: "1001", employeeName: "Robert", role: "Duty Manager", date: "2026-12-12", start: "12:00", end: "20:00" },
+
+    { id: "r2_bia_1", employeeId: "1002", employeeName: "Bianca", role: "Duty Manager", date: "2026-12-07", start: "08:30", end: "15:00" },
+    { id: "r2_bia_2", employeeId: "1002", employeeName: "Bianca", role: "Duty Manager", date: "2026-12-08", start: "17:00", end: "22:00" },
+    { id: "r2_bia_3", employeeId: "1002", employeeName: "Bianca", role: "Duty Manager", date: "2026-12-09", start: "08:30", end: "14:00" },
+    { id: "r2_bia_4", employeeId: "1002", employeeName: "Bianca", role: "Duty Manager", date: "2026-12-10", start: "08:30", end: "16:00" },
+    { id: "r2_bia_5", employeeId: "1002", employeeName: "Bianca", role: "Duty Manager", date: "2026-12-11", start: "08:30", end: "16:00" },
+
+    { id: "r2_nic_1", employeeId: "1003", employeeName: "Nicole", role: "Duty Manager", date: "2026-12-07", start: "15:00", end: "21:00" },
+    { id: "r2_nic_2", employeeId: "1003", employeeName: "Nicole", role: "Duty Manager", date: "2026-12-08", start: "08:30", end: "14:00" },
+    { id: "r2_nic_3", employeeId: "1003", employeeName: "Nicole", role: "Duty Manager", date: "2026-12-09", start: "16:00", end: "23:00" },
+    { id: "r2_nic_4", employeeId: "1003", employeeName: "Nicole", role: "Duty Manager", date: "2026-12-12", start: "08:30", end: "17:30" },
+    { id: "r2_nic_5", employeeId: "1003", employeeName: "Nicole", role: "Duty Manager", date: "2026-12-13", start: "08:30", end: "17:30" },
+
+    { id: "r2_nik_1", employeeId: "1004", employeeName: "Nikko", role: "Admin", date: "2026-12-09", start: "16:00", end: "23:00" },
+    { id: "r2_nik_2", employeeId: "1004", employeeName: "Nikko", role: "Admin", date: "2026-12-10", start: "16:00", end: "23:00" },
+    { id: "r2_nik_3", employeeId: "1004", employeeName: "Nikko", role: "Admin", date: "2026-12-11", start: "16:00", end: "23:00" },
+    { id: "r2_nik_4", employeeId: "1004", employeeName: "Nikko", role: "Admin", date: "2026-12-12", start: "16:00", end: "00:00" },
+    { id: "r2_nik_5", employeeId: "1004", employeeName: "Nikko", role: "Admin", date: "2026-12-13", start: "16:30", end: "22:00" },
+
+    { id: "r2_car_1", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-12-08", start: "16:30", end: "22:00" },
+    { id: "r2_car_2", employeeId: "1005", employeeName: "Carma", role: "Bar Staff", date: "2026-12-09", start: "16:30", end: "22:00" },
+
+    { id: "r2_jes_1", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-12-10", start: "17:00", end: "21:00" },
+    { id: "r2_jes_2", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-12-12", start: "16:30", end: "21:00" },
+    { id: "r2_jes_3", employeeId: "1006", employeeName: "Jess", role: "Bar Staff", date: "2026-12-13", start: "17:00", end: "21:00" },
+
+    { id: "r2_rac_1", employeeId: "1007", employeeName: "Racheal", role: "Bar Staff", date: "2026-12-13", start: "12:00", end: "16:00" },
+    { id: "r2_jod_1", employeeId: "1009", employeeName: "Jodie", role: "Bar Staff", date: "2026-12-10", start: "16:30", end: "21:00" },
+    { id: "r2_jod_2", employeeId: "1009", employeeName: "Jodie", role: "Bar Staff", date: "2026-12-11", start: "16:30", end: "21:00" },
+    { id: "r2_jay_1", employeeId: "1010", employeeName: "Jayda", role: "Bar Staff", date: "2026-12-10", start: "17:00", end: "23:00" },
+
+    { id: "r2_zac_1", employeeId: "1011", employeeName: "Zack", role: "Bar Staff", date: "2026-12-07", start: "16:30", end: "21:00" },
+    { id: "r2_zac_2", employeeId: "1011", employeeName: "Zack", role: "Bar Staff", date: "2026-12-10", start: "16:30", end: "R" },
+    { id: "r2_zac_3", employeeId: "1011", employeeName: "Zack", role: "Bar Staff", date: "2026-12-11", start: "16:30", end: "23:00" },
+    { id: "r2_zac_4", employeeId: "1011", employeeName: "Zack", role: "Bar Staff", date: "2026-12-12", start: "16:30", end: "00:00" },
+    { id: "r2_zac_5", employeeId: "1011", employeeName: "Zack", role: "Bar Staff", date: "2026-12-13", start: "16:00", end: "22:00" }
 ];
 
 // Pin Terminal variables

@@ -484,9 +484,21 @@ const App: React.FC = () => {
           }
         }
         setMenus(mergedMenus);
-        setTeamMembers(staffData.length > 0 ? staffData : TEAM_MEMBERS);
+        const mergedStaff = [...staffData];
+        for (const seedMember of TEAM_MEMBERS) {
+          if (!mergedStaff.some((m) => m.id === seedMember.id)) {
+            mergedStaff.push(seedMember);
+          }
+        }
+        const mergedShifts = [...shiftsData];
+        for (const seedShift of INITIAL_SHIFTS) {
+          if (!mergedShifts.some((s) => s.id === seedShift.id)) {
+            mergedShifts.push(seedShift);
+          }
+        }
+        setTeamMembers(mergedStaff);
         setEvents(eventsData);
-        setShifts(shiftsData);
+        setShifts(mergedShifts);
         setLeaveRequests(leaveData);
         setStockItems(stockData.length > 0 ? stockData : INITIAL_STOCK);
         setBookings(bookingsData);
