@@ -56,6 +56,7 @@ interface AmbientScreensaverProps {
   leaveRequests: LeaveRequest[];
   bookings: Booking[];
   onWake: () => void;
+  onOpenCTClock?: () => void;
 }
 
 const isSameDay = (a: Date, b: Date) =>
@@ -75,6 +76,7 @@ const AmbientScreensaver: React.FC<AmbientScreensaverProps> = ({
   leaveRequests = [],
   bookings = [],
   onWake,
+  onOpenCTClock,
 }) => {
   const [now, setNow] = useState(new Date());
   const [weather, setWeather] = useState<LiveWeather | null>(null);
@@ -220,14 +222,24 @@ const AmbientScreensaver: React.FC<AmbientScreensaverProps> = ({
       onTouchStart={handlePointerWake}
       className="fixed inset-0 z-[100] bg-[#050810] text-slate-100 select-none overflow-hidden flex flex-col justify-between p-8 lg:p-14 cursor-pointer"
     >
-      {/* Subtle Ambient Background Glow */}
-      <div className="pointer-events-none absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-sky-500/8 blur-[140px]" />
-      <div className="pointer-events-none absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full bg-amber-500/8 blur-[140px]" />
+      {/* Animated Ambient Aurora & Subtle Grid */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(255,255,255,0.45) 1px, transparent 1px)',
+          backgroundSize: '36px 36px',
+        }}
+      />
+      <div className="pointer-events-none absolute -top-32 -left-32 w-[620px] h-[620px] rounded-full bg-sky-500/20 blur-[140px] ambient-orb-a" />
+      <div className="pointer-events-none absolute -bottom-36 -right-32 w-[640px] h-[640px] rounded-full bg-amber-500/20 blur-[150px] ambient-orb-b" />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 w-[520px] h-[520px] rounded-full bg-emerald-500/12 blur-[150px] ambient-orb-c" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/10 to-transparent ambient-sweep" />
 
       {/* Top Bar */}
-      <div className="relative z-10 flex items-center justify-between gap-4">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0b1120] border border-amber-500/50 flex items-center justify-center font-black text-amber-400 text-base tracking-wide">
+          <div className="w-10 h-10 rounded-xl bg-[#0b1120] border border-amber-500/50 flex items-center justify-center font-black text-amber-400 text-base tracking-wide shadow-lg shadow-amber-500/10">
             CT
           </div>
           <div>
@@ -238,9 +250,28 @@ const AmbientScreensaver: React.FC<AmbientScreensaverProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-slate-300 whitespace-nowrap">
-          <RiLock2Line className="w-3.5 h-3.5 text-amber-400" />
-          <span>Touch screen or press any key to unlock</span>
+        <div className="flex items-center gap-3">
+          {onOpenCTClock && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenCTClock();
+              }}
+              onTouchStart={(e) => {
+                e.stopPropagation();
+              }}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all shadow-lg shadow-emerald-500/10 cursor-pointer whitespace-nowrap"
+            >
+              <RiTimeLine className="w-4 h-4 text-emerald-400" />
+              <span>CT-Clock · Staff Punch</span>
+            </button>
+          )}
+
+          <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-slate-300 whitespace-nowrap">
+            <RiLock2Line className="w-3.5 h-3.5 text-amber-400" />
+            <span>Touch screen or press any key to unlock</span>
+          </div>
         </div>
       </div>
 
@@ -248,7 +279,7 @@ const AmbientScreensaver: React.FC<AmbientScreensaverProps> = ({
       <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center my-6 min-h-0">
         {/* Left: Live Clock + Pending Task Icons */}
         <div className="lg:col-span-7 flex flex-col justify-center space-y-8">
-          <div>
+          <div className="ambient-float">
             <div className="font-mono font-black tracking-tight text-white leading-none flex items-baseline tabular-nums text-[76px] sm:text-[108px] lg:text-[136px]">
               <span>{hh}</span>
               <span className="animate-pulse text-amber-400 mx-1">:</span>

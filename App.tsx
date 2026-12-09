@@ -261,6 +261,7 @@ const App: React.FC = () => {
   const [isViewLoading, setIsViewLoading] = useState(false);
   const [isAmbientActive, setIsAmbientActive] = useState(() => urlParams.get('screensaver') === '1');
   const [isSessionLocked, setIsSessionLocked] = useState(false);
+  const [isQuickClockOpen, setIsQuickClockOpen] = useState(false);
 
   // 2-minute inactivity timer -> Ambient Screensaver
   useEffect(() => {
@@ -1104,6 +1105,53 @@ const App: React.FC = () => {
 
   const activeMeta = MODULE_META[currentModule] || { title: currentModule, section: 'CTOS' };
 
+  const handleOpenQuickClock = () => {
+    setIsQuickClockOpen(true);
+  };
+
+  if (isQuickClockOpen) {
+    return (
+      <div className="flex flex-col h-screen w-screen bg-background text-foreground overflow-hidden">
+        <div className="h-12 px-4 border-b border-border bg-card flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+            <RiTimeLine className="w-4 h-4 text-emerald-500" />
+            <span>CT-Clock Quick Punch Kiosk</span>
+          </div>
+          <button
+            onClick={() => setIsQuickClockOpen(false)}
+            className="px-3 py-1.5 rounded-lg bg-muted hover:bg-muted/80 border border-border text-xs font-semibold text-foreground whitespace-nowrap"
+          >
+            ← Back to {isAmbientActive ? 'Screensaver' : 'PIN Login'}
+          </button>
+        </div>
+        <div className="flex-1 overflow-hidden">
+          <CTClockView
+            staff={teamMembers}
+            currentUser={currentUser}
+            mode={appMode}
+            onPunchSuccess={(entry) => {
+              if (entry && entry.clockIn) {
+                setTimesheetEntries((prev) => [
+                  {
+                    id: `ts-${Date.now()}`,
+                    employeeId: entry.employeeId!,
+                    employeeName: entry.employeeName!,
+                    date: entry.date!,
+                    clockIn: entry.clockIn,
+                    clockOut: entry.clockOut,
+                    status: 'pending',
+                    hourlyRate: entry.hourlyRate || 25,
+                  },
+                  ...prev,
+                ]);
+              }
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (isAmbientActive) {
     return (
       <AmbientScreensaver
@@ -1115,12 +1163,19 @@ const App: React.FC = () => {
         leaveRequests={leaveRequests}
         bookings={bookings}
         onWake={handleWakeFromAmbient}
+        onOpenCTClock={handleOpenQuickClock}
       />
     );
   }
 
   if (!currentUser) {
-    return <LoginScreen staff={teamMembers} onLogin={handleLogin} />;
+    return (
+      <LoginScreen
+        staff={teamMembers}
+        onLogin={handleLogin}
+        onOpenCTClock={handleOpenQuickClock}
+      />
+    );
   }
 
   if (isSessionLocked) {
@@ -1129,6 +1184,7 @@ const App: React.FC = () => {
         staff={teamMembers}
         onLogin={handleUnlockFromPin}
         resumeLabel={activeMeta.title}
+        onOpenCTClock={handleOpenQuickClock}
       />
     );
   }

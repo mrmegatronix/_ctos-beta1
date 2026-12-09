@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { TeamMember } from '../types';
-import { RiVipCrownLine, RiDeleteBack2Line, RiCheckLine } from '@remixicon/react';
+import { RiVipCrownLine, RiDeleteBack2Line, RiCheckLine, RiTimeLine } from '@remixicon/react';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -9,9 +9,10 @@ interface LoginScreenProps {
   staff: TeamMember[];
   onLogin: (member: TeamMember) => void;
   resumeLabel?: string;
+  onOpenCTClock?: () => void;
 }
 
-const LoginScreen: React.FC<LoginScreenProps> = ({ staff, onLogin, resumeLabel }) => {
+const LoginScreen: React.FC<LoginScreenProps> = ({ staff, onLogin, resumeLabel, onOpenCTClock }) => {
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
   const [matchedUser, setMatchedUser] = useState<TeamMember | null>(null);
@@ -149,7 +150,17 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ staff, onLogin, resumeLabel }
           </div>
         </CardContent>
 
-        <CardFooter className="p-4 bg-muted/30 border-t border-border justify-center text-center text-xs text-muted-foreground">
+        <CardFooter className="p-4 bg-muted/30 border-t border-border flex flex-col items-center gap-2.5 text-center text-xs text-muted-foreground">
+          {onOpenCTClock && (
+            <button
+              type="button"
+              onClick={onOpenCTClock}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 font-bold text-xs transition-colors whitespace-nowrap"
+            >
+              <RiTimeLine className="w-4 h-4" />
+              <span>CT-Clock · Quick Staff Clock-In / Out</span>
+            </button>
+          )}
           <span>Enter your authorized 4-digit staff PIN code to sign in.</span>
         </CardFooter>
       </Card>
