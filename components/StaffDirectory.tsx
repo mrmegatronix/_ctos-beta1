@@ -301,8 +301,19 @@ const StaffDirectory: React.FC<StaffDirectoryProps> = ({
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Phone:</span>
-                    <span className="font-medium text-foreground">
+                    <span className="font-medium text-foreground font-mono">
                       {member.phone || 'None'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Birthday:</span>
+                    <span className="font-medium text-foreground">
+                      {member.birthday
+                        ? (() => {
+                            const [mm, dd] = member.birthday.split('-').map(Number);
+                            return new Date(2000, (mm || 1) - 1, dd || 1).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long' });
+                          })()
+                        : 'None'}
                     </span>
                   </div>
                 </div>

@@ -28,6 +28,14 @@ import {
   RiWindyLine,
 } from '@remixicon/react';
 
+interface ForecastDay {
+  date: Date;
+  code: number;
+  high: number;
+  low: number;
+  rainPct?: number;
+}
+
 interface LiveWeather {
   temp: number;
   feelsLike: number;
@@ -35,16 +43,17 @@ interface LiveWeather {
   code: number;
   high?: number;
   low?: number;
+  forecast: ForecastDay[];
 }
 
-const getWeatherMeta = (code: number): { label: string; icon: React.ReactNode } => {
-  if (code === 0) return { label: 'Clear Sky', icon: <RiSunLine className="w-7 h-7 text-amber-400" /> };
-  if ([1, 2, 3].includes(code)) return { label: code === 1 ? 'Mainly Clear' : code === 2 ? 'Partly Cloudy' : 'Overcast', icon: <RiCloudyLine className="w-7 h-7 text-sky-300" /> };
-  if ([45, 48].includes(code)) return { label: 'Foggy', icon: <RiMistLine className="w-7 h-7 text-slate-300" /> };
-  if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { label: 'Rain / Showers', icon: <RiRainyLine className="w-7 h-7 text-sky-400" /> };
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: 'Snow', icon: <RiSnowyLine className="w-7 h-7 text-cyan-200" /> };
-  if ([95, 96, 99].includes(code)) return { label: 'Thunderstorm', icon: <RiThunderstormsLine className="w-7 h-7 text-amber-500" /> };
-  return { label: 'Christchurch', icon: <RiCloudyLine className="w-7 h-7 text-sky-300" /> };
+const getWeatherMeta = (code: number, size = 'w-7 h-7'): { label: string; icon: React.ReactNode } => {
+  if (code === 0) return { label: 'Clear Sky', icon: <RiSunLine className={`${size} text-amber-400`} /> };
+  if ([1, 2, 3].includes(code)) return { label: code === 1 ? 'Mainly Clear' : code === 2 ? 'Partly Cloudy' : 'Overcast', icon: <RiCloudyLine className={`${size} text-sky-300`} /> };
+  if ([45, 48].includes(code)) return { label: 'Foggy', icon: <RiMistLine className={`${size} text-slate-300`} /> };
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return { label: 'Rain / Showers', icon: <RiRainyLine className={`${size} text-sky-400`} /> };
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return { label: 'Snow', icon: <RiSnowyLine className={`${size} text-cyan-200`} /> };
+  if ([95, 96, 99].includes(code)) return { label: 'Thunderstorm', icon: <RiThunderstormsLine className={`${size} text-amber-500`} /> };
+  return { label: 'Christchurch', icon: <RiCloudyLine className={`${size} text-sky-300`} /> };
 };
 
 interface AmbientScreensaverProps {
@@ -88,7 +97,7 @@ const AmbientScreensaver: React.FC<AmbientScreensaverProps> = ({
     const fetchWeather = async () => {
       try {
         const url =
-          'https://api.open-meteo.com/v1/forecast?latitude=-43.4781&longitude=172.6174&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Pacific%2FAuckland&forecast_days=1';
+          'https://api.open-meteo.com/v1/forecast?latitude=-43.4781&longitude=172.6174&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Pacific%2FAuckland&forecast_days=8';
         const res = await fetch(url);
         if (!res.ok) return;
         const data = await res.json();
@@ -100,6 +109,13 @@ const AmbientScreensaver: React.FC<AmbientScreensaverProps> = ({
           code: Number(data.current.weather_code ?? 0),
           high: data.daily?.temperature_2m_max?.[0] !== undefined ? Math.round(data.daily.temperature_2m_max[0]) : undefined,
           low: data.daily?.temperature_2m_min?.[0] !== undefined ? Math.round(data.daily.temperature_2m_min[0]) : undefined,
+          forecast: (data.daily?.time || []).slice(0, 8).map((t: string, i: number) => ({
+            date: new Date(`${t}T12:00:00`),
+            code: Number(data.daily.weather_code?.[i] ?? 0),
+            high: Math.round(data.daily.temperature_2m_max?.[i] ?? 0),
+            low: Math.round(data.daily.temperature_2m_min?.[i] ?? 0),
+            rainPct: data.daily.precipitation_probability_max?.[i],
+          })),
         });
       } catch {
         // offline
@@ -278,7 +294,7 @@ const AmbientScreensaver: React.FC<AmbientScreensaverProps> = ({
       {/* Main Content: Left Clock + Pending Task Icons | Right Today's Upcoming Events */}
       <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center my-6 min-h-0">
         {/* Left: Live Clock + Pending Task Icons */}
-        <div className="lg:col-span-7 flex flex-col justify-center space-y-8">
+        <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
           <div className="ambient-float">
             <div className="font-mono font-black tracking-tight text-white leading-none flex items-baseline tabular-nums text-[76px] sm:text-[108px] lg:text-[136px]">
               <span>{hh}</span>
@@ -335,6 +351,35 @@ const AmbientScreensaver: React.FC<AmbientScreensaverProps> = ({
               </div>
             );
           })()}
+
+          {/* 8-Day Forecast */}
+          {weather && weather.forecast.length > 0 && (
+            <div className="grid grid-cols-8 gap-2 w-full max-w-[860px]">
+              {weather.forecast.map((d, i) => {
+                const m = getWeatherMeta(d.code, 'w-6 h-6');
+                return (
+                  <div
+                    key={d.date.toISOString()}
+                    className={`flex flex-col items-center gap-1 px-1.5 py-2.5 rounded-xl border min-w-0 ${
+                      i === 0 ? 'bg-amber-500/10 border-amber-500/30' : 'bg-white/[0.03] border-white/10'
+                    }`}
+                    title={m.label}
+                  >
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
+                      {i === 0 ? 'Today' : d.date.toLocaleDateString('en-NZ', { weekday: 'short' })}
+                    </div>
+                    {m.icon}
+                    <div className="text-xs font-mono font-bold text-white tabular-nums whitespace-nowrap">
+                      {d.high}°<span className="text-slate-500 font-semibold"> / {d.low}°</span>
+                    </div>
+                    <div className="text-[10px] font-mono text-sky-400 whitespace-nowrap">
+                      {d.rainPct !== undefined ? `${d.rainPct}%` : ' '}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           {/* Pending Task Icons */}
           <div className="space-y-2.5">

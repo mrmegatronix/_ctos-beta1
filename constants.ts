@@ -8,12 +8,14 @@ export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: 'admin-nikko',
     name: 'Nikko',
-    email: 'work.nikko@gmail.com',
     avatar: '',
     color: '#10B981',
     visible: true,
     role: 'Admin',
     pinCode: import.meta.env.VITE_ADMIN_PIN || '5551',
+    email: 'w***@gmail.com',
+    phone: '*** *** 9162',
+    birthday: '12-30',
   },
   {
     id: 'foh-robert',
@@ -23,6 +25,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     visible: true,
     role: 'Duty Manager',
     pinCode: '1001',
+    email: 'r***@gmail.com',
   },
   {
     id: 'foh-bianca',
@@ -32,6 +35,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     visible: true,
     role: 'Duty Manager',
     pinCode: '1002',
+    email: 'b***@hotmail.co.nz',
   },
   {
     id: 'foh-nicole',
@@ -41,6 +45,9 @@ export const TEAM_MEMBERS: TeamMember[] = [
     visible: true,
     role: 'Duty Manager',
     pinCode: '1003',
+    email: 'n***@gmail.com',
+    phone: '*** *** 1125',
+    birthday: '05-09',
   },
   {
     id: 'foh-carma',
@@ -50,6 +57,9 @@ export const TEAM_MEMBERS: TeamMember[] = [
     visible: true,
     role: 'Front of House',
     pinCode: '1005',
+    email: 'c***@gmail.com',
+    phone: '*** *** 7087',
+    birthday: '12-10',
   },
   {
     id: 'foh-jess',
@@ -59,6 +69,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     visible: true,
     role: 'Front of House',
     pinCode: '1006',
+    email: 'b***@gmail.com',
   },
   {
     id: 'foh-racheal',
@@ -68,6 +79,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     visible: true,
     role: 'Front of House',
     pinCode: '1007',
+    email: 'r***@xtra.co.nz',
   },
   {
     id: 'foh-harsh',
@@ -86,6 +98,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     visible: true,
     role: 'Front of House',
     pinCode: '1009',
+    email: 'j***@yahoo.com',
+    phone: '*** *** 2965',
   },
   {
     id: 'foh-jayda',
@@ -95,6 +109,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     visible: true,
     role: 'Front of House',
     pinCode: '1010',
+    email: 'j***@gmail.com',
+    phone: '*** *** 0579',
   },
   {
     id: 'foh-zack',
@@ -104,6 +120,9 @@ export const TEAM_MEMBERS: TeamMember[] = [
     visible: true,
     role: 'Front of House',
     pinCode: '1011',
+    email: 'z***@gmail.com',
+    phone: '*** *** 9347',
+    birthday: '04-11',
   },
 ];
 
@@ -179,6 +198,7 @@ export const INITIAL_SHIFTS: RosterShift[] = [
   mkShift('ros-2612-w2-nic-sat', 'foh-nicole', 2026, 12, 12, 8, 30, 17, 30, 'Duty Manager'),
   mkShift('ros-2612-w2-nic-sun', 'foh-nicole', 2026, 12, 13, 8, 30, 17, 30, 'Duty Manager'),
 
+  mkShift('ros-2612-w2-nik-tue', 'admin-nikko', 2026, 12, 8, 16, 0, 23, 0, 'Admin'),
   mkShift('ros-2612-w2-nik-wed', 'admin-nikko', 2026, 12, 9, 16, 0, 23, 0, 'Admin'),
   mkShift('ros-2612-w2-nik-thu', 'admin-nikko', 2026, 12, 10, 16, 0, 23, 0, 'Admin'),
   mkShift('ros-2612-w2-nik-fri', 'admin-nikko', 2026, 12, 11, 16, 0, 23, 0, 'Admin'),
@@ -189,7 +209,7 @@ export const INITIAL_SHIFTS: RosterShift[] = [
   mkShift('ros-2612-w2-car-wed', 'foh-carma', 2026, 12, 9, 16, 30, 22, 0, 'Front of House'),
 
   mkShift('ros-2612-w2-jes-thu', 'foh-jess', 2026, 12, 10, 17, 0, 21, 0, 'Front of House'),
-  mkShift('ros-2612-w2-jes-sat', 'foh-jess', 2026, 12, 12, 16, 30, 21, 0, 'Front of House'),
+  mkShift('ros-2612-w2-jes-sat', 'foh-jess', 2026, 12, 12, 16, 30, 23, 0, 'Front of House'),
   mkShift('ros-2612-w2-jes-sun', 'foh-jess', 2026, 12, 13, 17, 0, 21, 0, 'Front of House'),
 
   mkShift('ros-2612-w2-rac-sun', 'foh-racheal', 2026, 12, 13, 12, 0, 16, 0, 'Front of House'),

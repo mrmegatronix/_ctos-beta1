@@ -33,3 +33,6 @@ yarn-error.log*
 *.sw?
 backend/google-credentials.json
 .env.*
+
+# Private staff contact exports (PII)
+public/dropbox/contacts.csv

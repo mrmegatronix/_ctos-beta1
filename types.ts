@@ -22,7 +22,8 @@ export interface TeamMember {
   role: StaffRole;
   accessLevel?: AccessLevel;
   email?: string;
-  phone?: string;
+  phone?: string; // stored/displayed masked (e.g. "*** *** 9162")
+  birthday?: string; // "MM-DD" only (no year)
   address?: string;
   pinCode: string; // 4 digit staff PIN code
   hourlyRate?: number;

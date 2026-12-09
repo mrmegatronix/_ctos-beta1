@@ -487,8 +487,17 @@ const App: React.FC = () => {
         setMenus(mergedMenus);
         const mergedStaff = [...staffData];
         for (const seedMember of TEAM_MEMBERS) {
-          if (!mergedStaff.some((m) => m.id === seedMember.id)) {
+          const idx = mergedStaff.findIndex((m) => m.id === seedMember.id);
+          if (idx === -1) {
             mergedStaff.push(seedMember);
+          } else {
+            // Always overlay masked contact fields + day/month birthday from seed (never keep raw PII)
+            mergedStaff[idx] = {
+              ...mergedStaff[idx],
+              email: seedMember.email ?? mergedStaff[idx].email,
+              phone: seedMember.phone ?? mergedStaff[idx].phone,
+              birthday: seedMember.birthday ?? mergedStaff[idx].birthday,
+            };
           }
         }
         const mergedShifts = [...shiftsData];
